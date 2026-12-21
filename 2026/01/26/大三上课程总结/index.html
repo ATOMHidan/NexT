@@ -3718,7 +3718,8 @@ header.header {
 }
 
 :root,
-:root[data-theme] {
+:root[data-theme],
+.gallery-split .split-day {
   --md-surface: #edf4ed;
   --md-container: #fff;
   --md-low: #edf4ed;
@@ -3760,7 +3761,8 @@ header.header {
   --btn-default-hover-border-color: transparent;
 }
 
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+.gallery-split .split-night {
   --md-surface: #101c16;
   --md-container: #19251e;
   --md-low: #22332a;
@@ -4269,7 +4271,10 @@ header.header {
   }
 
   .menu .menu-item a {
-    padding: 10px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 4px;
     text-align: center;
   }
 
@@ -4371,6 +4376,70 @@ header.header {
 
   .menu .menu-item a {
     font-size: 13px;
+  }
+}
+
+.nav-scene {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.menu .nav-scene,
+.site-search-open .nav-scene {
+  margin-right: 10px;
+  vertical-align: -5px;
+}
+
+.nav-scene > g:last-child,
+:root[data-cover-style='landscape'] .nav-scene > g:first-child {
+  display: none;
+}
+
+:root[data-cover-style='landscape'] .nav-scene > g:last-child {
+  display: inline;
+}
+
+.menu-item-active .nav-scene,
+.nav-extra-links a[aria-current] .nav-scene,
+a:hover .nav-scene,
+button:hover .nav-scene {
+  color: var(--md-primary);
+}
+
+.menu-item-active .lit,
+.nav-extra-links a[aria-current] .lit {
+  fill: var(--md-tertiary);
+  stroke: var(--md-tertiary);
+}
+
+@media (max-width: 991px) {
+  .menu .nav-scene {
+    margin-right: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-item-active .nav-disc {
+    transform-origin: 12px 12px;
+    animation: nav-groove 0.55s var(--md-ease);
+  }
+}
+
+@keyframes nav-groove {
+  from {
+    transform: rotate(-75deg);
+  }
+
+  to {
+    transform: rotate(0);
   }
 }
 
@@ -4508,6 +4577,12 @@ header.header {
 
 .post-body img {
   border-radius: 16px;
+}
+
+.post-body img[data-impression] {
+  height: auto;
+  background-image: var(--impression, none);
+  background-size: 100% 100%;
 }
 
 .post-body pre,
@@ -7400,6 +7475,7 @@ html.appearance-open {
 }
 
 .home-welcome {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 184px;
   gap: 20px 28px;
@@ -7412,6 +7488,7 @@ html.appearance-open {
 }
 
 .home-welcome-copy {
+  position: relative;
   align-self: center;
   min-width: 0;
 }
@@ -7482,8 +7559,7 @@ html.appearance-open {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  border: 1px solid var(--md-outline);
-  border-radius: 24px;
+  border: 0;
   object-fit: contain;
 }
 
@@ -7604,6 +7680,117 @@ html.appearance-open {
 @media (prefers-reduced-motion: no-preference) {
   html:has(#home-posts:target) {
     scroll-behavior: smooth;
+  }
+}
+
+.welcome-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.welcome-scene svg {
+  position: absolute;
+  display: block;
+}
+
+.welcome-scene .welcome-mobile,
+.lake-stars,
+:root[data-theme='dark'] .lake-birds {
+  display: none;
+}
+
+:root[data-theme='dark'] .lake-stars {
+  display: inline;
+}
+
+.welcome-orbit {
+  width: 440px;
+  height: 280px;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.welcome-lake {
+  width: 100%;
+  height: 122px;
+  bottom: 0;
+  right: 0;
+}
+
+.welcome-reflection {
+  width: 98px;
+  bottom: 0;
+  right: 75px;
+}
+
+.welcome-scene .welcome-lake,
+.welcome-scene .welcome-reflection,
+:root[data-cover-style='landscape'] .welcome-orbit,
+:root[data-home-welcome='brief'] .welcome-scene {
+  display: none;
+}
+
+:root[data-cover-style='landscape'] .welcome-lake,
+:root[data-cover-style='landscape'] .welcome-reflection {
+  display: block;
+}
+
+.home-welcome .blog-star-trigger {
+  width: 100%;
+  border-radius: 50%;
+}
+
+.home-welcome .home-welcome-image {
+  width: 82%;
+  height: auto;
+  aspect-ratio: 1;
+  margin: auto;
+}
+
+:root[data-cover-style='landscape'] .home-welcome .blog-star-trigger {
+  position: relative;
+  top: -12px;
+}
+
+@media (max-width: 600px) {
+  .welcome-scene .welcome-orbit {
+    display: none;
+  }
+
+  .welcome-scene .welcome-mobile {
+    display: block;
+    width: 120px;
+    top: 0;
+    height: 100%;
+    right: 0;
+  }
+
+  :root[data-cover-style='landscape'] .welcome-mobile {
+    display: none;
+  }
+
+  .home-welcome-description {
+    text-wrap: balance;
+  }
+
+  .welcome-lake {
+    height: 84px;
+    width: 80%;
+  }
+
+  .welcome-reflection {
+    width: 65px;
+    right: 31px;
+  }
+}
+
+@media (forced-colors: active), print {
+  .home-welcome .welcome-scene {
+    display: none;
   }
 }
 
@@ -10553,7 +10740,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
   <script src="/assets/5cbda29ea5096ac9404c/lib/animejs/lib/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
   <script src="/assets/6603320c02180d81b16d/lib/medium-zoom/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
   <script src="/assets/98e15110586a9877906d/lib/lozad/dist/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
-<script src="/assets/d2bed828ffbb40bd7dee/js/utils.js" defer></script><script src="/assets/3b86726489e2c057c90a/js/sidebar.js" defer></script><script src="/assets/cdca8e5ae146bff43968/js/next-boot.js" defer></script>
+<script src="/assets/d2bed828ffbb40bd7dee/js/utils.js" defer></script><script src="/assets/3b86726489e2c057c90a/js/sidebar.js" defer></script><script src="/assets/49a824ff8d7005879107/js/next-boot.js" defer></script>
 
   
 
@@ -10643,7 +10830,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
 
   <div class="site-nav-right">
     <button type="button" class="toggle" data-search-open aria-label="搜索博客">
-        <i class="fa fa-search fa-fw fa-lg"></i>
+        <svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5M6 10a4 4 0 0 1 4-4"/></g><g><path d="m2 10 16-8 3 8-17 5Zm10 3-5 8m5-8 5 8M7 8l2 6M15 4l3 7"/></g></svg>
     </button>
   </div>
 </div>
@@ -10651,9 +10838,9 @@ body:has(.main-inner.index) .sidebar-blogroll {
 
 
 <nav class="site-nav">
-  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th-large fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-工具箱"><a href="/tools/2fa/" rel="section"><i class="fa fa-key fa-fw"></i>工具箱</a></li>
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path d="M3 11 12 3l9 8v10H3Z"/><path class="lit" d="M9 21v-6a3 3 0 0 1 6 0v6Z"/></g><g><path d="m1 13 6-9 5 6 4-5 7 10M4 14l8-7 8 7m-14-1v8h12v-8"/><path class="lit" d="M10 15h4v4h-4Z"/></g></svg>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle class="lit" cx="12" cy="7" r="4"/><path d="M3 21a9 8 0 0 1 18 0Z"/></g><g><path d="M4 21V11a8 8 0 0 1 16 0v10ZM2 21h20M4 12h16m-8 0v9"/><circle class="lit" cx="12" cy="8" r="1.5"/></g></svg>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path d="M3 3h9l10 10-9 9L3 12Z"/><circle class="lit" cx="8" cy="8" r="2"/></g><g><path d="M12 2v20M3 5h15l4 3-4 3H3Z"/><path class="lit" d="M20 14H6l-4 3 4 3h14Z"/></g></svg>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path class="lit" d="m12 2 5 8H7Z"/><circle cx="6.5" cy="17" r="4"/><path d="M14 13h8v8h-8Z"/></g><g><path d="m2 12 4-6 3 4 4-7 5 9 2-2 3 6M2 20h20"/><path class="lit" d="M2 17 8 9l6 8Z"/></g></svg>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><g class="nav-disc"><circle cx="12" cy="12" r="10"/><circle class="lit" cx="12" cy="12" r="3"/><path d="M5 12a7 7 0 0 1 7-7m7 7a7 7 0 0 1-7 7"/></g></g><g><path d="M3 21h18m-15 0V9h12v12M4 9l8-7 8 7Z"/><circle class="lit" cx="12" cy="14" r="3"/><path d="M12 12.5V14h1.5"/></g></svg>归档</a></li><li class="menu-item menu-item-工具箱"><a href="/tools/2fa/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V4h8v3M2 13h20"/><path class="lit" d="M10 12h4v4h-4Z"/></g><g><path d="M3 21h18M5 21V9l7-6 7 6v12M3 10l9-8 9 8"/><path class="lit" d="M9 21v-8h6v8Z"/></g></svg>工具箱</a></li>
   </ul>
-  <button type="button" class="site-search-open" data-search-open><i class="fa fa-search" aria-hidden="true"></i> 搜索</button>
+  <button type="button" class="site-search-open" data-search-open><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5M6 10a4 4 0 0 1 4-4"/></g><g><path d="m2 10 16-8 3 8-17 5Zm10 3-5 8m5-8 5 8M7 8l2 6M15 4l3 7"/></g></svg> 搜索</button>
   <div class="nav-utilities">
   <div class="site-account" data-waline-account data-server="https://sign.262860.xyz/">
     <a class="account-login" data-account-login aria-label="登录" target="_blank" rel="noopener" href="https://sign.262860.xyz/ui/login?lng=zh-CN">
@@ -10676,7 +10863,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
     <summary><svg class="nav-extra-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>更多</span><svg class="nav-extra-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary>
     <div class="nav-extra-links">
       <a class="home-layout-entry" href="/#customize-home"><svg class="nav-extra-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M10 10v10"/></svg><span>布置首页</span></a>
-      <a href="/gallery/"><svg class="nav-extra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3Z M3 15l5-5 5 5 3-3 5 5"/><circle cx="16" cy="8" r="1"/></svg><span>文章画廊</span></a>
+      <a href="/gallery/"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><rect x="2" y="4" width="20" height="16" rx="2"/><circle class="lit" cx="9" cy="11" r="3"/><path d="m10 20 12-12"/></g><g><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 17 6-6 5 5 4-3 5 5"/><circle class="lit" cx="16" cy="9" r="1.5"/></g></svg><span>文章画廊</span></a>
       <a href="/book/"><span class="nav-extra-icon" aria-hidden="true">▤</span><span>数字文集</span></a>
       <a href="/map/"><svg class="nav-extra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Z M9 3v16 M15 5v16"/></svg><span>文章地图</span></a>
       <a href="/ask/"><svg class="nav-extra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4v13h5l3 4 3-4h5Z M8 9h8 M8 13h5"/></svg><span>留一个问题</span></a>
@@ -11001,7 +11188,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
   <footer class="footer">
     <div class="footer-inner">
 
-<section class="footer-garden" aria-labelledby="footer-garden-title" data-garden-name="小桥庭" data-garden-season="autumn" data-garden-time="day" data-garden-tile="0" data-garden-layouts='[[[42,42,0],[78,42,0],[42,78,0],[78,78,0]],[[60,28,45],[92,60,45],[28,60,45],[60,92,45]],[[34,71,-18],[51,43,12],[72,75,-12],[86,43,18]]]'>
+<section class="footer-garden" aria-labelledby="footer-garden-title" data-garden-name="小桥庭" data-garden-season="winter" data-garden-time="day" data-garden-tile="0" data-garden-layouts='[[[42,42,0],[78,42,0],[42,78,0],[78,78,0]],[[60,28,45],[92,60,45],[28,60,45],[60,92,45]],[[34,71,-18],[51,43,12],[72,75,-12],[86,43,18]]]'>
   <div class="garden-caption"><h2 id="footer-garden-title">小小庭院</h2><span data-garden-climate>小桥庭</span></div>
   <div class="garden-scene garden-scene-6">
     <svg class="garden-backdrop" viewBox="0 0 800 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">

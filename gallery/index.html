@@ -3718,7 +3718,8 @@ header.header {
 }
 
 :root,
-:root[data-theme] {
+:root[data-theme],
+.gallery-split .split-day {
   --md-surface: #edf4ed;
   --md-container: #fff;
   --md-low: #edf4ed;
@@ -3760,7 +3761,8 @@ header.header {
   --btn-default-hover-border-color: transparent;
 }
 
-:root[data-theme='dark'] {
+:root[data-theme='dark'],
+.gallery-split .split-night {
   --md-surface: #101c16;
   --md-container: #19251e;
   --md-low: #22332a;
@@ -4269,7 +4271,10 @@ header.header {
   }
 
   .menu .menu-item a {
-    padding: 10px 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 4px;
     text-align: center;
   }
 
@@ -4371,6 +4376,70 @@ header.header {
 
   .menu .menu-item a {
     font-size: 13px;
+  }
+}
+
+.nav-scene {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  display: inline-block;
+  vertical-align: middle;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.menu .nav-scene,
+.site-search-open .nav-scene {
+  margin-right: 10px;
+  vertical-align: -5px;
+}
+
+.nav-scene > g:last-child,
+:root[data-cover-style='landscape'] .nav-scene > g:first-child {
+  display: none;
+}
+
+:root[data-cover-style='landscape'] .nav-scene > g:last-child {
+  display: inline;
+}
+
+.menu-item-active .nav-scene,
+.nav-extra-links a[aria-current] .nav-scene,
+a:hover .nav-scene,
+button:hover .nav-scene {
+  color: var(--md-primary);
+}
+
+.menu-item-active .lit,
+.nav-extra-links a[aria-current] .lit {
+  fill: var(--md-tertiary);
+  stroke: var(--md-tertiary);
+}
+
+@media (max-width: 991px) {
+  .menu .nav-scene {
+    margin-right: 5px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .menu-item-active .nav-disc {
+    transform-origin: 12px 12px;
+    animation: nav-groove 0.55s var(--md-ease);
+  }
+}
+
+@keyframes nav-groove {
+  from {
+    transform: rotate(-75deg);
+  }
+
+  to {
+    transform: rotate(0);
   }
 }
 
@@ -4508,6 +4577,12 @@ header.header {
 
 .post-body img {
   border-radius: 16px;
+}
+
+.post-body img[data-impression] {
+  height: auto;
+  background-image: var(--impression, none);
+  background-size: 100% 100%;
 }
 
 .post-body pre,
@@ -7400,6 +7475,7 @@ html.appearance-open {
 }
 
 .home-welcome {
+  position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) 184px;
   gap: 20px 28px;
@@ -7412,6 +7488,7 @@ html.appearance-open {
 }
 
 .home-welcome-copy {
+  position: relative;
   align-self: center;
   min-width: 0;
 }
@@ -7482,8 +7559,7 @@ html.appearance-open {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
-  border: 1px solid var(--md-outline);
-  border-radius: 24px;
+  border: 0;
   object-fit: contain;
 }
 
@@ -7604,6 +7680,117 @@ html.appearance-open {
 @media (prefers-reduced-motion: no-preference) {
   html:has(#home-posts:target) {
     scroll-behavior: smooth;
+  }
+}
+
+.welcome-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.welcome-scene svg {
+  position: absolute;
+  display: block;
+}
+
+.welcome-scene .welcome-mobile,
+.lake-stars,
+:root[data-theme='dark'] .lake-birds {
+  display: none;
+}
+
+:root[data-theme='dark'] .lake-stars {
+  display: inline;
+}
+
+.welcome-orbit {
+  width: 440px;
+  height: 280px;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.welcome-lake {
+  width: 100%;
+  height: 122px;
+  bottom: 0;
+  right: 0;
+}
+
+.welcome-reflection {
+  width: 98px;
+  bottom: 0;
+  right: 75px;
+}
+
+.welcome-scene .welcome-lake,
+.welcome-scene .welcome-reflection,
+:root[data-cover-style='landscape'] .welcome-orbit,
+:root[data-home-welcome='brief'] .welcome-scene {
+  display: none;
+}
+
+:root[data-cover-style='landscape'] .welcome-lake,
+:root[data-cover-style='landscape'] .welcome-reflection {
+  display: block;
+}
+
+.home-welcome .blog-star-trigger {
+  width: 100%;
+  border-radius: 50%;
+}
+
+.home-welcome .home-welcome-image {
+  width: 82%;
+  height: auto;
+  aspect-ratio: 1;
+  margin: auto;
+}
+
+:root[data-cover-style='landscape'] .home-welcome .blog-star-trigger {
+  position: relative;
+  top: -12px;
+}
+
+@media (max-width: 600px) {
+  .welcome-scene .welcome-orbit {
+    display: none;
+  }
+
+  .welcome-scene .welcome-mobile {
+    display: block;
+    width: 120px;
+    top: 0;
+    height: 100%;
+    right: 0;
+  }
+
+  :root[data-cover-style='landscape'] .welcome-mobile {
+    display: none;
+  }
+
+  .home-welcome-description {
+    text-wrap: balance;
+  }
+
+  .welcome-lake {
+    height: 84px;
+    width: 80%;
+  }
+
+  .welcome-reflection {
+    width: 65px;
+    right: 31px;
+  }
+}
+
+@media (forced-colors: active), print {
+  .home-welcome .welcome-scene {
+    display: none;
   }
 }
 
@@ -10554,7 +10741,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
   <script src="/assets/5cbda29ea5096ac9404c/lib/animejs/lib/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
   <script src="/assets/6603320c02180d81b16d/lib/medium-zoom/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
   <script src="/assets/98e15110586a9877906d/lib/lozad/dist/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
-<script src="/assets/d2bed828ffbb40bd7dee/js/utils.js" defer></script><script src="/assets/3b86726489e2c057c90a/js/sidebar.js" defer></script><script src="/assets/cdca8e5ae146bff43968/js/next-boot.js" defer></script>
+<script src="/assets/d2bed828ffbb40bd7dee/js/utils.js" defer></script><script src="/assets/3b86726489e2c057c90a/js/sidebar.js" defer></script><script src="/assets/49a824ff8d7005879107/js/next-boot.js" defer></script>
 
   
 
@@ -10644,7 +10831,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
 
   <div class="site-nav-right">
     <button type="button" class="toggle" data-search-open aria-label="搜索博客">
-        <i class="fa fa-search fa-fw fa-lg"></i>
+        <svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5M6 10a4 4 0 0 1 4-4"/></g><g><path d="m2 10 16-8 3 8-17 5Zm10 3-5 8m5-8 5 8M7 8l2 6M15 4l3 7"/></g></svg>
     </button>
   </div>
 </div>
@@ -10652,9 +10839,9 @@ body:has(.main-inner.index) .sidebar-blogroll {
 
 
 <nav class="site-nav">
-  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><i class="fa fa-home fa-fw"></i>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><i class="fa fa-user fa-fw"></i>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><i class="fa fa-tags fa-fw"></i>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><i class="fa fa-th-large fa-fw"></i>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><i class="fa fa-archive fa-fw"></i>归档</a></li><li class="menu-item menu-item-工具箱"><a href="/tools/2fa/" rel="section"><i class="fa fa-key fa-fw"></i>工具箱</a></li>
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path d="M3 11 12 3l9 8v10H3Z"/><path class="lit" d="M9 21v-6a3 3 0 0 1 6 0v6Z"/></g><g><path d="m1 13 6-9 5 6 4-5 7 10M4 14l8-7 8 7m-14-1v8h12v-8"/><path class="lit" d="M10 15h4v4h-4Z"/></g></svg>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle class="lit" cx="12" cy="7" r="4"/><path d="M3 21a9 8 0 0 1 18 0Z"/></g><g><path d="M4 21V11a8 8 0 0 1 16 0v10ZM2 21h20M4 12h16m-8 0v9"/><circle class="lit" cx="12" cy="8" r="1.5"/></g></svg>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path d="M3 3h9l10 10-9 9L3 12Z"/><circle class="lit" cx="8" cy="8" r="2"/></g><g><path d="M12 2v20M3 5h15l4 3-4 3H3Z"/><path class="lit" d="M20 14H6l-4 3 4 3h14Z"/></g></svg>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path class="lit" d="m12 2 5 8H7Z"/><circle cx="6.5" cy="17" r="4"/><path d="M14 13h8v8h-8Z"/></g><g><path d="m2 12 4-6 3 4 4-7 5 9 2-2 3 6M2 20h20"/><path class="lit" d="M2 17 8 9l6 8Z"/></g></svg>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><g class="nav-disc"><circle cx="12" cy="12" r="10"/><circle class="lit" cx="12" cy="12" r="3"/><path d="M5 12a7 7 0 0 1 7-7m7 7a7 7 0 0 1-7 7"/></g></g><g><path d="M3 21h18m-15 0V9h12v12M4 9l8-7 8 7Z"/><circle class="lit" cx="12" cy="14" r="3"/><path d="M12 12.5V14h1.5"/></g></svg>归档</a></li><li class="menu-item menu-item-工具箱"><a href="/tools/2fa/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V4h8v3M2 13h20"/><path class="lit" d="M10 12h4v4h-4Z"/></g><g><path d="M3 21h18M5 21V9l7-6 7 6v12M3 10l9-8 9 8"/><path class="lit" d="M9 21v-8h6v8Z"/></g></svg>工具箱</a></li>
   </ul>
-  <button type="button" class="site-search-open" data-search-open><i class="fa fa-search" aria-hidden="true"></i> 搜索</button>
+  <button type="button" class="site-search-open" data-search-open><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle cx="10" cy="10" r="7.5"/><path d="m16 16 5 5M6 10a4 4 0 0 1 4-4"/></g><g><path d="m2 10 16-8 3 8-17 5Zm10 3-5 8m5-8 5 8M7 8l2 6M15 4l3 7"/></g></svg> 搜索</button>
   <div class="nav-utilities">
   <div class="site-account" data-waline-account data-server="https://sign.262860.xyz/">
     <a class="account-login" data-account-login aria-label="登录" target="_blank" rel="noopener" href="https://sign.262860.xyz/ui/login?lng=zh-CN">
@@ -10677,7 +10864,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
     <summary><svg class="nav-extra-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>更多</span><svg class="nav-extra-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary>
     <div class="nav-extra-links">
       <a class="home-layout-entry" href="/#customize-home"><svg class="nav-extra-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M10 10v10"/></svg><span>布置首页</span></a>
-      <a href="/gallery/"><svg class="nav-extra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3Z M3 15l5-5 5 5 3-3 5 5"/><circle cx="16" cy="8" r="1"/></svg><span>文章画廊</span></a>
+      <a href="/gallery/" aria-current="page"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><rect x="2" y="4" width="20" height="16" rx="2"/><circle class="lit" cx="9" cy="11" r="3"/><path d="m10 20 12-12"/></g><g><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 17 6-6 5 5 4-3 5 5"/><circle class="lit" cx="16" cy="9" r="1.5"/></g></svg><span>文章画廊</span></a>
       <a href="/book/"><span class="nav-extra-icon" aria-hidden="true">▤</span><span>数字文集</span></a>
       <a href="/map/"><svg class="nav-extra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 5 6-2 6 2 6-2v16l-6 2-6-2-6 2Z M9 3v16 M15 5v16"/></svg><span>文章地图</span></a>
       <a href="/ask/"><svg class="nav-extra-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4v13h5l3 4 3-4h5Z M8 9h8 M8 13h5"/></svg><span>留一个问题</span></a>
@@ -10815,7 +11002,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
       <svg class="seasonal-ornament seasonal-margin" viewBox="0 0 40 180" aria-hidden="true" focusable="false"><g transform="translate(40 0) rotate(90)"><g class="season-art season-art-spring"><g class="decor-landscape"><path class="decor-line" d="M35 34V11m62 23V15m40 19V20"/><path class="decor-ink" d="M35 25C11 25 13 9 17 5c15 1 21 10 18 20Z"/><path class="decor-tone" d="M35 19C31 2 45 0 54 3c0 13-8 19-19 16ZM97 28C81 29 81 15 85 11c12 0 16 9 12 17Zm0-8c-1-15 9-18 18-15 0 11-6 17-18 15Z"/><path class="decor-warm" d="M137 30c-13-2-16-13-10-17 9 2 13 8 10 17Z"/></g><g class="decor-geometry"><path class="decor-tone" d="M7 6h26v26A26 26 0 0 1 7 6Z"/><path class="decor-ink" d="M40 32V6h26A26 26 0 0 1 40 32Z"/><circle class="decor-warm" cx="94" cy="19" r="12"/><path class="decor-line" d="M120 30h40m-23-9h23"/></g></g><g class="season-art season-art-summer"><g class="decor-landscape"><circle class="decor-warm" cx="132" cy="9" r="7"/><path class="decor-soft" d="M5 24q20-16 41 0t42 0 42 0 42 0v15H5Z"/><path class="decor-line" d="M7 25q20-12 40 0t40 0 40 0M23 35q17-9 34 0t34 0 34 0"/></g><g class="decor-geometry"><circle class="decor-warm" cx="23" cy="17" r="13"/><path class="decor-tone" d="M49 32V7a25 25 0 0 1 50 0v25H87V7a13 13 0 0 0-26 0v25Z"/><path class="decor-ink" d="M113 32V7a25 25 0 0 1 50 0v25h-12V7a13 13 0 0 0-26 0v25Z"/></g></g><g class="season-art season-art-autumn"><g class="decor-landscape"><path class="decor-warm" d="M27 33C4 24 9 7 30 3c19 12 18 29-3 30Z"/><path class="decor-cut-line" d="m26 34 6-22m-3 13-8-7"/><path class="decor-tone" d="M83 32C67 21 73 8 90 6c12 13 8 25-7 26Z"/><path class="decor-line" d="m82 34 8-20M116 33h43"/><ellipse class="decor-warm" cx="134" cy="23" rx="8" ry="5" transform="rotate(-25 134 23)"/><circle class="decor-ink" cx="155" cy="27" r="3"/></g><g class="decor-geometry"><path class="decor-warm" d="M8 4h30v30H8Z"/><path class="decor-cut" d="M8 4a30 30 0 0 1 30 30H8Z"/><circle class="decor-ink" cx="69" cy="19" r="15"/><path class="decor-tone" d="M69 4a15 15 0 0 1 0 30Z"/><path class="decor-warm" d="m99 19 18-16 18 16-18 16Z"/><path class="decor-line" d="M148 9v20m-8-10h16"/></g></g><g class="season-art season-art-winter"><g class="decor-landscape"><path class="decor-line" d="M34 35V3m0 14L17 7m17 18L54 9m-20 23L18 22M98 35V11m0 13L84 15m14 15 15-13M131 34h33"/><circle class="decor-tone" cx="142" cy="10" r="7"/><circle class="decor-warm" cx="61" cy="29" r="2"/></g><g class="decor-geometry"><path class="decor-line" d="M9 32V5h25v27m15 0V5h25v27m15 0V5h25v27M2 19h119"/><circle class="decor-tone" cx="145" cy="19" r="15"/><circle class="decor-cut" cx="145" cy="19" r="10"/><path class="decor-warm" d="m145 12 7 7-7 7-7-7Z"/></g></g></g></svg>
 
 
-<link rel="stylesheet" href="/assets/2723dcebfebf5574a7e1/css/gallery.css">
+<link rel="stylesheet" href="/assets/cef7b9bfdd09a7a669d6/css/gallery.css">
 <div class="post-block gallery" id="article-gallery" data-room-tone="0">
   <header class="gallery-heading"><p class="gallery-eyebrow">SOYO COURSE / GALLERY</p><h1>文章画廊</h1><p>8 篇文章 · 按分类浏览</p></header>
   <div class="gallery-tools" hidden>
@@ -10864,7 +11051,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
   <noscript><p>全部文章：</p><ul><li><a href="/2026/01/17/Spawn%20failed%20Erroe%20Handle/">迷惑的 Error: Spawn failed 报错</a></li><li><a href="/2025/09/08/%E5%BF%97%E6%84%BF%E8%80%85%E5%BF%83%E5%BE%97backup/">志愿者心得 backup</a></li><li><a href="/2025/08/22/CS61C-Proj1%E5%BE%AE%E8%AE%B0%E5%BD%95/">CS61C-Proj1 微记录</a></li><li><a href="/2025/08/21/Ubuntu%E5%AE%89%E8%A3%85%E7%A7%BB%E5%8A%A8/">Ubuntu 安装移动到 D 盘</a></li><li><a href="/2025/08/20/%E5%8E%9F%E7%A5%9E/">原神介绍（Powerer By Wiki）</a></li><li><a href="/2025/08/19/ZJUers%E8%BD%BB%E9%A6%96%E9%A1%B5/">ZJUers 轻首页</a></li><li><a href="/2025/06/21/post1/">Welcome!</a></li><li><a href="/2025/06/21/post2/">《葬送的芙莉莲》</a></li></ul></noscript>
 </div>
 <script type="application/json" id="gallery-data">{"articles":[{"title":"迷惑的 Error: Spawn failed 报错","url":"/2026/01/17/Spawn%20failed%20Erroe%20Handle/","date":"2026-01-17","categories":["Study"],"cover":"\u003cdiv class=\"article-cover cover-ink-2\" aria-hidden=\"true\"\u003e\u003csvg viewBox=\"0 0 800 240\" preserveAspectRatio=\"xMidYMid slice\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\u003cg class=\"cover-geometry\"\u003e\u003cg transform=\"translate(800 0) scale(-1 1)\"\u003e\u003cg transform=\"translate(441 123) scale(0.95)\"\u003e\u003crect class=\"cover-tone\" x=\"-150\" y=\"68\" width=\"155\" height=\"100\" rx=\"22\"/\u003e\u003crect class=\"cover-tone\" x=\"-95\" y=\"25\" width=\"145\" height=\"130\" rx=\"22\"/\u003e\u003crect class=\"cover-tone\" x=\"-40\" y=\"-18\" width=\"135\" height=\"160\" rx=\"22\"/\u003e\u003crect class=\"cover-accent\" x=\"15\" y=\"-61\" width=\"125\" height=\"190\" rx=\"22\"/\u003e\u003ccircle class=\"cover-warm\" cx=\"-80\" cy=\"-64\" r=\"35\"/\u003e\u003cpath class=\"cover-line\" d=\"M-160 105h315\"/\u003e\u003c/g\u003e\u003cpath class=\"cover-line\" d=\"M141 168h64m-64 12h38\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003cg class=\"cover-landscape\" data-landscape=\"3\" data-landscape-variant=\"14\"\u003e\u003crect class=\"scene-sky\" x=\"0\" y=\"0\" width=\"800\" height=\"240\" rx=\"0\"/\u003e\u003cg class=\"scene-day\"\u003e\u003ccircle class=\"scene-sun-halo\" cx=\"170\" cy=\"50\" r=\"34\"/\u003e\u003ccircle class=\"scene-sun\" cx=\"170\" cy=\"50\" r=\"24\"/\u003e\u003c/g\u003e\u003cg class=\"scene-night\"\u003e\u003cg transform=\"translate(147 27)\"\u003e\u003cpath class=\"scene-moon\" d=\"M27 0a23 23 0 1 0 19 34A25 25 0 0 1 27 0Z\"/\u003e\u003c/g\u003e\u003cpath class=\"scene-stars\" d=\"M92 43v8m-4-4h8m282-20v8m-4-4h8m333 35v6m-3-3h6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"306\" cy=\"64\" r=\"1.6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"487\" cy=\"34\" r=\"1.6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"736\" cy=\"30\" r=\"1.5\"/\u003e\u003c/g\u003e\u003cg class=\"scene-setting\"\u003e\u003cpath class=\"scene-far\" d=\"M0 145 153 81 292 165 436 42 600 163 718 67 800 132V240H0Z\"/\u003e\u003crect class=\"scene-water\" x=\"0\" y=\"157\" width=\"800\" height=\"83\" rx=\"0\"/\u003e\u003cpath class=\"scene-camp-bank\" d=\"M251 207q127-51 265-22l60 26H236Z\"/\u003e\u003c/g\u003e\u003cg class=\"scene-subject\"\u003e\u003cg transform=\"translate(410 193)\"\u003e\u003cpath class=\"scene-tent-fly\" d=\"M-108 0-57-69-6 0Zm86 0 51-89 62 89Z\"/\u003e\u003cpath class=\"scene-tent-side\" d=\"M-57-69-6 0h-23Zm86-20L91 0H62Z\"/\u003e\u003cpath class=\"scene-tent-door\" d=\"M-78 0-57-40-36 0Zm86 0 21-52L51 0Z\"/\u003e\u003cpath class=\"scene-tent-seam\" d=\"M-108 0-57-69-6 0M-22 0 29-89 91 0\"/\u003e\u003crect class=\"scene-lantern\" x=\"103\" y=\"-28\" width=\"11\" height=\"17\" rx=\"2\"/\u003e\u003cpath class=\"scene-tent-seam\" d=\"M102-28v-5a6.5 6.5 0 0 1 13 0v5m-14 17h15\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(260 195) scale(0.64)\"\u003e\u003cpath class=\"scene-trunk\" d=\"M0 0v-67\"/\u003e\u003cpath class=\"scene-tree\" d=\"M0-103-28-60h13l-23 34h20L-43-5h86L18-26h20L15-60h13Z\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(565 195) scale(0.4)\"\u003e\u003cpath class=\"scene-trunk\" d=\"M0 0v-67\"/\u003e\u003cpath class=\"scene-tree\" d=\"M-30-19Q-51-35-27-55q-5-29 25-31 29 0 27 29 27 18 7 36-13 13-32 4-17 11-30-2Z\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003cpath class=\"scene-reflection\" d=\"M349 221h122m-101 9h80\"/\u003e\u003cpath class=\"scene-wave\" d=\"M74 182h89m439 19h103\"/\u003e\u003cpath class=\"scene-edge\" d=\"M24 239h752\"/\u003e\u003c/g\u003e\u003c/svg\u003e\u003c/div\u003e","summary":"部署时莫名其妙报错：Error: Spawn failed at ChildProcess… at ChildProcess.emit… at cp.emit… at ChildProcess._handle.onexi…","headings":[],"more":0,"chapters":0,"code":0,"time":"1 分钟","motif":5},{"title":"志愿者心得 backup","url":"/2025/09/08/%E5%BF%97%E6%84%BF%E8%80%85%E5%BF%83%E5%BE%97backup/","date":"2025-09-08","categories":["Study"],"cover":"\u003cdiv class=\"article-cover cover-ink-1\" aria-hidden=\"true\"\u003e\u003csvg viewBox=\"0 0 800 240\" preserveAspectRatio=\"xMidYMid slice\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\u003cg class=\"cover-geometry\"\u003e\u003cg transform=\"translate(458 117) scale(0.95)\"\u003e\u003ccircle class=\"cover-tone\" cx=\"-10\" cy=\"-12\" r=\"107\"/\u003e\u003cpath class=\"cover-accent\" d=\"M-95 10a85 85 0 0 1 170 0Z\"/\u003e\u003crect class=\"cover-base\" x=\"-150\" y=\"14\" width=\"300\" height=\"130\" rx=\"0\"/\u003e\u003cpath class=\"cover-line\" d=\"M-145 32h280\"/\u003e\u003cpath class=\"cover-line\" d=\"M-132 49h254\"/\u003e\u003cpath class=\"cover-line\" d=\"M-119 66h228\"/\u003e\u003cpath class=\"cover-line\" d=\"M-106 83h202\"/\u003e\u003cpath class=\"cover-line\" d=\"M-93 100h176\"/\u003e\u003ccircle class=\"cover-warm\" cx=\"106\" cy=\"-65\" r=\"25\"/\u003e\u003c/g\u003e\u003ccircle class=\"cover-warm\" cx=\"166\" cy=\"131\" r=\"23\"/\u003e\u003c/g\u003e\u003cg class=\"cover-landscape\" data-landscape=\"0\" data-landscape-variant=\"11\"\u003e\u003crect class=\"scene-sky\" x=\"0\" y=\"0\" width=\"800\" height=\"240\" rx=\"0\"/\u003e\u003cg class=\"scene-day\"\u003e\u003ccircle class=\"scene-sun-halo\" cx=\"170\" cy=\"50\" r=\"34\"/\u003e\u003ccircle class=\"scene-sun\" cx=\"170\" cy=\"50\" r=\"24\"/\u003e\u003c/g\u003e\u003cg class=\"scene-night\"\u003e\u003cg transform=\"translate(147 27)\"\u003e\u003cpath class=\"scene-moon\" d=\"M27 0a23 23 0 1 0 19 34A25 25 0 0 1 27 0Z\"/\u003e\u003c/g\u003e\u003cpath class=\"scene-stars\" d=\"M92 43v8m-4-4h8m282-20v8m-4-4h8m333 35v6m-3-3h6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"306\" cy=\"64\" r=\"1.6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"487\" cy=\"34\" r=\"1.6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"736\" cy=\"30\" r=\"1.5\"/\u003e\u003c/g\u003e\u003cg class=\"scene-setting\"\u003e\u003cpath class=\"scene-far\" d=\"M0 163 165 102 297 171 431 91 574 161 692 44 800 155V240H0Z\"/\u003e\u003cpath class=\"scene-mid\" d=\"M0 219Q103 147 271 203T555 193 800 209V240H0Z\"/\u003e\u003cpath class=\"scene-near\" d=\"M0 210Q144 169 310 205T596 199 800 220V240H0Z\"/\u003e\u003c/g\u003e\u003cg class=\"scene-subject\"\u003e\u003cg transform=\"translate(455 193)\"\u003e\u003cpath class=\"scene-wall\" d=\"M-58 0 0-103 58 0Z\"/\u003e\u003cpath class=\"scene-roof\" d=\"M-68 0-5-112H5L68 0H55L0-92-55 0Z\"/\u003e\u003cpath class=\"scene-door\" d=\"M-9 0v-38l9-17 9 17V0Z\"/\u003e\u003crect class=\"scene-window\" x=\"-7\" y=\"-77\" width=\"14\" height=\"16\" rx=\"2\"/\u003e\u003cpath class=\"scene-detail\" d=\"M-30-22h10m40 0h10\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(345 193) scale(0.68)\"\u003e\u003cpath class=\"scene-trunk\" d=\"M0 0v-67\"/\u003e\u003cpath class=\"scene-tree\" d=\"M-30-19Q-51-35-27-55q-5-29 25-31 29 0 27 29 27 18 7 36-13 13-32 4-17 11-30-2Z\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(566 193) scale(0.52)\"\u003e\u003cpath class=\"scene-trunk\" d=\"M0 0v-67\"/\u003e\u003cpath class=\"scene-tree\" d=\"M0-103-28-60h13l-23 34h20L-43-5h86L18-26h20L15-60h13Z\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(605 193) scale(0.36)\"\u003e\u003cpath class=\"scene-trunk\" d=\"M0 0v-67\"/\u003e\u003cpath class=\"scene-tree\" d=\"M0-103-28-60h13l-23 34h20L-43-5h86L18-26h20L15-60h13Z\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003cpath class=\"scene-path\" d=\"M479 194q-66 13 -43 30\"/\u003e\u003cpath class=\"scene-edge\" d=\"M24 239h752\"/\u003e\u003c/g\u003e\u003c/svg\u003e\u003c/div\u003e","summary":"在离生命最近的地方，感悟成长 当身着那件熟悉的红色马甲，踏入医院的大厅，无论是清晨八点的阳光正好，还是午后一点的暖意融融，我的心都会立刻被一种庄严的使命感所填满。作为一名大学生志愿者，我庆幸能有这样一段宝贵的时光，将青春…","headings":["在离生命最近的地方，感悟成长"],"more":0,"chapters":1,"code":0,"time":"1 分钟","motif":9},{"title":"CS61C-Proj1 微记录","url":"/2025/08/22/CS61C-Proj1%E5%BE%AE%E8%AE%B0%E5%BD%95/","date":"2025-08-22","categories":["Study"],"cover":"\u003cdiv class=\"article-cover cover-ink-2\" aria-hidden=\"true\"\u003e\u003csvg viewBox=\"0 0 800 240\" preserveAspectRatio=\"xMidYMid slice\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\u003cg class=\"cover-geometry\"\u003e\u003cg transform=\"translate(800 0) scale(-1 1)\"\u003e\u003cg transform=\"translate(471 131) scale(0.82)\"\u003e\u003cg transform=\"rotate(-10)\"\u003e\u003crect class=\"cover-tone\" x=\"-40\" y=\"-112\" width=\"80\" height=\"100\" rx=\"40\"/\u003e\u003c/g\u003e\u003cg transform=\"rotate(80)\"\u003e\u003crect class=\"cover-accent\" x=\"-40\" y=\"-112\" width=\"80\" height=\"100\" rx=\"40\"/\u003e\u003c/g\u003e\u003cg transform=\"rotate(170)\"\u003e\u003crect class=\"cover-tone\" x=\"-40\" y=\"-112\" width=\"80\" height=\"100\" rx=\"40\"/\u003e\u003c/g\u003e\u003cg transform=\"rotate(260)\"\u003e\u003crect class=\"cover-accent\" x=\"-40\" y=\"-112\" width=\"80\" height=\"100\" rx=\"40\"/\u003e\u003c/g\u003e\u003ccircle class=\"cover-warm\" cx=\"0\" cy=\"0\" r=\"23\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(230 159) scale(.28)\"\u003e\u003cg transform=\"rotate(-10)\"\u003e\u003crect class=\"cover-tone\" x=\"-40\" y=\"-112\" width=\"80\" height=\"100\" rx=\"40\"/\u003e\u003c/g\u003e\u003cg transform=\"rotate(80)\"\u003e\u003crect class=\"cover-accent\" x=\"-40\" y=\"-112\" width=\"80\" height=\"100\" rx=\"40\"/\u003e\u003c/g\u003e\u003cg transform=\"rotate(170)\"\u003e\u003crect class=\"cover-tone\" x=\"-40\" y=\"-112\" width=\"80\" height=\"100\" rx=\"40\"/\u003e\u003c/g\u003e\u003cg transform=\"rotate(260)\"\u003e\u003crect class=\"cover-accent\" x=\"-40\" y=\"-112\" width=\"80\" height=\"100\" rx=\"40\"/\u003e\u003c/g\u003e\u003ccircle class=\"cover-warm\" cx=\"0\" cy=\"0\" r=\"23\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003c/g\u003e\u003cg class=\"cover-landscape\" data-landscape=\"5\" data-landscape-variant=\"12\"\u003e\u003crect class=\"scene-sky\" x=\"0\" y=\"0\" width=\"800\" height=\"240\" rx=\"0\"/\u003e\u003cg class=\"scene-day\"\u003e\u003ccircle class=\"scene-sun-halo\" cx=\"628\" cy=\"55\" r=\"34\"/\u003e\u003ccircle class=\"scene-sun\" cx=\"628\" cy=\"55\" r=\"24\"/\u003e\u003c/g\u003e\u003cg class=\"scene-night\"\u003e\u003cg transform=\"translate(605 32)\"\u003e\u003cpath class=\"scene-moon\" d=\"M27 0a23 23 0 1 0 19 34A25 25 0 0 1 27 0Z\"/\u003e\u003c/g\u003e\u003cpath class=\"scene-stars\" d=\"M92 43v8m-4-4h8m282-20v8m-4-4h8m333 35v6m-3-3h6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"306\" cy=\"64\" r=\"1.6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"487\" cy=\"34\" r=\"1.6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"736\" cy=\"30\" r=\"1.5\"/\u003e\u003c/g\u003e\u003cg class=\"scene-setting\"\u003e\u003cpath class=\"scene-far\" d=\"M0 159Q104 91 235 156T487 154 800 132V240H0Z\"/\u003e\u003cpath class=\"scene-mid\" d=\"M0 219Q103 147 271 203T555 193 800 209V240H0Z\"/\u003e\u003crect class=\"scene-water\" x=\"0\" y=\"204\" width=\"800\" height=\"36\" rx=\"0\"/\u003e\u003c/g\u003e\u003cg class=\"scene-subject\"\u003e\u003cg transform=\"translate(375 193) scale(.82)\"\u003e\u003cpath class=\"scene-bridge\" d=\"M-137-16Q0-103 137-16l-5 13Q0-88-132-3Z\"/\u003e\u003cpath class=\"scene-detail\" d=\"M-133-29Q0-116 133-29m-114-11v17m36-35v17m39-29v17m39-24v17m39-10v17m36 1v17\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(205 212) scale(0.6)\"\u003e\u003cpath class=\"scene-trunk\" d=\"M0 0v-67\"/\u003e\u003cpath class=\"scene-tree\" d=\"M0-103-28-60h13l-23 34h20L-43-5h86L18-26h20L15-60h13Z\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(542 211) scale(0.45)\"\u003e\u003cpath class=\"scene-trunk\" d=\"M0 0v-67\"/\u003e\u003cpath class=\"scene-tree\" d=\"M0-103-28-60h13l-23 34h20L-43-5h86L18-26h20L15-60h13Z\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003cpath class=\"scene-wave\" d=\"M287 226h80m27 8h63M85 217h49\"/\u003e\u003cpath class=\"scene-edge\" d=\"M24 239h752\"/\u003e\u003c/g\u003e\u003c/svg\u003e\u003c/div\u003e","summary":"CS61C-Proj1 微记录问题在编写好 imageloader.c、steganography.c、gameoflife.c 后，按理来说，此时运行以下代码就应该可以有合理输出 123make imageloader…","headings":["CS61C-Proj1 微记录"],"more":0,"chapters":1,"code":7,"time":"1 分钟","motif":3},{"title":"Ubuntu 安装移动到 D 盘","url":"/2025/08/21/Ubuntu%E5%AE%89%E8%A3%85%E7%A7%BB%E5%8A%A8/","date":"2025-08-21","categories":["Study"],"cover":"\u003cdiv class=\"article-cover cover-ink-0\" aria-hidden=\"true\"\u003e\u003csvg viewBox=\"0 0 800 240\" preserveAspectRatio=\"xMidYMid slice\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\u003cg class=\"cover-geometry\"\u003e\u003cg transform=\"translate(445 127) scale(0.95)\"\u003e\u003cg transform=\"rotate(12) translate(-100 85)\"\u003e\u003cpath class=\"cover-tone\" d=\"M0 0V-215A215 215 0 0 1 215 0Z\"/\u003e\u003cpath class=\"cover-base\" d=\"M0 0V-179A179 179 0 0 1 179 0Z\"/\u003e\u003cpath class=\"cover-accent\" d=\"M0 0V-143A143 143 0 0 1 143 0Z\"/\u003e\u003cpath class=\"cover-base\" d=\"M0 0V-107A107 107 0 0 1 107 0Z\"/\u003e\u003cpath class=\"cover-accent\" d=\"M0 0V-71A71 71 0 0 1 71 0Z\"/\u003e\u003cpath class=\"cover-base\" d=\"M0 0V-35A35 35 0 0 1 35 0Z\"/\u003e\u003c/g\u003e\u003ccircle class=\"cover-warm\" cx=\"-111\" cy=\"-90\" r=\"20\"/\u003e\u003c/g\u003e\u003ccircle class=\"cover-line\" cx=\"166\" cy=\"97\" r=\"30\"/\u003e\u003ccircle class=\"cover-tone\" cx=\"166\" cy=\"97\" r=\"14\"/\u003e\u003c/g\u003e\u003cg class=\"cover-landscape\" data-landscape=\"7\" data-landscape-variant=\"13\"\u003e\u003crect class=\"scene-sky\" x=\"0\" y=\"0\" width=\"800\" height=\"240\" rx=\"0\"/\u003e\u003cg class=\"scene-day\"\u003e\u003ccircle class=\"scene-sun-halo\" cx=\"628\" cy=\"57\" r=\"34\"/\u003e\u003ccircle class=\"scene-sun\" cx=\"628\" cy=\"57\" r=\"24\"/\u003e\u003c/g\u003e\u003cg class=\"scene-night\"\u003e\u003cg transform=\"translate(605 34)\"\u003e\u003cpath class=\"scene-moon\" d=\"M27 0a23 23 0 1 0 19 34A25 25 0 0 1 27 0Z\"/\u003e\u003c/g\u003e\u003cpath class=\"scene-stars\" d=\"M92 43v8m-4-4h8m282-20v8m-4-4h8m333 35v6m-3-3h6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"306\" cy=\"64\" r=\"1.6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"487\" cy=\"34\" r=\"1.6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"736\" cy=\"30\" r=\"1.5\"/\u003e\u003c/g\u003e\u003cg class=\"scene-setting\"\u003e\u003cpath class=\"scene-far\" d=\"M0 131Q137 83 284 160T555 132 800 151V240H0Z\"/\u003e\u003crect class=\"scene-terrace\" x=\"0\" y=\"194\" width=\"800\" height=\"46\" rx=\"0\"/\u003e\u003c/g\u003e\u003cg class=\"scene-subject\"\u003e\u003cg transform=\"translate(390 193)\"\u003e\u003crect class=\"scene-wall\" x=\"-85\" y=\"-105\" width=\"170\" height=\"105\" rx=\"3\"/\u003e\u003crect class=\"scene-roof\" x=\"-99\" y=\"-111\" width=\"198\" height=\"10\" rx=\"3\"/\u003e\u003crect class=\"scene-roof\" x=\"-68\" y=\"-141\" width=\"136\" height=\"8\" rx=\"3\"/\u003e\u003cpath class=\"scene-detail\" d=\"M-56-133v22m112-22v22\"/\u003e\u003cpath class=\"scene-arch\" d=\"M-20 0v-58a20 20 0 0 1 40 0V0Z\"/\u003e\u003crect class=\"scene-window\" x=\"-65\" y=\"-78\" width=\"12\" height=\"16\" rx=\"2\"/\u003e\u003crect class=\"scene-window\" x=\"-65\" y=\"-51\" width=\"12\" height=\"16\" rx=\"2\"/\u003e\u003crect class=\"scene-window\" x=\"53\" y=\"-78\" width=\"12\" height=\"16\" rx=\"2\"/\u003e\u003crect class=\"scene-window\" x=\"53\" y=\"-51\" width=\"12\" height=\"16\" rx=\"2\"/\u003e\u003crect class=\"scene-step\" x=\"-79\" y=\"0\" width=\"158\" height=\"8\" rx=\"3\"/\u003e\u003crect class=\"scene-step\" x=\"-90\" y=\"9\" width=\"180\" height=\"7\" rx=\"3\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(535 204) scale(0.75)\"\u003e\u003cpath class=\"scene-trunk\" d=\"M0 0v-67\"/\u003e\u003cpath class=\"scene-tree\" d=\"M0-103-28-60h13l-23 34h20L-43-5h86L18-26h20L15-60h13Z\"/\u003e\u003c/g\u003e\u003crect class=\"scene-pot\" x=\"522\" y=\"200\" width=\"27\" height=\"24\" rx=\"4\"/\u003e\u003crect class=\"scene-pot\" x=\"242\" y=\"202\" width=\"24\" height=\"22\" rx=\"4\"/\u003e\u003cpath class=\"scene-leaf\" d=\"M254 203q-28-30-18-39 24 8 18 39m0-1q0-26 16-32 12 23-16 32\"/\u003e\u003c/g\u003e\u003cpath class=\"scene-edge\" d=\"M24 239h752\"/\u003e\u003c/g\u003e\u003c/svg\u003e\u003c/div\u003e","summary":"问题：在学习 CS61C 时安装 Ubuntu 到了 C 盘，发现占用空间太大，网上教程大多很混乱，由于我是电脑小白，不太敢乱改电脑，一时间很慌。","headings":["问题：","解决："],"more":0,"chapters":2,"code":0,"time":"1 分钟","motif":4},{"title":"原神介绍（Powerer By Wiki）","url":"/2025/08/20/%E5%8E%9F%E7%A5%9E/","date":"2025-08-20","categories":["Entermainment"],"cover":"\u003cdiv class=\"article-cover cover-ink-2\" aria-hidden=\"true\"\u003e\u003csvg viewBox=\"0 0 800 240\" preserveAspectRatio=\"xMidYMid slice\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\u003cg class=\"cover-geometry\"\u003e\u003ccircle class=\"cover-tone\" cx=\"401\" cy=\"112\" r=\"125\"/\u003e\u003ccircle class=\"cover-base\" cx=\"401\" cy=\"112\" r=\"119\"/\u003e\u003cg transform=\"translate(401 112) scale(0.72)\"\u003e\u003cg transform=\"rotate(12)\"\u003e\u003cpath class=\"cover-tone\" d=\"M0 80C-135 85-153-21-130-101-31-90 7-15 0 80Z\"/\u003e\u003cpath class=\"cover-accent\" d=\"M5 82C8-60 81-94 156-73 144 37 93 83 5 82Z\"/\u003e\u003cpath class=\"cover-line\" d=\"M-107-70 0 100 125-42\"/\u003e\u003c/g\u003e\u003ccircle class=\"cover-warm\" cx=\"46\" cy=\"-93\" r=\"20\"/\u003e\u003c/g\u003e\u003cpath class=\"cover-line\" d=\"M141 168h64m-64 12h38\"/\u003e\u003c/g\u003e\u003cg class=\"cover-landscape\" data-landscape=\"3\" data-landscape-variant=\"1\"\u003e\u003crect class=\"scene-sky\" x=\"0\" y=\"0\" width=\"800\" height=\"240\" rx=\"0\"/\u003e\u003cg class=\"scene-day\"\u003e\u003ccircle class=\"scene-sun-halo\" cx=\"628\" cy=\"50\" r=\"34\"/\u003e\u003ccircle class=\"scene-sun\" cx=\"628\" cy=\"50\" r=\"24\"/\u003e\u003c/g\u003e\u003cg class=\"scene-night\"\u003e\u003cg transform=\"translate(605 27)\"\u003e\u003cpath class=\"scene-moon\" d=\"M27 0a23 23 0 1 0 19 34A25 25 0 0 1 27 0Z\"/\u003e\u003c/g\u003e\u003cpath class=\"scene-stars\" d=\"M92 43v8m-4-4h8m282-20v8m-4-4h8m333 35v6m-3-3h6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"306\" cy=\"64\" r=\"1.6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"487\" cy=\"34\" r=\"1.6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"736\" cy=\"30\" r=\"1.5\"/\u003e\u003c/g\u003e\u003cg class=\"scene-setting\"\u003e\u003cpath class=\"scene-far\" d=\"M0 147 89 112 178 49 303 155 473 65 635 157 727 122 800 152V240H0Z\"/\u003e\u003crect class=\"scene-water\" x=\"0\" y=\"157\" width=\"800\" height=\"83\" rx=\"0\"/\u003e\u003cpath class=\"scene-camp-bank\" d=\"M231 207q127-51 265-22l60 26H216Z\"/\u003e\u003c/g\u003e\u003cg class=\"scene-subject\"\u003e\u003cg transform=\"translate(390 193)\"\u003e\u003cpath class=\"scene-tent-fly\" d=\"M-80 0-25-89H28L88 0Z\"/\u003e\u003cpath class=\"scene-tent-side\" d=\"M-25-89H28L88 0H28Z\"/\u003e\u003cpath class=\"scene-tent-door\" d=\"M-54 0-25-57 5 0Z\"/\u003e\u003cpath class=\"scene-tent-seam\" d=\"M-80 0-25-89 28 0h60m-113-89V0\"/\u003e\u003crect class=\"scene-lantern\" x=\"103\" y=\"-28\" width=\"11\" height=\"17\" rx=\"2\"/\u003e\u003cpath class=\"scene-tent-seam\" d=\"M102-28v-5a6.5 6.5 0 0 1 13 0v5m-14 17h15\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(240 195) scale(0.64)\"\u003e\u003cpath class=\"scene-trunk\" d=\"M0 0v-67\"/\u003e\u003cpath class=\"scene-tree\" d=\"M0-103-28-60h13l-23 34h20L-43-5h86L18-26h20L15-60h13Z\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(545 195) scale(0.4)\"\u003e\u003cpath class=\"scene-trunk\" d=\"M0 0v-67\"/\u003e\u003cpath class=\"scene-tree\" d=\"M-30-19Q-51-35-27-55q-5-29 25-31 29 0 27 29 27 18 7 36-13 13-32 4-17 11-30-2Z\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003cpath class=\"scene-reflection\" d=\"M329 221h122m-101 9h80\"/\u003e\u003cpath class=\"scene-wave\" d=\"M74 182h89m439 19h103\"/\u003e\u003cpath class=\"scene-edge\" d=\"M24 239h752\"/\u003e\u003c/g\u003e\u003c/svg\u003e\u003c/div\u003e","summary":"原来你也玩原神！","headings":["玩法","情节与角色","开发与发行"],"more":6,"chapters":9,"code":0,"time":"24 分钟","motif":15},{"title":"ZJUers 轻首页","url":"/2025/08/19/ZJUers%E8%BD%BB%E9%A6%96%E9%A1%B5/","date":"2025-08-19","categories":["Study"],"cover":"\u003cdiv class=\"article-cover cover-ink-0\" aria-hidden=\"true\"\u003e\u003csvg viewBox=\"0 0 800 240\" preserveAspectRatio=\"xMidYMid slice\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\u003cg class=\"cover-geometry\"\u003e\u003cg transform=\"translate(800 0) scale(-1 1)\"\u003e\u003cg transform=\"translate(450 79) scale(1.04)\"\u003e\u003cg transform=\"rotate(24)\"\u003e\u003crect class=\"cover-tone\" x=\"-122\" y=\"-180\" width=\"130\" height=\"360\" rx=\"65\"/\u003e\u003crect class=\"cover-accent\" x=\"20\" y=\"-150\" width=\"88\" height=\"300\" rx=\"44\"/\u003e\u003cpath class=\"cover-line\" d=\"M-144-160v320m-12-320v320\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003ccircle class=\"cover-warm\" cx=\"166\" cy=\"78\" r=\"18\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003cg class=\"cover-landscape\" data-landscape=\"1\" data-landscape-variant=\"12\"\u003e\u003crect class=\"scene-sky\" x=\"0\" y=\"0\" width=\"800\" height=\"240\" rx=\"0\"/\u003e\u003cg class=\"scene-day\"\u003e\u003ccircle class=\"scene-sun-halo\" cx=\"628\" cy=\"43\" r=\"34\"/\u003e\u003ccircle class=\"scene-sun\" cx=\"628\" cy=\"43\" r=\"24\"/\u003e\u003c/g\u003e\u003cg class=\"scene-night\"\u003e\u003cg transform=\"translate(605 20)\"\u003e\u003cpath class=\"scene-moon\" d=\"M27 0a23 23 0 1 0 19 34A25 25 0 0 1 27 0Z\"/\u003e\u003c/g\u003e\u003cpath class=\"scene-stars\" d=\"M92 43v8m-4-4h8m282-20v8m-4-4h8m333 35v6m-3-3h6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"306\" cy=\"64\" r=\"1.6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"487\" cy=\"34\" r=\"1.6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"736\" cy=\"30\" r=\"1.5\"/\u003e\u003c/g\u003e\u003cg class=\"scene-setting\"\u003e\u003cpath class=\"scene-far\" d=\"M0 159Q104 91 235 156T487 154 800 132V240H0Z\"/\u003e\u003crect class=\"scene-water\" x=\"0\" y=\"161\" width=\"800\" height=\"79\" rx=\"0\"/\u003e\u003cpath class=\"scene-near\" d=\"M0 217Q220 140 364 181l93 59H0Z\"/\u003e\u003c/g\u003e\u003cg class=\"scene-subject\"\u003e\u003cg transform=\"translate(330 195) scale(.88)\"\u003e\u003crect class=\"scene-wall\" x=\"-35\" y=\"-52\" width=\"70\" height=\"52\" rx=\"3\"/\u003e\u003cpath class=\"scene-wall\" d=\"M-24-52-15-125H15L24-52Z\"/\u003e\u003crect class=\"scene-roof\" x=\"-35\" y=\"-57\" width=\"70\" height=\"8\" rx=\"2\"/\u003e\u003crect class=\"scene-roof\" x=\"-29\" y=\"-141\" width=\"58\" height=\"17\" rx=\"3\"/\u003e\u003crect class=\"scene-window\" x=\"-17\" y=\"-138\" width=\"34\" height=\"11\" rx=\"1\"/\u003e\u003cpath class=\"scene-roof\" d=\"M-36 -141 0 -163 36 -141Z\"/\u003e\u003crect class=\"scene-door\" x=\"-7\" y=\"-29\" width=\"14\" height=\"29\" rx=\"2\"/\u003e\u003cpath class=\"scene-detail\" d=\"M-35 1h70m-31 -97h-8\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003cpath class=\"scene-wave\" d=\"M460 193h81m-11 24h107M90 225h81\"/\u003e\u003cg class=\"scene-night\"\u003e\u003cpath class=\"scene-beam\" d=\"M347.6 77.96 451 48.03999999999999v62Z\"/\u003e\u003c/g\u003e\u003cpath class=\"scene-edge\" d=\"M24 239h752\"/\u003e\u003c/g\u003e\u003c/svg\u003e\u003c/div\u003e","summary":"ZJUers 轻首页浙大・教学学在浙大 教务网 (本) 大先生 AI 图书馆预约 智云课堂 网上报名 教务网 (研) 研在浙大 PTA 素质拓展网 教学资源管理 教师信息查询","headings":["浙大・教学","浙大・信息化服务","浙大・其它"],"more":6,"chapters":9,"code":0,"time":"1 分钟","motif":2},{"title":"Welcome!","url":"/2025/06/21/post1/","date":"2025-06-21","categories":["Welcome"],"cover":"\u003cdiv class=\"article-cover cover-ink-0\" aria-hidden=\"true\"\u003e\u003csvg viewBox=\"0 0 800 240\" preserveAspectRatio=\"xMidYMid slice\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\u003cg class=\"cover-geometry\"\u003e\u003cg transform=\"translate(800 0) scale(-1 1)\"\u003e\u003cg transform=\"translate(458 119) scale(0.95)\"\u003e\u003cg transform=\"rotate(-10)\"\u003e\u003cg transform=\"translate(-30 8) rotate(-15)\"\u003e\u003crect class=\"cover-tone\" x=\"-110\" y=\"-77\" width=\"220\" height=\"154\" rx=\"30\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(12 -3) rotate(9)\"\u003e\u003crect class=\"cover-warm\" x=\"-100\" y=\"-75\" width=\"200\" height=\"150\" rx=\"28\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(37 0) rotate(22)\"\u003e\u003crect class=\"cover-accent\" x=\"-72\" y=\"-72\" width=\"144\" height=\"144\" rx=\"26\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003c/g\u003e\u003ccircle class=\"cover-warm\" cx=\"166\" cy=\"73\" r=\"20\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003cg class=\"cover-landscape\" data-landscape=\"6\" data-landscape-variant=\"4\"\u003e\u003crect class=\"scene-sky\" x=\"0\" y=\"0\" width=\"800\" height=\"240\" rx=\"0\"/\u003e\u003cg class=\"scene-day\"\u003e\u003ccircle class=\"scene-sun-halo\" cx=\"628\" cy=\"45\" r=\"34\"/\u003e\u003ccircle class=\"scene-sun\" cx=\"628\" cy=\"45\" r=\"24\"/\u003e\u003c/g\u003e\u003cg class=\"scene-night\"\u003e\u003cg transform=\"translate(605 22)\"\u003e\u003cpath class=\"scene-moon\" d=\"M27 0a23 23 0 1 0 19 34A25 25 0 0 1 27 0Z\"/\u003e\u003c/g\u003e\u003cpath class=\"scene-stars\" d=\"M92 43v8m-4-4h8m282-20v8m-4-4h8m333 35v6m-3-3h6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"306\" cy=\"64\" r=\"1.6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"487\" cy=\"34\" r=\"1.6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"736\" cy=\"30\" r=\"1.5\"/\u003e\u003c/g\u003e\u003cg class=\"scene-setting\"\u003e\u003cpath class=\"scene-far\" d=\"M0 159Q104 91 235 156T487 154 800 132V240H0Z\"/\u003e\u003cpath class=\"scene-mid\" d=\"M0 224Q182 173 323 203T572 182 800 216V240H0Z\"/\u003e\u003cpath class=\"scene-near\" d=\"M0 219Q103 147 271 203T555 193 800 209V240H0Z\"/\u003e\u003c/g\u003e\u003cg class=\"scene-subject\"\u003e\u003cg transform=\"translate(330 202) scale(.8)\"\u003e\u003cpath class=\"scene-wall\" d=\"M-43 0v-77q0-47 43-47t43 47V0Z\"/\u003e\u003cpath class=\"scene-roof\" d=\"M-46-87 0-133 46-87Z\"/\u003e\u003crect class=\"scene-window\" x=\"-7\" y=\"-46\" width=\"14\" height=\"17\" rx=\"2\"/\u003e\u003cg transform=\"translate(0 -107) rotate(-16)\"\u003e\u003cpath class=\"scene-sail\" d=\"M-5-10-13-62H10L5-10ZM10-5 62-13V10L10 5ZM5 10 13 62H-10L-5 10ZM-10 5-62 13V-10L-10-5Z\"/\u003e\u003ccircle class=\"scene-hub\" cx=\"0\" cy=\"0\" r=\"7\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003cg transform=\"translate(211 215) scale(0.56)\"\u003e\u003cpath class=\"scene-trunk\" d=\"M0 0v-67\"/\u003e\u003cpath class=\"scene-tree\" d=\"M0-103-28-60h13l-23 34h20L-43-5h86L18-26h20L15-60h13Z\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003cpath class=\"scene-path\" d=\"M330 203q48 13 29 27\"/\u003e\u003cpath class=\"scene-edge\" d=\"M24 239h752\"/\u003e\u003c/g\u003e\u003c/svg\u003e\u003c/div\u003e","summary":"Welcome to My Space!Sit Down and Relax. If you want to contact with me,please leave your comments here.","headings":["Sit Down and Relax."],"more":0,"chapters":1,"code":0,"time":"1 分钟","motif":8},{"title":"《葬送的芙莉莲》","url":"/2025/06/21/post2/","date":"2025-06-21","categories":["Anime"],"cover":"\u003cdiv class=\"article-cover cover-ink-0\" aria-hidden=\"true\"\u003e\u003csvg viewBox=\"0 0 800 240\" preserveAspectRatio=\"xMidYMid slice\" focusable=\"false\" xmlns=\"http://www.w3.org/2000/svg\"\u003e\u003cg class=\"cover-geometry\"\u003e\u003cg transform=\"translate(467 130) scale(0.82)\"\u003e\u003cg transform=\"rotate(24)\"\u003e\u003crect class=\"cover-tone\" x=\"-145\" y=\"-92\" width=\"177\" height=\"180\" rx=\"64\"/\u003e\u003crect class=\"cover-base\" x=\"-117\" y=\"-65\" width=\"121\" height=\"125\" rx=\"42\"/\u003e\u003crect class=\"cover-accent\" x=\"-8\" y=\"-45\" width=\"150\" height=\"150\" rx=\"48\"/\u003e\u003crect class=\"cover-base\" x=\"19\" y=\"-18\" width=\"96\" height=\"96\" rx=\"26\"/\u003e\u003c/g\u003e\u003ccircle class=\"cover-warm\" cx=\"102\" cy=\"-89\" r=\"23\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(230 159) scale(.28)\"\u003e\u003cg transform=\"rotate(24)\"\u003e\u003crect class=\"cover-tone\" x=\"-145\" y=\"-92\" width=\"177\" height=\"180\" rx=\"64\"/\u003e\u003crect class=\"cover-base\" x=\"-117\" y=\"-65\" width=\"121\" height=\"125\" rx=\"42\"/\u003e\u003crect class=\"cover-accent\" x=\"-8\" y=\"-45\" width=\"150\" height=\"150\" rx=\"48\"/\u003e\u003crect class=\"cover-base\" x=\"19\" y=\"-18\" width=\"96\" height=\"96\" rx=\"26\"/\u003e\u003c/g\u003e\u003ccircle class=\"cover-warm\" cx=\"102\" cy=\"-89\" r=\"23\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003cg class=\"cover-landscape\" data-landscape=\"4\" data-landscape-variant=\"6\"\u003e\u003crect class=\"scene-sky\" x=\"0\" y=\"0\" width=\"800\" height=\"240\" rx=\"0\"/\u003e\u003cg class=\"scene-day\"\u003e\u003ccircle class=\"scene-sun-halo\" cx=\"170\" cy=\"52\" r=\"34\"/\u003e\u003ccircle class=\"scene-sun\" cx=\"170\" cy=\"52\" r=\"24\"/\u003e\u003c/g\u003e\u003cg class=\"scene-night\"\u003e\u003cg transform=\"translate(147 29)\"\u003e\u003cpath class=\"scene-moon\" d=\"M27 0a23 23 0 1 0 19 34A25 25 0 0 1 27 0Z\"/\u003e\u003c/g\u003e\u003cpath class=\"scene-stars\" d=\"M92 43v8m-4-4h8m282-20v8m-4-4h8m333 35v6m-3-3h6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"306\" cy=\"64\" r=\"1.6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"487\" cy=\"34\" r=\"1.6\"/\u003e\u003ccircle class=\"scene-star\" cx=\"736\" cy=\"30\" r=\"1.5\"/\u003e\u003c/g\u003e\u003cg class=\"scene-setting\"\u003e\u003cpath class=\"scene-far\" d=\"M0 151Q110 178 265 123T511 156 800 111V240H0Z\"/\u003e\u003crect class=\"scene-water\" x=\"0\" y=\"151\" width=\"800\" height=\"89\" rx=\"0\"/\u003e\u003c/g\u003e\u003cg class=\"scene-subject\"\u003e\u003cg transform=\"translate(415 177)\"\u003e\u003cpath class=\"scene-island\" d=\"M-137 13q58-35 108-15t163 15Z\"/\u003e\u003cpath class=\"scene-detail\" d=\"M-65-3v-15m110 15v-15\"/\u003e\u003cg transform=\"translate(0 -15) scale(.65)\"\u003e\u003crect class=\"scene-wall\" x=\"-68\" y=\"-47\" width=\"136\" height=\"47\" rx=\"3\"/\u003e\u003cpath class=\"scene-roof\" d=\"M-80-45-60-69H59l22 24Z\"/\u003e\u003crect class=\"scene-door\" x=\"17\" y=\"-30\" width=\"15\" height=\"30\" rx=\"2\"/\u003e\u003crect class=\"scene-window\" x=\"-51\" y=\"-34\" width=\"12\" height=\"16\" rx=\"2\"/\u003e\u003crect class=\"scene-window\" x=\"-27\" y=\"-34\" width=\"12\" height=\"16\" rx=\"2\"/\u003e\u003cpath class=\"scene-detail\" d=\"M-65-18H10\"/\u003e\u003crect class=\"scene-wall\" x=\"48\" y=\"-30\" width=\"37\" height=\"30\" rx=\"2\"/\u003e\u003crect class=\"scene-roof\" x=\"42\" y=\"-34\" width=\"48\" height=\"6\" rx=\"2\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(-99 0) scale(0.48)\"\u003e\u003cpath class=\"scene-trunk\" d=\"M0 0v-67\"/\u003e\u003cpath class=\"scene-tree\" d=\"M0-103-28-60h13l-23 34h20L-43-5h86L18-26h20L15-60h13Z\"/\u003e\u003c/g\u003e\u003cg transform=\"translate(103 3) scale(0.37)\"\u003e\u003cpath class=\"scene-trunk\" d=\"M0 0v-67\"/\u003e\u003cpath class=\"scene-tree\" d=\"M-30-19Q-51-35-27-55q-5-29 25-31 29 0 27 29 27 18 7 36-13 13-32 4-17 11-30-2Z\"/\u003e\u003c/g\u003e\u003c/g\u003e\u003c/g\u003e\u003cpath class=\"scene-reflection\" d=\"M356 205h118m-96 12h74m-58 12h42\"/\u003e\u003cpath class=\"scene-wave\" d=\"M71 182h80m443 13h108\"/\u003e\u003cpath class=\"scene-edge\" d=\"M24 239h752\"/\u003e\u003c/g\u003e\u003c/svg\u003e\u003c/div\u003e","summary":"打开文章，看看作者写下了什么。","headings":["《葬送的芙莉莲》"],"more":0,"chapters":1,"code":0,"time":"1 分钟","motif":12}],"rooms":[{"name":"全部作品","articles":[0,1,2,3,4,5,6,7]},{"name":"Anime","articles":[7]},{"name":"Entermainment","articles":[4]},{"name":"Study","articles":[0,1,2,3,5]},{"name":"Welcome","articles":[6]}]}</script>
-<script src="/assets/83c0d2ec235eb3ca8645/js/gallery.js" defer></script>
+<script src="/assets/37f44f7308d26e2f61b0/js/gallery.js" defer></script>
 
 </div>
   </main>
@@ -10872,7 +11059,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
   <footer class="footer">
     <div class="footer-inner">
 
-<section class="footer-garden" aria-labelledby="footer-garden-title" data-garden-name="阶石庭" data-garden-season="autumn" data-garden-time="day" data-garden-tile="0" data-garden-layouts='[[[42,42,0],[78,42,0],[42,78,0],[78,78,0]],[[60,28,45],[92,60,45],[28,60,45],[60,92,45]],[[34,71,-18],[51,43,12],[72,75,-12],[86,43,18]]]'>
+<section class="footer-garden" aria-labelledby="footer-garden-title" data-garden-name="阶石庭" data-garden-season="winter" data-garden-time="day" data-garden-tile="0" data-garden-layouts='[[[42,42,0],[78,42,0],[42,78,0],[78,78,0]],[[60,28,45],[92,60,45],[28,60,45],[60,92,45]],[[34,71,-18],[51,43,12],[72,75,-12],[86,43,18]]]'>
   <div class="garden-caption"><h2 id="footer-garden-title">小小庭院</h2><span data-garden-climate>阶石庭</span></div>
   <div class="garden-scene garden-scene-2">
     <svg class="garden-backdrop" viewBox="0 0 800 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">

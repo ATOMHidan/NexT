@@ -46,6 +46,33 @@ NexT.boot.refresh = function() {
   CONFIG.mediumzoom && window.mediumZoom('.post-body :not(a) > img, .post-body > img', {
     background: 'var(--content-bg-color)'
   });
+  // Observe only the original image's first load. Keep existing zoom and lazy loading.
+  const quiet = window.matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelectorAll('.post-body img').forEach(image => {
+    if (image.complete && image.naturalWidth || image.hasAttribute('data-reveal-bound')) return;
+    const preview = image.dataset.impression;
+    if (preview && /^[A-Za-z0-9+/=]+$/.test(preview)) {
+      image.style.setProperty('--impression', 'url(data:image/png;base64,' + preview + ')');
+    }
+    image.setAttribute('data-reveal-bound', '');
+    function finish(event) {
+      image.removeEventListener('load', finish);
+      image.removeEventListener('error', finish);
+      image.style.removeProperty('--impression');
+      if (event.type !== 'load' || quiet.matches || document.hidden || !image.animate ||
+          image.naturalWidth < 160 || image.naturalHeight < 90 || image.closest('picture') ||
+          image.getBoundingClientRect().top > innerHeight) return;
+      const motion = image.animate([
+        {opacity:.55, filter:'blur(' + (preview ? 5 : 2) + 'px)'},
+        {opacity:1, filter:'blur(0)'}
+      ], {duration:300, easing:'cubic-bezier(.2,0,0,1)'});
+      const stop = () => motion.cancel();
+      quiet.addEventListener?.('change', stop);
+      motion.oncancel = motion.onfinish = () => quiet.removeEventListener?.('change', stop);
+    }
+    image.addEventListener('load', finish);
+    image.addEventListener('error', finish);
+  });
   CONFIG.lazyload && window.lozad('.post-body img').observe();
   CONFIG.pangu && window.pangu.spacingPage();
 

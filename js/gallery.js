@@ -108,6 +108,61 @@
     }
     return {refresh,stop};
   }
+  // Render independent local palettes only while inspecting a single work.
+  let closeSplit;
+  function compare(art, article, controller) {
+    if (!window.SoyoAppearance || !window.CSS?.supports('clip-path','inset(0)')) return;
+    const button=element('button','gallery-compare');
+    button.type='button';
+    button.setAttribute('aria-label','对照昼夜 · '+article.title);
+    button.setAttribute('aria-pressed','false');
+    button.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="currentColor" d="M12 3a9 9 0 0 1 0 18Z"/></svg>';
+    const strip=element('div','gallery-compare-strip');
+    strip.append(button);
+    art.after(strip);
+    button.addEventListener('click',event=>{
+      event.stopPropagation();
+      const open=button.getAttribute('aria-pressed')==='true';
+      closeSplit?.();
+      if(open)return;
+      controller?.stop();
+      const panel=element('div','gallery-split');
+      const {custom,coverStyle}=SoyoAppearance.get();
+      for(const mode of ['light','dark']){
+        const layer=element('div',mode==='light'?'split-day':'split-night');
+        layer.innerHTML=article.cover;
+        const cover=layer.firstElementChild;
+        cover.dataset.coverPreview=coverStyle;
+        if(custom) SoyoAppearance.roles.forEach((role,i)=>layer.style.setProperty('--md-'+role,custom[mode][i]));
+        panel.append(layer);
+      }
+      const range=element('input','split-range'),marker=element('span','split-rule');
+      range.type='range'; range.min='0'; range.max='100'; range.value='50';
+      range.setAttribute('aria-label','白昼占比 · '+article.title);
+      marker.setAttribute('aria-hidden','true');
+      marker.innerHTML='<svg width="24" height="20" viewBox="0 0 24 20"><path d="M8 6l-4 4 4 4m8-8 4 4-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      function paint(){
+        panel.style.setProperty('--split',range.value+'%');
+        range.setAttribute('aria-valuetext',range.value+'% 白昼');
+      }
+      paint();
+      range.addEventListener('input',paint);
+      panel.addEventListener('click',e=>e.stopPropagation());
+      panel.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();closeSplit?.();}});
+      panel.append(range,marker);
+      art.classList.add('is-split');
+      art.append(panel);
+      button.setAttribute('aria-pressed','true');
+      range.focus({preventScroll:true});
+      closeSplit=()=>{
+        closeSplit=null;
+        if(panel.contains(document.activeElement))button.focus({preventScroll:true});
+        panel.remove();
+        art.classList.remove('is-split');
+        button.setAttribute('aria-pressed','false');
+      };
+    });
+  }
   function exhibit(article, number) {
     let url;
     try { url = new URL(article.url, location.href); } catch { return null; }
@@ -129,7 +184,7 @@
     const link = element('a', 'gallery-read', '阅读文章'); link.href = url.href;
     const arrow = element('span', '', '↗'); arrow.setAttribute('aria-hidden', 'true'); link.append(arrow);
     info.append(element('p', 'gallery-facts', facts.join(' · '))); detail.append(summary, info);card.append(art,detail,link);
-    try{const controller=artController(art,article.motif);if(controller)controllers.add(controller);}catch{/* Static artwork and native reading links remain available. */}
+    try{const controller=artController(art,article.motif);if(controller)controllers.add(controller);compare(art,article,controller);}catch{/* Static artwork and native reading links remain available. */}
     return card;
   }
   function render(announce = true) {
@@ -140,6 +195,7 @@
     document.getElementById('gallery-room-name').textContent = current.name;
     document.getElementById('gallery-room-number').textContent = `ROOM ${String(room + 1).padStart(2,'0')}`;
     document.getElementById('gallery-room-count').textContent = `${current.articles.length} 件作品`;
+    closeSplit?.();
     controllers.forEach(c=>c.stop());controllers.clear();exhibits.replaceChildren();
     current.articles.slice(page * size, (page + 1) * size).forEach((index,i) => { const card = exhibit(data.articles[index], page * size + i + 1); if (card) exhibits.append(card); });
     controllers.forEach(c=>c.refresh());
@@ -171,7 +227,7 @@
     if (event.detail > 0 && Date.now() < suppressClickUntil) { event.preventDefault(); event.stopPropagation(); }
   }, true);
   stage.addEventListener('touchstart', event => {
-    touch = event.touches.length === 1 && !event.target.closest('a,button,.gallery-information') ? {x:event.touches[0].clientX, y:event.touches[0].clientY, time:Date.now()} : null;
+    touch = event.touches.length === 1 && !event.target.closest('a,button,.gallery-information,.gallery-split') ? {x:event.touches[0].clientX, y:event.touches[0].clientY, time:Date.now()} : null;
   }, {passive:true});
   stage.addEventListener('touchend', event => {
     if (!touch || event.changedTouches.length !== 1) { touch = null; return; }
@@ -183,7 +239,7 @@
     touch = null;
   }, {passive:true});
   stage.addEventListener('touchcancel', () => { touch = null; }, {passive:true});
-  document.addEventListener('soyo-appearance-before-change',()=>controllers.forEach(c=>c.stop()));
+  document.addEventListener('soyo-appearance-before-change',()=>{closeSplit?.();controllers.forEach(c=>c.stop());});
   document.addEventListener('soyo-appearance-change',()=>controllers.forEach(c=>c.refresh()));
   reduced.addEventListener?.('change',()=>controllers.forEach(c=>c.refresh()));
   document.addEventListener('visibilitychange',()=>{if(document.hidden)controllers.forEach(c=>c.stop());});
