@@ -8385,161 +8385,6 @@ body:has(.main-inner.index) .sidebar-blogroll {
   display: none;
 }
 
-#home-layout-dialog {
-  width: calc(100% - 32px);
-  max-width: 440px;
-  max-height: calc(100dvh - 40px);
-  box-sizing: border-box;
-  padding: 24px;
-  border: 1px solid var(--md-outline);
-  border-radius: 24px;
-  color: var(--md-text);
-  background: var(--md-container);
-  overflow: auto;
-}
-
-#home-layout-dialog::backdrop {
-  background: rgba(0,0,0,0.45);
-}
-
-#home-layout-dialog header,
-#home-layout-dialog footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-#home-layout-dialog h2 {
-  font-size: 22px;
-  margin: 0;
-}
-
-#home-layout-dialog p {
-  color: var(--md-muted);
-  font-size: 13px;
-}
-
-#home-layout-dialog .layout-choice-row {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  align-items: start;
-  gap: 12px;
-  margin: 12px 0;
-  font-size: 14px;
-}
-
-.layout-choice-row > span {
-  padding-top: 12px;
-}
-
-.layout-choice {
-  min-width: 0;
-}
-
-.layout-choice summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 44px;
-  box-sizing: border-box;
-  padding: 10px 12px;
-  border: 1px solid var(--md-outline);
-  border-radius: 16px;
-  background: var(--md-low);
-  color: var(--md-text);
-  cursor: pointer;
-  list-style: none;
-}
-
-.layout-choice summary::-webkit-details-marker {
-  display: none;
-}
-
-.layout-choice summary svg {
-  flex: 0 0 18px;
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.layout-choice[open] summary {
-  border-color: var(--md-primary);
-}
-
-.layout-choice[open] summary svg {
-  transform: rotate(180deg);
-}
-
-.layout-choice fieldset {
-  min-width: 0;
-  margin: 6px 0 0;
-  padding: 6px;
-  border: 1px solid var(--md-outline);
-  border-radius: 16px;
-  background: var(--md-container);
-  box-shadow: var(--md-shadow);
-}
-
-#home-layout-dialog .layout-choice label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  box-sizing: border-box;
-  padding: 8px;
-  margin: 2px 0;
-  border-radius: 12px;
-  cursor: pointer;
-  line-height: 1.6;
-}
-
-.layout-choice label:has(input:checked) {
-  background: var(--md-tonal);
-  color: var(--md-on-tonal);
-}
-
-.layout-choice label:has(input:focus-visible) {
-  outline: 2px solid var(--md-primary);
-  outline-offset: 1px;
-}
-
-.layout-choice input {
-  flex: 0 0 16px;
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  accent-color: var(--md-primary);
-}
-
-@media (max-width: 380px) {
-  #home-layout-dialog {
-    padding: 20px 16px;
-  }
-
-  #home-layout-dialog .layout-choice-row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    gap: 8px;
-  }
-}
-
-#home-layout-dialog button {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 8px 16px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--md-tonal);
-  color: var(--md-on-tonal);
-  font: inherit;
-  cursor: pointer;
-}
-
 .welcome-word {
   display: inline-block;
   white-space: nowrap;
@@ -10901,9 +10746,70 @@ body:has(.main-inner.index) .sidebar-blogroll {
 .book-table { max-width:100%; overflow-x:auto; }
 .digital-book [hidden] { display:none!important; }
 .book-end { text-align:center; color:var(--md-muted); padding:30px 0; }
+.book-cover {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px;align-items:center;padding:24px 28px;}
+.book-cover small {font-size:11px;}
+.book-edge {position:relative;isolation:isolate;}
+.book-edge svg {display:block;width:100%;}
+.book-edge input {position:absolute;left:4%;width:92%;top:28.95%;height:52.64%;margin:0;writing-mode:vertical-lr;direction:rtl;appearance:none;opacity:0;touch-action:pan-x;cursor:ns-resize;}
+.book-edge input::-webkit-slider-thumb {appearance:none;height:1px;width:40px;}
+.book-edge input::-moz-range-thumb {height:1px;width:40px;}
+.book-edge:focus-within {outline:2px solid var(--md-primary);border-radius:20px;}
+.book-edge input:focus-visible {outline:0;}
+.book-edge:has(input:not(:focus-visible)) {outline:none;}
+.book-filters label {min-width:0;}
+@media(max-width:720px) {
+  .book-cover {grid-template-columns:1fr;gap:6px;padding:22px 16px 8px;}
+  .book-cover h1 {margin:10px 0 4px;}
+  .book-cover p {margin:6px 0 12px;}
+  .book-edge {width:100%;max-width:330px;margin:auto;}
+}
+@media print {.book-edge {display:none}.book-cover{display:block}}
 </style>
 <div class="post-block digital-book">
-  <header class="book-cover"><small>SOYO COURSE · COLLECTED NOTES</small><h1 lang="en">My Book</h1><p>学习、实践与生活 · 个人记录集</p><a class="book-open" href="#book-contents">打开这本书 ↓</a></header>
+  <header class="book-cover"><div><small>SOYO COURSE · COLLECTED NOTES</small><h1 lang="en">My Book</h1><p>学习、实践与生活 · 个人记录集</p><a class="book-open" href="#book-contents">打开这本书 ↓</a></div><div class="book-edge" hidden>
+  <svg viewBox="0 0 400 342" aria-hidden="true" focusable="false">
+    <defs>
+      <g id="edge-print">
+        <rect width="360" height="180" fill="var(--md-low)"/>
+        <g id="edge-view">
+          <g id="edge-sun" fill="var(--md-tertiary)">
+            <circle id="edge-day" r="18"/>
+            <path id="edge-night" d="M0-17a17 17 0 1 0 17 19A18 18 0 0 1 0-17"/>
+          </g>
+          <path id="edge-peaks" fill="var(--md-secondary-container)"/>
+          <path id="edge-hills" fill="var(--md-tonal)"/>
+          <path fill="var(--md-secondary)" opacity=".48" d="M0 126h360v54H0z"/>
+          <path stroke="var(--md-low)" stroke-width="2" d="M53 147h53m71-9h38m-19 6h25m24 17h64M122 165h36"/>
+          <path fill="var(--md-primary)" d="M0 90q50 12 85 42L0 154M360 99q-48 25-87 39l87 16Z"/>
+          <g id="edge-boat"><path fill="var(--md-tertiary)" d="M-21 0h42l-8 7h-26Z"/><path fill="var(--md-container)" d="M-2-35v32h-17Zm4 7 13 25H2Z"/></g>
+        </g>
+        <g id="edge-tiles"></g>
+      </g>
+    </defs>
+    <path fill="var(--md-primary)" d="M33 33h332l20 260q1 16-14 16H33a23 23 0 0 1-23-23V56a23 23 0 0 1 23-23"/>
+    <rect x="21" y="43" width="355" height="255" rx="14" fill="var(--md-tonal)"/>
+    <g id="edge-pages"></g>
+    <g id="edge-board">
+      <path fill="var(--md-primary)" d="M12 0h337l11 246H0Z"/>
+      <g fill="none" stroke="var(--md-on-primary)">
+        <path opacity=".45" d="M32 0 23 246M46 18H330l9 210H37Z"/>
+        <g transform="translate(188 118)">
+          <circle r="74" opacity=".42"/><circle r="64" stroke-dasharray="1 6"/>
+          <path class="decor-landscape" stroke-width="3" d="M-53 21-17-22 3 3 18-13 53 21ZM-27 31h54m-43 9h25"/>
+          <circle class="decor-landscape" cx="14" cy="-32" r="10" fill="var(--md-on-primary)"/>
+          <g class="decor-geometry" stroke-width="2"><path d="M-40 0a40 40 0 0 1 40-40V0ZM0 0h40A40 40 0 0 1 0 40Z" fill="var(--md-on-primary)"/><circle cx="22" cy="-22" r="18"/><circle cx="-22" cy="22" r="18"/></g>
+        </g>
+      </g>
+      <path fill="var(--md-tertiary-container)" d="M277 0h23v60l-12-9-11 9Z"/>
+    </g>
+    <g id="edge-grip">
+      <rect x="176" width="48" y="-13" height="26" rx="13" fill="var(--md-container)" stroke="var(--md-outline)"/>
+      <path stroke="var(--md-primary)" stroke-linecap="round" stroke-width="2" fill="none" d="m195-3 5-4 5 4m-10 6 5 4 5-4"/>
+    </g>
+  </svg>
+  <input type="range" min="0" max="100" value="18" aria-label="展开书口画">
+</div>
+</header>
   <div class="book-filters" hidden><label>年份 <select id="book-year"><option value="">全部年份</option><option>2026</option><option>2025</option></select></label><label>分卷 <select id="book-category"><option value="">全部分类</option><option>Anime</option><option>Entermainment</option><option>Study</option><option>Welcome</option></select></label></div>
   <details class="book-index" id="book-contents" open><summary>文集目录 <span id="book-count">8 篇</span></summary><ol><li data-book-entry="1"><a href="#book-chapter-1">Welcome!</a></li><li data-book-entry="2"><a href="#book-chapter-2">《葬送的芙莉莲》</a></li><li data-book-entry="3"><a href="#book-chapter-3">ZJUers 轻首页</a></li><li data-book-entry="4"><a href="#book-chapter-4">原神介绍（Powerer By Wiki）</a></li><li data-book-entry="5"><a href="#book-chapter-5">Ubuntu 安装移动到 D 盘</a></li><li data-book-entry="6"><a href="#book-chapter-6">CS61C-Proj1 微记录</a></li><li data-book-entry="7"><a href="#book-chapter-7">志愿者心得 backup</a></li><li data-book-entry="8"><a href="#book-chapter-8">迷惑的 Error: Spawn failed 报错</a></li></ol></details>
   <p id="book-empty" role="status" hidden>这个年份与分类暂时没有收录文章，请换一个筛选条件。</p>
@@ -11543,7 +11449,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
   
   <footer class="book-end">未完，待续。<br>下一篇记录，会成为新的一页。</footer>
 </div>
-<script src="/assets/693a0930ce23a050fc56/js/digital-book.js" defer></script>
+<script src="/assets/4039226880ce3e76b782/js/digital-book.js" defer></script>
 
 </div>
   </main>
@@ -11717,7 +11623,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
   </dialog>
 </div>
 
-<script src="/assets/4a7799dd4697fc86a3a3/js/blog-easter-eggs.js" defer></script>
+<script src="/assets/fff3adb2f4d5e45da364/js/blog-easter-eggs.js" defer></script>
 <script>
     var now = new Date(); 
     function createtime() { 
@@ -11761,82 +11667,6 @@ setInterval("createtime()",250);
 <noscript>
   <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
 </noscript>
-<script>
-// 鼠标点击爱心特效
-(function(window, document) {
-    var hearts = [];
-    window.requestAnimationFrame = window.requestAnimationFrame || 
-        window.webkitRequestAnimationFrame || 
-        window.mozRequestAnimationFrame || 
-        window.oRequestAnimationFrame || 
-        window.msRequestAnimationFrame || 
-        function(callback) {
-            setTimeout(callback, 1000 / 60);
-        };
-
-    init();
-
-    function init() {
-        css(".heart{width:10px;height:10px;position:fixed;background:#f00;transform:rotate(45deg);-webkit-transform:rotate(45deg);-moz-transform:rotate(45deg);}.heart:after,.heart:before{content:'';width:inherit;height:inherit;background:inherit;border-radius:50%;-webkit-border-radius:50%;-moz-border-radius:50%;position:fixed;}.heart:after{top:-5px;}.heart:before{left:-5px;}");
-        attachEvent();
-    }
-
-    function gameloop() {
-        for (var i = 0; i < hearts.length; i++) {
-            if (hearts[i].alpha <= 0) {
-                document.body.removeChild(hearts[i].el);
-                hearts.splice(i, 1);
-                continue;
-            }
-            hearts[i].y--;
-            hearts[i].scale += 0.004;
-            hearts[i].alpha -= 0.013;
-            hearts[i].el.style.cssText = "left:" + hearts[i].x + "px;top:" + hearts[i].y + "px;opacity:" + hearts[i].alpha + ";transform:scale(" + hearts[i].scale + "," + hearts[i].scale + ") rotate(45deg);background:" + hearts[i].color + ";z-index:99999";
-        }
-        if (hearts.length) requestAnimationFrame(gameloop);
-    }
-
-    function attachEvent() {
-        var old = typeof window.onclick === "function" && window.onclick;
-        window.onclick = function(event) {
-            old && old();
-            createHeart(event);
-        };
-    }
-
-    function createHeart(event) {
-        var d = document.createElement("div");
-        d.className = "heart";
-        hearts.push({
-            el: d,
-            x: event.clientX - 5,
-            y: event.clientY - 5,
-            scale: 1,
-            alpha: 1,
-            color: randomColor()
-        });
-        document.body.appendChild(d);
-        if (hearts.length === 1) requestAnimationFrame(gameloop);
-    }
-
-    function css(css) {
-        var style = document.createElement("style");
-        style.type = "text/css";
-        try {
-            style.appendChild(document.createTextNode(css));
-        } catch (ex) {
-            style.styleSheet.cssText = css;
-        }
-        document.getElementsByTagName("head")[0].appendChild(style);
-    }
-
-    function randomColor() {
-        // 使用主题色系的颜色
-        var colors = ["#1abc9c", "#3498db", "#9b59b6", "#e74c3c", "#f1c40f", "#2ecc71", "#e91e63", "#00bcd4"];
-        return colors[Math.floor(Math.random() * colors.length)];
-    }
-})(window, document);
-</script>
 <template id="deferred-live2d"><script src="/assets/73db01a99fc5e7b53765/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05"></script><script>L2Dwidget.init({"tagMode":true,"pluginModelPath":"assets/","model":{"jsonPath":"/assets/73db01a99fc5e7b53765/live2dw/assets/22.model.json"},"display":{"position":"right","width":150,"height":300},"mobile":{"show":false},"rect":"opacity:0.7","log":false,"pluginJsPath":"lib/","pluginRootPath":"live2dw/"});</script></template>
 
 <svg class="content-state-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -11906,6 +11736,13 @@ setInterval("createtime()",250);
       
       <button type="button" data-season-choice="off" aria-pressed="false"><span>关闭</span></button>
       
+    </div>
+  </fieldset>
+  <fieldset class="appearance-field"><legend>点击特效</legend>
+    <div class="appearance-segments">
+      <button type="button" data-click-art="theme" aria-pressed="true">跟随封面</button>
+      <button type="button" data-click-art="heart" aria-pressed="false">彩色爱心</button>
+      <button type="button" data-click-art="off" aria-pressed="false">关闭</button>
     </div>
   </fieldset>
   

@@ -78,8 +78,8 @@
 
 /* Keep the 44px action beside the caption, outside the artwork and summary. */
 .gallery-compare-strip { position:relative; height:0; z-index:1; }
-.gallery .gallery-compare { position:absolute; right:0; top:5px; display:grid; place-items:center; width:44px; height:44px; padding:0; color:var(--gallery-ink); background:transparent; }
-.gallery .gallery-compare:hover { background:var(--gallery-tone); }
+.gallery .gallery-compare, .gallery .gallery-disassemble { position:absolute; right:0; top:5px; display:grid; place-items:center; width:44px; height:44px; padding:0; color:var(--gallery-ink); background:transparent; }
+.gallery .gallery-compare:hover, .gallery .gallery-disassemble:hover { background:var(--gallery-tone); }
 .gallery-compare-strip + details .gallery-label { margin:5px 50px 0 0; min-height:44px; }
 .gallery-art.is-split > :not(.gallery-split) { visibility:hidden; }
 .gallery-art.is-split > .gallery-art-control { display:none; }
@@ -104,3 +104,17 @@
 .split-rule svg { position:relative; left:clamp(19px,var(--split),calc(100% - 19px)); transform:translateX(-50%); width:34px; height:34px; padding:5px; border-radius:50%; color:var(--md-on-primary); background:var(--md-primary); box-shadow:0 1px 6px #0004; }
 .split-range:focus-visible + .split-rule svg { outline:2px solid var(--md-text); outline-offset:2px; }
 @media (forced-colors:active) { .split-rule svg { border:2px solid ButtonText; } }
+
+.gallery .gallery-disassemble { right:46px; }
+.gallery-compare-strip:has(.gallery-disassemble) + details .gallery-label { margin-right:94px; }
+.gallery .art-layers { box-sizing:border-box; width:min(760px,94vw,calc(140dvh - 140px)); max-width:94vw; max-height:94dvh; margin:auto; padding:10px 14px 16px; border:1px solid var(--md-outline); border-radius:28px; color:var(--md-text); background:var(--md-low); }
+.art-layers::backdrop { background:rgba(8,16,13,.66); }
+.gallery .art-layers button { padding:0; display:grid; place-items:center; color:var(--gallery-ink); background:var(--md-container); }
+.gallery .art-layers .layers-close { margin-left:auto; }
+.layers-paper .article-cover { --cover-tone:var(--gallery-tone); --cover-ink:var(--gallery-ink); aspect-ratio:1000/670; }
+.layers-track { display:flex; align-items:center; gap:12px; }
+.layers-track input { flex:1; width:0; min-width:0; height:44px; accent-color:var(--gallery-ink); cursor:ew-resize; touch-action:pan-y; }
+html:has(.art-layers[open]) { overflow:hidden; }
+@media(max-width:380px){
+  .gallery-compare-strip:has(.gallery-disassemble) + details .gallery-label { font-size:10px; gap:2px; }
+}

@@ -8385,161 +8385,6 @@ body:has(.main-inner.index) .sidebar-blogroll {
   display: none;
 }
 
-#home-layout-dialog {
-  width: calc(100% - 32px);
-  max-width: 440px;
-  max-height: calc(100dvh - 40px);
-  box-sizing: border-box;
-  padding: 24px;
-  border: 1px solid var(--md-outline);
-  border-radius: 24px;
-  color: var(--md-text);
-  background: var(--md-container);
-  overflow: auto;
-}
-
-#home-layout-dialog::backdrop {
-  background: rgba(0,0,0,0.45);
-}
-
-#home-layout-dialog header,
-#home-layout-dialog footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-}
-
-#home-layout-dialog h2 {
-  font-size: 22px;
-  margin: 0;
-}
-
-#home-layout-dialog p {
-  color: var(--md-muted);
-  font-size: 13px;
-}
-
-#home-layout-dialog .layout-choice-row {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  align-items: start;
-  gap: 12px;
-  margin: 12px 0;
-  font-size: 14px;
-}
-
-.layout-choice-row > span {
-  padding-top: 12px;
-}
-
-.layout-choice {
-  min-width: 0;
-}
-
-.layout-choice summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 44px;
-  box-sizing: border-box;
-  padding: 10px 12px;
-  border: 1px solid var(--md-outline);
-  border-radius: 16px;
-  background: var(--md-low);
-  color: var(--md-text);
-  cursor: pointer;
-  list-style: none;
-}
-
-.layout-choice summary::-webkit-details-marker {
-  display: none;
-}
-
-.layout-choice summary svg {
-  flex: 0 0 18px;
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.layout-choice[open] summary {
-  border-color: var(--md-primary);
-}
-
-.layout-choice[open] summary svg {
-  transform: rotate(180deg);
-}
-
-.layout-choice fieldset {
-  min-width: 0;
-  margin: 6px 0 0;
-  padding: 6px;
-  border: 1px solid var(--md-outline);
-  border-radius: 16px;
-  background: var(--md-container);
-  box-shadow: var(--md-shadow);
-}
-
-#home-layout-dialog .layout-choice label {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  box-sizing: border-box;
-  padding: 8px;
-  margin: 2px 0;
-  border-radius: 12px;
-  cursor: pointer;
-  line-height: 1.6;
-}
-
-.layout-choice label:has(input:checked) {
-  background: var(--md-tonal);
-  color: var(--md-on-tonal);
-}
-
-.layout-choice label:has(input:focus-visible) {
-  outline: 2px solid var(--md-primary);
-  outline-offset: 1px;
-}
-
-.layout-choice input {
-  flex: 0 0 16px;
-  width: 16px;
-  height: 16px;
-  margin: 0;
-  accent-color: var(--md-primary);
-}
-
-@media (max-width: 380px) {
-  #home-layout-dialog {
-    padding: 20px 16px;
-  }
-
-  #home-layout-dialog .layout-choice-row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    gap: 8px;
-  }
-}
-
-#home-layout-dialog button {
-  min-height: 44px;
-  min-width: 44px;
-  padding: 8px 16px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--md-tonal);
-  color: var(--md-on-tonal);
-  font: inherit;
-  cursor: pointer;
-}
-
 .welcome-word {
   display: inline-block;
   white-space: nowrap;
@@ -12332,105 +12177,72 @@ body:has(.main-inner.index) .sidebar-blogroll {
 
   </section>
   <span id="article-transition-ready" hidden></span>
+<div id="layout-bar" role="group" aria-label="布置首页" hidden>
+  <strong>布置首页</strong>
+  <button type="button" data-undo>撤销</button>
+  <button type="button" data-default>恢复默认</button>
+  <button type="button" data-cancel>取消</button>
+  <button type="button" data-finish>完成</button>
+</div>
+<style>
+#layout-bar { position:sticky; top:8px; z-index:50; width:fit-content; max-width:calc(100% - 16px); display:flex; align-items:center; gap:5px; margin:12px auto 24px; padding:6px; border:1px solid var(--md-outline); border-radius:32px; background:var(--md-container); box-shadow:0 4px 14px #0001; }
+#layout-bar[hidden],.layout-tools [hidden] { display:none!important; }
+#layout-bar strong { margin:0 12px; font-size:15px; }
+#layout-bar button,.layout-tools button { display:grid; place-items:center; padding:0 14px; min-width:44px; min-height:44px; font:inherit; font-size:14px; border:none; border-radius:24px; color:var(--md-primary); background:transparent; cursor:pointer; }
+#layout-bar button:disabled { opacity:.38; cursor:default; }
+#layout-bar button:hover:not(:disabled),.layout-tools button { background:var(--md-low); }
+#layout-bar [data-finish],#layout-bar [data-finish]:hover:not(:disabled),.layout-tools .layout-size { background:var(--md-primary); color:var(--md-on-primary); }
+.home-editing .main { width:calc(100% - 72px); max-width:1070px; margin:0 auto 52px; }
+.home-editing .column { flex-basis:266px; }
+.home-editing .layout-module { position:relative; outline:1px solid var(--md-outline); outline-offset:3px; border-radius:24px; scroll-margin-top:90px; }
+.home-editing .sidebar.sidebar { position:static; max-height:none; margin:0; overflow:visible; transition:none; }
+.home-editing .sidebar-inner.layout-module { padding:10px; margin-bottom:24px; }
+.home-editing .main-inner.index { gap:24px; }
+.home-editing .main-inner .home-welcome.layout-module { margin:0; display:grid; padding:10px 18px 24px; }
+:root[data-home-welcome='brief'] .home-editing .main-inner .home-welcome.layout-module { display:block; }
+.home-editing .home-welcome .blog-star { grid-row:2; }
+.home-editing .home-welcome-copy { grid-row:2; }
+.home-editing #welcome-title { font-size:clamp(30px,3.3vw,46px); }
+.home-editing .article-card-toggle { display:none; }
+.home-editing .welcome-scene { top:64px; }
+.home-editing .layout-module > :not(.layout-tools) { pointer-events:none; }
+.home-editing .layout-module.layout-hidden { display:flex!important; padding-bottom:0; }
+.home-editing .layout-module.layout-hidden > :not(.layout-tools),
+.home-editing .header,.home-editing .sidebar-blogroll,.home-editing .pagination,.home-editing .footer,.home-editing .sidebar-toggle,.home-editing .back-to-top,.home-editing .reading-progress-bar,.home-editing .seasonal-margin,.home-editing #live2d-widget,
+.home-editing #home-posts .post-block ~ .post-block,.home-editing #home-posts .post-body { display:none!important; }
+.home-editing #home-posts { padding:10px; background:var(--md-container); }
+.home-editing #home-posts .post-block { box-shadow:none; padding:10px; }
+.home-editing #home-posts .post-header { margin-bottom:4px; }
+.home-editing #home-posts .post-title { font-size:20px; }
+:root[data-home-density='compact'] .home-editing #home-posts .article-card { height:115px; }
+:root[data-home-density='compact'] .home-editing #home-posts .post-block { padding:0; }
+.layout-tools { display:flex; align-items:center; grid-row:1; grid-column:1/-1; gap:6px; border-radius:22px; padding:4px; background:var(--md-tonal); color:var(--md-on-tonal); margin-bottom:12px; font-size:14px; cursor:grab; user-select:none; touch-action:none; scroll-margin-top:90px; position:relative; z-index:1; }
+.layout-tools strong { margin-right:auto; font-size:14px; }
+.layout-grip { display:grid; place-items:center; width:26px; height:44px; }
+.layout-tools .layout-move { font-size:21px; padding:0; }
+.home-editing .layout-module.layout-moving { z-index:4; }
+.layout-moving .layout-tools { cursor:grabbing; box-shadow:0 6px 18px #0002; }
+.home-editing .layout-module.layout-drop { outline:3px dashed var(--md-primary); }
+.home-editing #home-posts:focus { outline-offset:3px; }
+@media(max-width:991px) {
+  .home-editing .main { display:flex; flex-direction:column-reverse; gap:24px; width:calc(100% - 36px); }
+  .home-editing .main-inner { margin:0; }
+  .home-editing .column { flex:0 0 auto; }
+  .home-editing .column .sidebar.sidebar { width:auto; max-width:none; box-shadow:none; background:transparent; visibility:visible; transform:none; }
+  .home-editing .sidebar .layout-module { background:var(--md-container); }
+  .home-editing .sidebar .site-overview { visibility:visible!important; opacity:1!important; transform:none!important; }
+}
+@media(max-width:600px){
+  #layout-bar strong { display:none; }
+  .home-editing #welcome-title { font-size:clamp(24px,8vw,32px); }
+  #layout-bar button { font-size:13px; padding:0 10px; }
+  .home-editing .main-inner .home-welcome.layout-module { padding:10px 10px 18px; }
+  .home-editing #home-posts .post-title { font-size:17px; }
+  .home-editing .main-inner .home-welcome-copy { padding-left:5px; }
+}
+</style>
 
-<dialog id="home-layout-dialog" aria-labelledby="home-layout-title">
-  <header><h2 id="home-layout-title">布置我的首页</h2><button type="button" data-layout-close aria-label="关闭首页布置">×</button></header>
-  <p>修改后立即预览，仅保存在当前浏览器。</p>
-  
-  <div class="layout-choice-row">
-    <span id="layout-label-welcome">欢迎区</span>
-    <details class="layout-choice" data-choice="welcome">
-      <summary aria-labelledby="layout-label-welcome layout-value-welcome"><span id="layout-value-welcome" data-choice-value></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary>
-      <fieldset aria-labelledby="layout-label-welcome">
-      
-        <label><input type="radio" name="layout-welcome" data-home-option="welcome" value="full"><span>完整</span></label>
-      
-        <label><input type="radio" name="layout-welcome" data-home-option="welcome" value="brief"><span>简洁</span></label>
-      
-      </fieldset>
-    </details>
-  </div>
-
-  
-  <div class="layout-choice-row">
-    <span id="layout-label-density">文章列表</span>
-    <details class="layout-choice" data-choice="density">
-      <summary aria-labelledby="layout-label-density layout-value-density"><span id="layout-value-density" data-choice-value></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary>
-      <fieldset aria-labelledby="layout-label-density">
-      
-        <label><input type="radio" name="layout-density" data-home-option="density" value="comfortable"><span>舒展</span></label>
-      
-        <label><input type="radio" name="layout-density" data-home-option="density" value="compact"><span>紧凑</span></label>
-      
-      </fieldset>
-    </details>
-  </div>
-
-  
-  <div class="layout-choice-row">
-    <span id="layout-label-profile">个人资料</span>
-    <details class="layout-choice" data-choice="profile">
-      <summary aria-labelledby="layout-label-profile layout-value-profile"><span id="layout-value-profile" data-choice-value></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary>
-      <fieldset aria-labelledby="layout-label-profile">
-      
-        <label><input type="radio" name="layout-profile" data-home-option="profile" value="show"><span>显示</span></label>
-      
-        <label><input type="radio" name="layout-profile" data-home-option="profile" value="hide"><span>收起</span></label>
-      
-      </fieldset>
-    </details>
-  </div>
-
-  
-  <div class="layout-choice-row">
-    <span id="layout-label-music">音乐模块</span>
-    <details class="layout-choice" data-choice="music">
-      <summary aria-labelledby="layout-label-music layout-value-music"><span id="layout-value-music" data-choice-value></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary>
-      <fieldset aria-labelledby="layout-label-music">
-      
-        <label><input type="radio" name="layout-music" data-home-option="music" value="show"><span>显示</span></label>
-      
-        <label><input type="radio" name="layout-music" data-home-option="music" value="hide"><span>收起</span></label>
-      
-      </fieldset>
-    </details>
-  </div>
-
-  
-  <div class="layout-choice-row">
-    <span id="layout-label-mainOrder">内容顺序</span>
-    <details class="layout-choice" data-choice="mainOrder">
-      <summary aria-labelledby="layout-label-mainOrder layout-value-mainOrder"><span id="layout-value-mainOrder" data-choice-value></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary>
-      <fieldset aria-labelledby="layout-label-mainOrder">
-      
-        <label><input type="radio" name="layout-mainOrder" data-home-option="mainOrder" value="welcome"><span>欢迎区 → 文章</span></label>
-      
-        <label><input type="radio" name="layout-mainOrder" data-home-option="mainOrder" value="posts"><span>文章 → 欢迎区</span></label>
-      
-      </fieldset>
-    </details>
-  </div>
-
-  
-  <div class="layout-choice-row">
-    <span id="layout-label-sideOrder">侧栏顺序</span>
-    <details class="layout-choice" data-choice="sideOrder">
-      <summary aria-labelledby="layout-label-sideOrder layout-value-sideOrder"><span id="layout-value-sideOrder" data-choice-value></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg></summary>
-      <fieldset aria-labelledby="layout-label-sideOrder">
-      
-        <label><input type="radio" name="layout-sideOrder" data-home-option="sideOrder" value="profile"><span>资料 → 音乐</span></label>
-      
-        <label><input type="radio" name="layout-sideOrder" data-home-option="sideOrder" value="music"><span>音乐 → 资料</span></label>
-      
-      </fieldset>
-    </details>
-  </div>
-
-  <p class="home-layout-note">手机上的资料与音乐仍在侧栏抽屉中。紧凑模式保留摘要和阅读全文入口。</p>
-  <footer><button type="button" data-layout-reset>恢复默认</button><button type="button" data-layout-close>完成</button></footer>
-</dialog>
-
-  <script src="/assets/a07cf893d4112506e621/js/home-layout.js" defer></script>
+  <script src="/assets/3a7a5c2de08fa5e189f6/js/home-layout.js" defer></script>
 
 
 </div>
@@ -12612,7 +12424,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
   </dialog>
 </div>
 
-<script src="/assets/4a7799dd4697fc86a3a3/js/blog-easter-eggs.js" defer></script>
+<script src="/assets/fff3adb2f4d5e45da364/js/blog-easter-eggs.js" defer></script>
 <script>
     var now = new Date(); 
     function createtime() { 
@@ -12656,82 +12468,6 @@ setInterval("createtime()",250);
 <noscript>
   <div class="noscript-warning">Theme NexT works best with JavaScript enabled</div>
 </noscript>
-<script>
-// 鼠标点击爱心特效
-(function(window, document) {
-    var hearts = [];
-    window.requestAnimationFrame = window.requestAnimationFrame || 
-        window.webkitRequestAnimationFrame || 
-        window.mozRequestAnimationFrame || 
-        window.oRequestAnimationFrame || 
-        window.msRequestAnimationFrame || 
-        function(callback) {
-            setTimeout(callback, 1000 / 60);
-        };
-
-    init();
-
-    function init() {
-        css(".heart{width:10px;height:10px;position:fixed;background:#f00;transform:rotate(45deg);-webkit-transform:rotate(45deg);-moz-transform:rotate(45deg);}.heart:after,.heart:before{content:'';width:inherit;height:inherit;background:inherit;border-radius:50%;-webkit-border-radius:50%;-moz-border-radius:50%;position:fixed;}.heart:after{top:-5px;}.heart:before{left:-5px;}");
-        attachEvent();
-    }
-
-    function gameloop() {
-        for (var i = 0; i < hearts.length; i++) {
-            if (hearts[i].alpha <= 0) {
-                document.body.removeChild(hearts[i].el);
-                hearts.splice(i, 1);
-                continue;
-            }
-            hearts[i].y--;
-            hearts[i].scale += 0.004;
-            hearts[i].alpha -= 0.013;
-            hearts[i].el.style.cssText = "left:" + hearts[i].x + "px;top:" + hearts[i].y + "px;opacity:" + hearts[i].alpha + ";transform:scale(" + hearts[i].scale + "," + hearts[i].scale + ") rotate(45deg);background:" + hearts[i].color + ";z-index:99999";
-        }
-        if (hearts.length) requestAnimationFrame(gameloop);
-    }
-
-    function attachEvent() {
-        var old = typeof window.onclick === "function" && window.onclick;
-        window.onclick = function(event) {
-            old && old();
-            createHeart(event);
-        };
-    }
-
-    function createHeart(event) {
-        var d = document.createElement("div");
-        d.className = "heart";
-        hearts.push({
-            el: d,
-            x: event.clientX - 5,
-            y: event.clientY - 5,
-            scale: 1,
-            alpha: 1,
-            color: randomColor()
-        });
-        document.body.appendChild(d);
-        if (hearts.length === 1) requestAnimationFrame(gameloop);
-    }
-
-    function css(css) {
-        var style = document.createElement("style");
-        style.type = "text/css";
-        try {
-            style.appendChild(document.createTextNode(css));
-        } catch (ex) {
-            style.styleSheet.cssText = css;
-        }
-        document.getElementsByTagName("head")[0].appendChild(style);
-    }
-
-    function randomColor() {
-        // 使用主题色系的颜色
-        var colors = ["#1abc9c", "#3498db", "#9b59b6", "#e74c3c", "#f1c40f", "#2ecc71", "#e91e63", "#00bcd4"];
-        return colors[Math.floor(Math.random() * colors.length)];
-    }
-})(window, document);
-</script>
 <template id="deferred-live2d"><script src="/assets/73db01a99fc5e7b53765/live2dw/lib/L2Dwidget.min.js?094cbace49a39548bed64abff5988b05"></script><script>L2Dwidget.init({"tagMode":true,"pluginModelPath":"assets/","model":{"jsonPath":"/assets/73db01a99fc5e7b53765/live2dw/assets/22.model.json"},"display":{"position":"right","width":150,"height":300},"mobile":{"show":false},"rect":"opacity:0.7","log":false,"pluginJsPath":"lib/","pluginRootPath":"live2dw/"});</script></template>
 
 <svg class="content-state-symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
@@ -12801,6 +12537,13 @@ setInterval("createtime()",250);
       
       <button type="button" data-season-choice="off" aria-pressed="false"><span>关闭</span></button>
       
+    </div>
+  </fieldset>
+  <fieldset class="appearance-field"><legend>点击特效</legend>
+    <div class="appearance-segments">
+      <button type="button" data-click-art="theme" aria-pressed="true">跟随封面</button>
+      <button type="button" data-click-art="heart" aria-pressed="false">彩色爱心</button>
+      <button type="button" data-click-art="off" aria-pressed="false">关闭</button>
     </div>
   </fieldset>
   

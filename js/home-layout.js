@@ -1,33 +1,171 @@
 (() => {
   'use strict';
-  const dialog=document.getElementById('home-layout-dialog'), api=window.SoyoHomeLayout;
-  if(!dialog || !api) return;
-  let opener;
-  function sync(){const state=api.get();dialog.querySelectorAll('[data-home-option]').forEach(input=>{
-    input.checked=input.value===state[input.dataset.homeOption];
-    if(input.checked) input.closest('.layout-choice').querySelector('[data-choice-value]').textContent=input.nextElementSibling.textContent;
-  });
-    // Match DOM focus order to the visual order, whose CSS was applied before paint.
-    const main=document.querySelector('.main-inner.index'),welcome=main.querySelector('.home-welcome'),posts=main.querySelector('#home-posts');
-    if(welcome && posts) { if(state.mainOrder==='posts') posts.after(welcome); else posts.before(welcome); }
-    const profile=document.querySelector('.sidebar-profile'),music=document.querySelector('.sidebar-music-player');
-    if(profile&&music) {if(state.sideOrder==='music') profile.before(music); else (document.querySelector('.sidebar-blogroll') || profile).after(music);}
+  const bar=document.querySelector('#layout-bar'),api=window.SoyoHomeLayout;
+  if(!bar||!api)return;
+  const body=document.body, entry=document.querySelector('.home-layout-entry');
+  const undo=bar.querySelector('[data-undo]');
+  const defaults={welcome:'full',density:'comfortable',profile:'show',music:'show',mainOrder:'welcome',sideOrder:'profile'};
+  const options=[
+    ['welcome','.home-welcome','欢迎区','完整','简洁','full','brief','mainOrder','welcome','posts'],
+    ['density','#home-posts','文章列表','舒展','紧凑','comfortable','compact','mainOrder','posts','welcome'],
+    ['profile','.sidebar-profile','个人资料','显示','收起','show','hide','sideOrder','profile','music'],
+    ['music','.sidebar-music-player','音乐','显示','收起','show','hide','sideOrder','music','profile']
+  ];
+  const modules=options.map(([key,selector,label,first,second,a,b,order,self,other])=>({
+    key,node:document.querySelector(selector),label,first,second,a,b,order,self,other
+  })).filter(m=>m.node);
+  let draft,drag,opener,scroll,previewing=false;
+  const historyStack=[];
+  const partner=m=>modules.find(p=>m.order===p.order&&p.self===m.other);
+  function position(state){
+    for(const name of ['mainOrder','sideOrder']){
+      const pair=modules.filter(m=>m.order===name);
+      if(pair.length!==2)continue;
+      const [first,last]=state[name]===pair[0].self?pair:pair.slice().reverse();
+      // Move the profile rather than removing a playing audio element.
+      const link=document.querySelector('.sidebar-blogroll');
+      if(name==='sideOrder'&&link){
+        const profile=modules.find(m=>m.key==='profile').node;
+        const music=modules.find(m=>m.key==='music').node;
+        if(first.node===profile && profile.nextElementSibling!==link){music.before(link);link.before(profile);}
+        if(first.node===music && music.nextElementSibling!==link){music.after(link);link.after(profile);}
+      }else if(!(first.node.compareDocumentPosition(last.node)&Node.DOCUMENT_POSITION_FOLLOWING)){
+        last.node.before(first.node);
+      }
+    }
   }
-  function open(){if(dialog.open)return;opener=document.activeElement;sync();dialog.showModal();}
-  document.querySelector('.home-layout-entry')?.addEventListener('click',event=>{event.preventDefault();open();});
-  dialog.querySelectorAll('[data-home-option]').forEach(input=>input.addEventListener('change',()=>{if(input.checked)api.set({...api.get(),[input.dataset.homeOption]:input.value});}));
-  const choices=[...dialog.querySelectorAll('.layout-choice')];
-  choices.forEach(choice=>choice.addEventListener('toggle',()=>{
-    if(choice.open)choices.forEach(other=>{if(other!==choice)other.open=false;});
-  }));
-  dialog.addEventListener('cancel',event=>{
-    const expanded=choices.find(choice=>choice.open);
-    if(expanded){event.preventDefault();expanded.open=false;expanded.querySelector('summary').focus();}
+  function render(){
+    for(const [key,value] of Object.entries(draft))document.documentElement.setAttribute('data-home-'+key.toLowerCase(),value);
+    position(draft);
+    for(const m of modules){
+      const before=draft[m.order]===m.self;
+      m.swap.textContent=before?'↓':'↑';
+      m.swap.setAttribute('aria-label',(before?'下移':'上移')+m.label);
+      m.toggle.textContent=draft[m.key]===m.a?m.second:m.first;
+      m.toggle.setAttribute('aria-label',m.label+' · '+m.toggle.textContent);
+      m.node.classList.toggle('layout-hidden',draft[m.key]==='hide');
+    }
+    undo.disabled=!historyStack.length;
+    previewing=true;
+    document.dispatchEvent(new CustomEvent('home-layout-change'));
+    previewing=false;
+  }
+  function change(update,m){
+    historyStack.push(draft);
+    if(historyStack.length>40)historyStack.shift();
+    draft={...draft,...update};
+    render();
+    m?.tools.scrollIntoView({block:'nearest',behavior:'instant'});
+  }
+  function swap(m){
+    change({[m.order]:draft[m.order]===m.self?m.other:m.self},m);
+    m.swap.focus({preventScroll:true});
+  }
+  function endDrag(commit=false){
+    if(!drag)return;
+    const {m,target,ready}=drag;
+    drag=null;
+    m.node.classList.remove('layout-moving');
+    target.node.classList.remove('layout-drop');
+    m.tools.style.removeProperty('transform');
+    if(commit && ready)swap(m);
+  }
+  function mount(m){
+    const tools=m.tools=document.createElement('div');
+    tools.className='layout-tools';
+    tools.innerHTML='<span class="layout-grip" aria-hidden="true"><svg width="16" height="22" viewBox="0 0 16 22" stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M5 5h0m6 0h0M5 11h0m6 0h0M5 17h0m6 0h0"/></svg></span><strong></strong><button type="button" class="layout-size"></button><button type="button" class="layout-move"></button>';
+    tools.querySelector('strong').textContent=m.label;
+    [m.toggle,m.swap]=tools.querySelectorAll('button');
+    m.toggle.addEventListener('click',()=>change({[m.key]:draft[m.key]===m.a?m.b:m.a},m));
+    m.swap.addEventListener('click',()=>swap(m));
+    const target=partner(m);
+    if(!target){
+      m.swap.hidden=true;
+      tools.querySelector('span').hidden=true;
+    }else{
+      tools.addEventListener('pointerdown',e=>{
+        if(drag||e.button!==0||!e.isPrimary||e.target.closest('button'))return;
+        e.preventDefault();
+        tools.setPointerCapture(e.pointerId);
+        drag={m,target,y:e.clientY,id:e.pointerId,ready:false};
+        m.node.classList.add('layout-moving');
+      });
+      tools.addEventListener('pointermove',e=>{
+        if(!drag||drag.id!==e.pointerId||drag.m!==m)return;
+        const delta=e.clientY-drag.y;
+        tools.style.transform='translateY('+delta+'px)';
+        const r=target.node.getBoundingClientRect();
+        drag.ready=e.clientY>=r.top-10&&e.clientY<=r.bottom+10&&Math.abs(delta)>18;
+        target.node.classList.toggle('layout-drop',drag.ready);
+      });
+      tools.addEventListener('pointerup',e=>{if(drag?.id===e.pointerId)endDrag(true);});
+      tools.addEventListener('lostpointercapture',()=>endDrag());
+    }
+    m.node.classList.add('layout-module');
+    for(const child of m.node.children)if(!child.inert&&!child.matches('script')){child.inert=true;child.dataset.layoutInert='';}
+    m.node.prepend(tools);
+  }
+  function open(){
+    if(draft)return;
+    opener=document.activeElement;
+    document.querySelector('.blog-star-bubble:not([hidden]) .blog-star-close')?.click();
+    scroll=scrollY;
+    draft=api.get();
+    modules.forEach(mount);
+    body.classList.add('home-editing');
+    bar.hidden=false;
+    render();
+    window.scrollTo({top:0,behavior:'instant'});
+    bar.querySelector('[data-finish]').focus({preventScroll:true});
+  }
+  function finish(save,restore=true){
+    if(!draft)return;
+    endDrag();
+    const next=draft;
+    draft=null;historyStack.length=0;
+    for(const m of modules){
+      m.tools.remove();
+      for(const child of m.node.querySelectorAll('[data-layout-inert]')){child.inert=false;delete child.dataset.layoutInert;}
+      m.node.classList.remove('layout-module','layout-hidden');
+      m.tools=m.swap=m.toggle=null;
+    }
+    body.classList.remove('home-editing');
+    bar.hidden=true;
+    if(save)api.set(next);
+    else {
+      const state=api.get();
+      for(const [key,value] of Object.entries(state))document.documentElement.setAttribute('data-home-'+key.toLowerCase(),value);
+      position(state);
+      document.dispatchEvent(new CustomEvent('home-layout-change'));
+    }
+    if(location.hash==='#customize-home')history.replaceState(null,'',location.pathname+location.search);
+    if(!restore)return;
+    if(save){
+      if(body.classList.contains('site-nav-on'))document.querySelector('.site-nav-toggle .toggle').click();
+      const extras=entry?.closest('details');if(extras)extras.open=false;
+      document.getElementById('home-posts')?.focus({preventScroll:true});
+    }else opener?.focus({preventScroll:true});
+    window.scrollTo({top:save?0:scroll,behavior:'instant'});
+  }
+  document.body.prepend(bar);
+  entry?.addEventListener('click',e=>{e.preventDefault();open();});
+  bar.querySelector('[data-finish]').onclick=()=>finish(true);
+  bar.querySelector('[data-cancel]').onclick=()=>finish(false);
+  bar.querySelector('[data-default]').onclick=()=>change(defaults);
+  undo.onclick=()=>{if(historyStack.length){draft=historyStack.pop();render();}};
+  document.addEventListener('keydown',e=>{
+    if(!draft)return;
+    if(e.key==='Escape'){e.preventDefault();if(drag)endDrag();else finish(false);}
+    if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();undo.click();}
   });
-  dialog.querySelectorAll('[data-layout-close]').forEach(button=>button.addEventListener('click',()=>dialog.close()));
-  dialog.querySelector('[data-layout-reset]').addEventListener('click',()=>api.reset());
-  dialog.addEventListener('close',()=>{choices.forEach(choice=>choice.open=false);opener?.focus();if(location.hash==='#customize-home')history.replaceState(null,'',location.pathname+location.search);});
-  document.addEventListener('home-layout-change',sync);sync();
+  document.addEventListener('home-layout-change',()=>{
+    if(previewing)return;
+    if(draft)finish(false);
+    else position(api.get());
+  });
+  window.addEventListener('pagehide',()=>finish(false,false));
+  window.addEventListener('resize',()=>endDrag());
+  position(api.get());
   if(location.hash==='#customize-home')open();
   window.addEventListener('hashchange',()=>{if(location.hash==='#customize-home')open();});
 })();

@@ -110,6 +110,102 @@
   }
   // Render independent local palettes only while inspecting a single work.
   let closeSplit;
+  // Work from the original SVG, before gallery lights and animation wrappers.
+  const box=document.createElement('dialog');
+  box.className='art-layers';
+  box.innerHTML='<button type="button" class="layers-close" aria-label="关闭拆解"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2"/></svg></button><div class="layers-paper"></div><div class="layers-track"><button class="layers-fold" type="button" aria-label="合拢图层"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m3 12 9-4 9 4-9 4ZM8 2l4 3 4-3M8 22l4-3 4 3"/></svg></button><input type="range" min="0" max="100" aria-label="图层间距"><button type="button" class="layers-expand" aria-label="分开图层"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m3 6 9-4 9 4-9 4ZM3 12l9 4 9-4M3 18l9 4 9-4"/></svg></button></div>';
+  gallery.append(box);
+  const paper=box.querySelector('.layers-paper'), depth=box.querySelector('input');
+  let planes=[], opener=null;
+  let frame=0;
+  function cancelSpread(){cancelAnimationFrame(frame);frame=0;}
+  function moveTo(value){
+    cancelSpread();
+    if(reduced.matches || document.hidden){unfold(value);return;}
+    const from=depth.valueAsNumber,start=performance.now();
+    function step(time){
+      const t=Math.min(1,Math.max(0,(time-start)/420));
+      unfold(Math.round(value+(from-value)*(1-t)**3));
+      frame=t<1?requestAnimationFrame(step):0;
+    }
+    frame=requestAnimationFrame(step);
+  }
+  function unfold(value){
+    depth.value=value;
+    const t=depth.valueAsNumber/100;
+    const scale=1-.15*t;
+    planes.forEach((g,i)=>{
+      const offset=i/(planes.length-1)-.5;
+      const x=500-400*scale+offset*184*t;
+      const y=335-120*scale+offset*412*t;
+      g.setAttribute('transform','translate('+x+' '+y+') scale('+scale+') skewX('+(-14*t)+') translate('+(120*Math.tan(14*t*Math.PI/180))+' 0)');
+      g.lastElementChild.setAttribute('opacity',t*.9);
+    });
+    depth.setAttribute('aria-valuetext',value+'%');
+  }
+  function dismiss(){
+    if(!box.open)return;
+    cancelSpread();box.close();paper.replaceChildren();planes=[];
+    opener?.focus({preventScroll:true});opener=null;
+  }
+  box.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
+  box.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(e.target===box || e.target.closest('.layers-close'))dismiss();
+    else if(e.target.closest('.layers-fold'))moveTo(0);
+    else if(e.target.closest('.layers-expand'))moveTo(100);
+  });
+  depth.addEventListener('pointerdown',cancelSpread);
+  depth.addEventListener('input',()=>{cancelSpread();unfold(depth.value);});
+  reduced.addEventListener?.('change',cancelSpread);
+  document.addEventListener('visibilitychange',cancelSpread);
+  function layers(button,article,controller){
+    closeSplit?.();controller?.stop();
+    const style=document.documentElement.dataset.coverStyle==='landscape'?'landscape':'geometry';
+    paper.innerHTML=article.cover;
+    const cover=paper.firstElementChild, svg=cover.querySelector('svg');
+    cover.dataset.coverPreview=style;
+    const art=svg.querySelector('.cover-'+style);
+    svg.replaceChildren(art);
+    svg.setAttribute('viewBox','0 0 1000 670');
+    svg.setAttribute('preserveAspectRatio','xMidYMid meet');
+    const group=()=>document.createElementNS(svg.namespaceURI,'g');
+    const landscape=style==='landscape';
+    let slices;
+    if(landscape){
+      const setting=art.querySelector('.scene-setting'),subject=art.querySelector('.scene-subject');
+      const children=[...art.children],sky=children.slice(0,children.indexOf(setting));
+      const ground=[...setting.children],front=children.slice(children.indexOf(subject)+1);
+      // Keep doors/windows, sails and trees in their original coordinate systems.
+      slices=[sky,[ground[0]],ground.slice(1),[subject,...front]];
+    }else{
+      // Distribute the motif's paths in paint order. Retain parent transforms on
+      // each slice, including mirrored layouts and rotations of individual tiles.
+      const pieces=[...art.querySelectorAll('path,circle,rect,ellipse,polygon,line')];
+      const count=Math.min(4,pieces.length);
+      slices=Array.from({length:count},()=>[]);
+      pieces.forEach((piece,i)=>{
+        let leaf=piece.cloneNode(true);
+        for(let p=piece.parentElement;p!==art;p=p.parentElement){
+          const parent=p.cloneNode(false);parent.append(leaf);leaf=parent;
+        }
+        slices[Math.floor(i*count/pieces.length)].push(leaf);
+      });
+    }
+    art.replaceChildren();
+    planes=slices.filter(row=>row.length).map(row=>{
+      const g=group(), sheet=group();
+      sheet.innerHTML='<rect x="1" y="5" width="798" height="236" rx="12" fill="var(--md-text)" opacity=".025"/><rect width="800" height="240" rx="12" fill="var(--md-container)" fill-opacity=".07" stroke="var(--gallery-ink)" stroke-width="2" stroke-opacity=".5"/>';
+      const viewport=document.createElementNS(svg.namespaceURI,'svg');
+      viewport.setAttribute('width',800);viewport.setAttribute('height',240);
+      viewport.setAttribute('overflow','hidden');
+      viewport.append(...row);
+      g.append(viewport,sheet);art.append(g);return g;
+    });
+    opener=button;
+    box.setAttribute('aria-label','插画拆解 · '+article.title);
+    unfold(0);box.showModal();depth.focus({preventScroll:true});moveTo(84);
+  }
   function compare(art, article, controller) {
     if (!window.SoyoAppearance || !window.CSS?.supports('clip-path','inset(0)')) return;
     const button=element('button','gallery-compare');
@@ -118,7 +214,15 @@
     button.setAttribute('aria-pressed','false');
     button.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="currentColor" d="M12 3a9 9 0 0 1 0 18Z"/></svg>';
     const strip=element('div','gallery-compare-strip');
-    strip.append(button);
+    if(typeof box.showModal==='function'){
+      const separate=element('button','gallery-disassemble');
+      separate.type='button';
+      separate.setAttribute('aria-label','拆解插画 · '+article.title);
+      separate.setAttribute('aria-haspopup','dialog');
+      separate.innerHTML=box.querySelector('.layers-expand').innerHTML;
+      separate.addEventListener('click',e=>{e.stopPropagation();layers(separate,article,controller);});
+      strip.append(separate,button);
+    }else strip.append(button);
     art.after(strip);
     button.addEventListener('click',event=>{
       event.stopPropagation();
@@ -195,7 +299,7 @@
     document.getElementById('gallery-room-name').textContent = current.name;
     document.getElementById('gallery-room-number').textContent = `ROOM ${String(room + 1).padStart(2,'0')}`;
     document.getElementById('gallery-room-count').textContent = `${current.articles.length} 件作品`;
-    closeSplit?.();
+    dismiss();closeSplit?.();
     controllers.forEach(c=>c.stop());controllers.clear();exhibits.replaceChildren();
     current.articles.slice(page * size, (page + 1) * size).forEach((index,i) => { const card = exhibit(data.articles[index], page * size + i + 1); if (card) exhibits.append(card); });
     controllers.forEach(c=>c.refresh());
@@ -239,11 +343,11 @@
     touch = null;
   }, {passive:true});
   stage.addEventListener('touchcancel', () => { touch = null; }, {passive:true});
-  document.addEventListener('soyo-appearance-before-change',()=>{closeSplit?.();controllers.forEach(c=>c.stop());});
+  document.addEventListener('soyo-appearance-before-change',()=>{dismiss();closeSplit?.();controllers.forEach(c=>c.stop());});
   document.addEventListener('soyo-appearance-change',()=>controllers.forEach(c=>c.refresh()));
   reduced.addEventListener?.('change',()=>controllers.forEach(c=>c.refresh()));
   document.addEventListener('visibilitychange',()=>{if(document.hidden)controllers.forEach(c=>c.stop());});
-  window.addEventListener('pagehide',()=>controllers.forEach(c=>c.stop()));
+  window.addEventListener('pagehide',()=>{dismiss();controllers.forEach(c=>c.stop());});
   gallery.querySelector('.gallery-tools').hidden = false;
   stage.setAttribute('aria-label', '展品区：左右方向键切换展厅');
   render(false);
