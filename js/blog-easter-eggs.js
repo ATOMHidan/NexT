@@ -299,7 +299,7 @@
   still.addEventListener('change',stop);
 })();
 
-// Three silent controls. Only the current picture moves, and only in view.
+// Independent controls for the mill, each cottage and the sky. Only the current picture moves, and only in view.
 (() => {
   const scene=document.querySelector('.footer-scenery');
   if(!scene)return;
@@ -353,6 +353,12 @@
     play('flight',[{opacity:0,transform:offset},{opacity:1,offset:.34},{opacity:1,offset:.68},
       {opacity:0,transform:night?'translate(-45px,18px)':'translate(92px,-13px)'}],night?1450:3700);
   }
+  function cabin(on){
+    scene.dataset.cabin=on?'on':'off';
+    buttons[3].setAttribute('aria-pressed',String(on));
+    if(on)play('cabin-glow',[{opacity:0},{opacity:.46},{opacity:.17}],800);
+    play('cabin-window',[{opacity:.35},{opacity:1}],420);
+  }
   function light(on){
     scene.dataset.light=on?'on':'off';
     buttons[1].setAttribute('aria-pressed',String(on));
@@ -364,11 +370,12 @@
     const time=root.dataset.theme==='dark'?'night':'day';
     if(style===next&&time===theme)return;
     cancel();style=next;theme=time;
-    delete scene.dataset.sky;delete scene.dataset.light;
+    delete scene.dataset.sky;delete scene.dataset.light;delete scene.dataset.cabin;
     const land=style==='landscape';
-    const labels=land?['拨动风车','点亮窗灯','切换为夜景']:['转动花瓣','升起圆球','转动色盘'];
+    const labels=land?['拨动风车','中央小屋窗灯','夜景','右侧小屋窗灯']:['转动花瓣','升起圆球','转动色盘'];
     buttons.forEach((b,i)=>{
-      b.hidden=false;b.setAttribute('aria-label',labels[i]);
+      b.hidden=!labels[i];if(b.hidden)return;
+      b.setAttribute('aria-label',labels[i]);
       if(i)b.setAttribute('aria-pressed',String(land?theme==='night':i===1?raised:dial===180));
     });
     angle=Number(node('rotor').getAttribute('transform')?.match(/\d+/)?.[0]||0);
@@ -376,7 +383,7 @@
     breeze();
   }
   buttons[0].addEventListener('click',()=>{
-    const turn=style==='landscape'?495:420;
+    const turn=style==='landscape'?485:420;
     spin('rotor',angle,angle+turn,1650);angle=(angle+turn)%360;
     if(style==='landscape')flight();
   });
@@ -391,13 +398,16 @@
       buttons[1].setAttribute('aria-pressed',String(raised));
     }
   });
+  buttons[3].addEventListener('click',()=>{
+    if(style==='landscape')cabin(buttons[3].getAttribute('aria-pressed')!=='true');
+  });
   buttons[2].addEventListener('click',()=>{
     if(style==='landscape'){
       const night=(scene.dataset.sky||theme)!=='night';
       if(night===(theme==='night'))delete scene.dataset.sky;
       else scene.dataset.sky=night?'night':'day';
       buttons[2].setAttribute('aria-pressed',String(night));
-      light(night);
+      light(night);cabin(night);
       play(night?'night':'day',[{opacity:0,transform:'translateY(38px)'},{opacity:1,transform:'translateY(0)'}],900);
       flight();
     }else{

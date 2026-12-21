@@ -4,7 +4,7 @@
   const key = 'soyo-theme';
   const root = document.documentElement;
   const homeDefaults = {welcome:'full', density:'comfortable', profile:'show', music:'show', mainOrder:'welcome', sideOrder:'profile'};
-  const homeChoices = {welcome:['full','brief'],density:['comfortable','compact'],profile:['show','hide'],music:['show','hide'],mainOrder:['welcome','posts'],sideOrder:['profile','music']};
+  const homeChoices = {welcome:['full','brief'],density:['comfortable','compact','fan'],profile:['show','hide'],music:['show','hide'],mainOrder:['welcome','posts'],sideOrder:['profile','music']};
   let home = {...homeDefaults};
   function setHome(value, save) {
     for (const name of Object.keys(homeDefaults)) {

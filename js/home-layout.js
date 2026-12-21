@@ -15,6 +15,72 @@
     key,node:document.querySelector(selector),label,first,second,a,b,order,self,other
   })).filter(m=>m.node);
   let draft,drag,opener,scroll,previewing=false;
+  // Enhance only the selected layout. Keep the original heading, metadata,
+  // full article link, card back and public preview as the single source.
+  const list=document.querySelector('#home-posts');
+  const rows=[...list.querySelectorAll('.post-block[data-article-url]')];
+  let active=rows[0], built=false, pending;
+  function fold(row,open){
+    const toggle=row.querySelector('.fan-toggle'),content=row.querySelector('.post-body');
+    const card=row.querySelector('.article-card');
+    if(!open&&card.classList.contains('is-open'))card.querySelector('[data-card-close]').click();
+    row.classList.toggle('fan-open',open);
+    toggle.setAttribute('aria-expanded',String(open));
+    content.inert=!open;
+    card.querySelector('.article-cover-link').inert=!open;
+  }
+  function choose(row){
+    if(draft)return;
+    const previous=active;
+    if(previous)fold(previous,false);
+    active=previous===row?null:row;
+    if(active)fold(active,true);
+    row.querySelector('.fan-toggle').focus({preventScroll:true});
+    clearTimeout(pending);
+    // A preceding panel can close above the viewport.
+    if(active)pending=setTimeout(()=>{
+      if(active===row && list.classList.contains('fan-list') && row.getBoundingClientRect().top<0)
+        row.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    },350);
+  }
+  function buildFan(){
+    rows.forEach((row,i)=>{
+      const toggle=document.createElement('button');
+      toggle.type='button';toggle.className='fan-toggle';
+      toggle.setAttribute('aria-label','展开或收起 · '+row.querySelector('.post-title').textContent.trim());
+      toggle.innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+      const content=row.querySelector('.post-body');
+      content.id='fan-content-'+i;
+      toggle.setAttribute('aria-controls',content.id);
+      toggle.addEventListener('click',()=>choose(row));
+      toggle.addEventListener('keydown',e=>{
+        const dest={ArrowDown:i+1,ArrowUp:i-1,Home:0,End:rows.length-1}[e.key];
+        if(dest===undefined)return;
+        e.preventDefault();rows[dest]?.querySelector('.fan-toggle').focus();
+      });
+      row.querySelector('.article-card').append(toggle);
+      const wrap=document.createElement('div');
+      wrap.className='fan-body';
+      content.before(wrap);wrap.append(content);
+    });
+    built=true;
+  }
+  function syncFan(){
+    const on=document.documentElement.dataset.homeDensity==='fan';
+    if(on&&!built)buildFan();
+    if(!built)return;
+    list.classList.toggle('fan-list',on);
+    for(const row of rows){
+      if(on)fold(row,row===(draft?rows[0]:active));
+      else{
+        row.classList.remove('fan-open');
+        row.querySelector('.post-body').inert=false;
+        row.querySelector('.article-cover-link').inert=false;
+      }
+    }
+  }
+  document.addEventListener('home-layout-change',syncFan);
+  syncFan();
   const historyStack=[];
   const partner=m=>modules.find(p=>m.order===p.order&&p.self===m.other);
   function position(state){
@@ -41,8 +107,12 @@
       const before=draft[m.order]===m.self;
       m.swap.textContent=before?'↓':'↑';
       m.swap.setAttribute('aria-label',(before?'下移':'上移')+m.label);
+      if(m.key==='density'){
+        for(const b of m.toggle.children)b.setAttribute('aria-pressed',String(draft.density===b.dataset.density));
+      }else{
       m.toggle.textContent=draft[m.key]===m.a?m.second:m.first;
       m.toggle.setAttribute('aria-label',m.label+' · '+m.toggle.textContent);
+      }
       m.node.classList.toggle('layout-hidden',draft[m.key]==='hide');
     }
     undo.disabled=!historyStack.length;
@@ -76,7 +146,17 @@
     tools.innerHTML='<span class="layout-grip" aria-hidden="true"><svg width="16" height="22" viewBox="0 0 16 22" stroke="currentColor" stroke-linecap="round" stroke-width="3"><path d="M5 5h0m6 0h0M5 11h0m6 0h0M5 17h0m6 0h0"/></svg></span><strong></strong><button type="button" class="layout-size"></button><button type="button" class="layout-move"></button>';
     tools.querySelector('strong').textContent=m.label;
     [m.toggle,m.swap]=tools.querySelectorAll('button');
-    m.toggle.addEventListener('click',()=>change({[m.key]:draft[m.key]===m.a?m.b:m.a},m));
+    if(m.key==='density'){
+      const group=document.createElement('div');
+      group.className='layout-density';group.setAttribute('role','group');group.setAttribute('aria-label','文章列表布局');
+      for(const [density,label] of [['comfortable','舒展'],['compact','紧凑'],['fan','折扇']]){
+        const option=document.createElement('button');
+        option.type='button';option.dataset.density=density;option.textContent=label;
+        option.addEventListener('click',()=>{if(draft.density!==density)change({density},m);});
+        group.append(option);
+      }
+      m.toggle.replaceWith(group);m.toggle=group;
+    }else m.toggle.addEventListener('click',()=>change({[m.key]:draft[m.key]===m.a?m.b:m.a},m));
     m.swap.addEventListener('click',()=>swap(m));
     const target=partner(m);
     if(!target){

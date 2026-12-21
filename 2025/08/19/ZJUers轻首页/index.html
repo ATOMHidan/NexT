@@ -7,7 +7,7 @@
   const key = 'soyo-theme';
   const root = document.documentElement;
   const homeDefaults = {welcome:'full', density:'comfortable', profile:'show', music:'show', mainOrder:'welcome', sideOrder:'profile'};
-  const homeChoices = {welcome:['full','brief'],density:['comfortable','compact'],profile:['show','hide'],music:['show','hide'],mainOrder:['welcome','posts'],sideOrder:['profile','music']};
+  const homeChoices = {welcome:['full','brief'],density:['comfortable','compact','fan'],profile:['show','hide'],music:['show','hide'],mainOrder:['welcome','posts'],sideOrder:['profile','music']};
   let home = {...homeDefaults};
   function setHome(value, save) {
     for (const name of Object.keys(homeDefaults)) {
@@ -7773,6 +7773,29 @@ html.appearance-open {
   }
 }
 
+.welcome-scene [data-beat] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.welcome-scene [data-beat="arc"] {
+  transform-origin: right bottom;
+}
+
+.welcome-reflection {
+  overflow: visible;
+}
+
+.welcome-scene [data-beat="water"] {
+  transform-origin: center 35%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .welcome-scene [data-beat] {
+    transition: transform 0.14s ease-out, opacity 0.16s ease-out;
+  }
+}
+
 .article-share {
   margin: 20px 0;
 }
@@ -10165,7 +10188,8 @@ body:has(.main-inner.index) .sidebar-blogroll {
   fill: var(--md-tonal);
 }
 
-.scenery-window {
+.scenery-window,
+.scenery-cabin-window {
   fill: var(--md-secondary-container);
 }
 
@@ -10183,7 +10207,8 @@ body:has(.main-inner.index) .sidebar-blogroll {
 }
 
 .scenery-night,
-.scenery-glow {
+.scenery-glow,
+.scenery-cabin-glow {
   display: none;
 }
 
@@ -10200,6 +10225,24 @@ body:has(.main-inner.index) .sidebar-blogroll {
 
 .scenery-glow {
   opacity: 0.15;
+}
+
+.scenery-cabin-glow {
+  opacity: 0.17;
+}
+
+:root[data-theme='dark'] .footer-scenery:not([data-cabin]) .scenery-cabin-window,
+.footer-scenery[data-cabin='on'] .scenery-cabin-window {
+  fill: var(--md-tertiary);
+}
+
+:root[data-theme='dark'] .footer-scenery:not([data-cabin]) .scenery-cabin-glow,
+.footer-scenery[data-cabin='on'] .scenery-cabin-glow {
+  display: inline;
+}
+
+.footer-scenery[data-sky='night'][data-cabin='on'] .scenery-cabin-window {
+  fill: var(--md-tertiary-container);
 }
 
 .scenery-season {
@@ -10324,9 +10367,9 @@ body:has(.main-inner.index) .sidebar-blogroll {
 
 @media (max-width: 600px) {
   .footer-scenery > svg {
-    width: 166.6667%;
+    width: 135%;
     max-width: none;
-    margin-left: -33.3333%;
+    margin-left: -17.5%;
   }
 
   .footer-scenery .scenery-control:nth-of-type(1),
@@ -10337,6 +10380,60 @@ body:has(.main-inner.index) .sidebar-blogroll {
   .footer-scenery .scenery-control:nth-of-type(2) {
     left: 34%;
     width: 32%;
+  }
+}
+
+:root[data-cover-style='landscape'] .footer-scenery .scenery-control {
+  width: 16%;
+  min-width: 44px;
+  min-height: 44px;
+  transform: translateX(-50%);
+  top: 9%;
+  bottom: 6%;
+}
+
+:root[data-cover-style='landscape'] .footer-scenery .scenery-control:nth-of-type(1) {
+  left: 30.75%;
+}
+
+:root[data-cover-style='landscape'] .footer-scenery .scenery-control:nth-of-type(2) {
+  left: 50%;
+}
+
+:root[data-cover-style='landscape'] .footer-scenery .scenery-control:nth-of-type(3) {
+  left: 68.5%;
+  right: auto;
+  width: 10%;
+  bottom: auto;
+  height: 48%;
+  top: 0;
+}
+
+:root[data-cover-style='landscape'] .footer-scenery .scenery-control:nth-of-type(4) {
+  left: 79%;
+  width: 11%;
+  top: 39%;
+}
+
+@media (max-width: 600px) {
+  :root[data-cover-style='landscape'] .footer-scenery .scenery-control:nth-of-type(1) {
+    left: 24%;
+    width: 22%;
+  }
+
+  :root[data-cover-style='landscape'] .footer-scenery .scenery-control:nth-of-type(2) {
+    width: 22%;
+  }
+
+  :root[data-cover-style='landscape'] .footer-scenery .scenery-control:nth-of-type(3) {
+    left: 75%;
+    width: 14%;
+  }
+
+  :root[data-cover-style='landscape'] .footer-scenery .scenery-control:nth-of-type(4) {
+    left: 89%;
+    width: 15%;
+    top: 42%;
   }
 }
 
@@ -10906,7 +11003,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
 
     
     <div class="sidebar-inner sidebar-music-player" aria-label="音乐">
-          <div class="music-player-mount"><div class="music-player-slot" data-visual-engine="/assets/c9d930bbc830f3d55d62/js/music-visual.js">
+          <div class="music-player-mount"><div class="music-player-slot" data-visual-engine="/assets/6424f0bd081a64486fb6/js/music-visual.js">
             <div class="music-visual" aria-hidden="true">
   <svg viewBox="0 0 360 280" focusable="false">
     <circle class="music-art-guide" cx="180" cy="139" r="91"></circle>
@@ -11346,11 +11443,12 @@ body:has(.main-inner.index) .sidebar-blogroll {
     <path class="scenery-hill" d="M0 145Q87 90 204 114T399 125Q499 92 600 114T800 113V164H0Z"></path>
     <g class="scenery-outside">
       <path class="decor-line" d="M125 140v-35m-27 38v-27"></path><path class="decor-tone" d="M125 123c-29 0-33-33-15-43 21 1 27 26 15 43Zm0-14c-4-28 15-39 30-30 7 20-9 33-30 30Z"></path>
-      <path class="scenery-building" d="M605 137V90h53v47Z"></path><path class="decor-ink" d="m593 92 39-28 39 28Z"></path><path class="scenery-window" d="M617 104h10v13h-10Zm23 0h10v13h-10Z"></path><path class="decor-line" d="M632 138v-15"></path>
+      </g><g class="scenery-cabin">
+      <path class="scenery-building" d="M605 137V90h53v47Z"></path><path class="decor-ink" d="m593 92 39-28 39 28Z"></path><path class="scenery-cabin-window" d="M617 104h10v13h-10Zm23 0h10v13h-10Z"></path><path class="decor-line" d="M632 138v-15"></path><g class="scenery-cabin-glow decor-warm"><circle cx="622" cy="110" r="11"></circle><circle cx="645" cy="110" r="11"></circle></g>
     </g>
-    <path class="scenery-building" d="M222 142l9-61 15-6 15 6 9 61Z"></path>
-    <path class="decor-ink" d="M223 85l23-22 23 22Z"></path><path class="scenery-door" d="M240 142v-16a6 6 0 0 1 12 0v16Z"></path>
-    <g transform="translate(246 85)"><g class="scenery-rotor"><g transform="rotate(0)"><path class="decor-ink" d="M0-4V-46Q-10-44-13-30L-6-9Z"></path><path class="decor-warm" d="M0-4V-46L5-35Z"></path></g><g transform="rotate(90)"><path class="decor-ink" d="M0-4V-46Q-10-44-13-30L-6-9Z"></path><path class="decor-warm" d="M0-4V-46L5-35Z"></path></g><g transform="rotate(180)"><path class="decor-ink" d="M0-4V-46Q-10-44-13-30L-6-9Z"></path><path class="decor-warm" d="M0-4V-46L5-35Z"></path></g><g transform="rotate(270)"><path class="decor-ink" d="M0-4V-46Q-10-44-13-30L-6-9Z"></path><path class="decor-warm" d="M0-4V-46L5-35Z"></path></g></g><circle r="6" class="decor-warm"></circle><circle r="2" class="scenery-door"></circle></g>
+    <path class="scenery-building" d="M224 142l10-69h24l10 69Z"></path>
+    <path class="decor-ink" d="M226 76l20-20 20 20Z"></path><path class="scenery-door" d="M240 142v-15a6 6 0 0 1 12 0v15Z"></path>
+    <g transform="translate(246 69)"><g class="scenery-rotor" transform="rotate(32)"><g transform="rotate(0)"><path class="decor-warm" d="M0-18V-49H10L8-18Z"></path><path class="decor-line" style="stroke-width:2.4" d="M0 0V-50"></path><path class="decor-cut-line" opacity=".65" d="M1-26h7M1-34h8M1-42h8"></path></g><g transform="rotate(90)"><path class="decor-warm" d="M0-18V-49H10L8-18Z"></path><path class="decor-line" style="stroke-width:2.4" d="M0 0V-50"></path><path class="decor-cut-line" opacity=".65" d="M1-26h7M1-34h8M1-42h8"></path></g><g transform="rotate(180)"><path class="decor-warm" d="M0-18V-49H10L8-18Z"></path><path class="decor-line" style="stroke-width:2.4" d="M0 0V-50"></path><path class="decor-cut-line" opacity=".65" d="M1-26h7M1-34h8M1-42h8"></path></g><g transform="rotate(270)"><path class="decor-warm" d="M0-18V-49H10L8-18Z"></path><path class="decor-line" style="stroke-width:2.4" d="M0 0V-50"></path><path class="decor-cut-line" opacity=".65" d="M1-26h7M1-34h8M1-42h8"></path></g></g><circle r="6" class="scenery-door"></circle><circle r="3.5" class="decor-warm"></circle></g>
     <path class="scenery-building" d="M355 137V87h90v50Z"></path>
     <path class="decor-ink" d="M418 82V59h9v23Zm-77 7 59-39 59 39Z"></path>
     <g class="scenery-smoke decor-soft"><circle cx="423" cy="49" r="4"></circle><circle cx="430" cy="39" r="5" opacity=".65"></circle><circle cx="440" cy="30" r="6" opacity=".35"></circle></g>
@@ -11380,6 +11478,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
   <button type="button" class="scenery-control" aria-label="拨动风车" hidden=""></button>
   <button type="button" class="scenery-control" aria-label="切换窗灯" hidden=""></button>
   <button type="button" class="scenery-control" aria-label="切换天空" hidden=""></button>
+  <button type="button" class="scenery-control" aria-label="右侧小屋窗灯" hidden=""></button>
   </div>
 
 
@@ -11439,7 +11538,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
   </dialog>
 </div>
 
-<script src="/assets/7f787f66460966ada68b/js/blog-easter-eggs.js" defer=""></script>
+<script src="/assets/138c813f5117d5dd7d18/js/blog-easter-eggs.js" defer=""></script>
 <script>
     var now = new Date(); 
     function createtime() { 

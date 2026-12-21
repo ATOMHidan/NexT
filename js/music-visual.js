@@ -10,19 +10,60 @@
     let visible = false, playing = !audio.paused && !audio.ended && audio.readyState >= 3;
     let frame = 0, last = 0, bins, analyser, ranges, peakLevel = .35, levels = Array(10).fill(0);
     const transforms = Array(10).fill('');
-    function rest() {
-      cancelAnimationFrame(frame); frame = 0; last = 0;
+    // The same analyser frame serves two independently visible surfaces.
+    const welcome=document.querySelector('.welcome-scene');
+    let inView=false;
+    const mobile=matchMedia('(max-width:600px)');
+    const scene=()=>document.documentElement.dataset.coverStyle==='landscape'?'lake':mobile.matches?'mobile':'orbit';
+    const motifs=welcome?[...welcome.querySelectorAll('[data-beat]')]:[];
+    let targets=[];
+    function resetWelcome(){
+      for(const part of targets){
+        part.style.removeProperty('transform');
+        part.style.removeProperty('opacity');
+      }
+    }
+    function selectScene(){
+      resetWelcome();
+      targets=motifs.filter(el=>el.closest(scene()==='lake'?'.welcome-lake,.welcome-reflection':'.welcome-'+scene()));
+    }
+    function reflect(){
+      const bass=levels[0],mid=(levels[1]+levels[2])*.5,high=Math.max(levels[4],levels[5],levels[6],levels[7]);
+      const n=x=>x.toFixed(3);
+      for(const part of targets){
+        switch(part.dataset.beat){
+          case 'water':part.style.transform='scale('+n(1+bass*.22)+','+n(1+bass*.32)+')';break;
+          case 'ripple':part.style.transform='scaleX('+n(1+high*.15)+')';part.style.opacity=n(.46+high*.54);break;
+          case 'glint':part.style.opacity=n(Math.min(1,Math.max(0,high-.12)*1.9));break;
+          case 'stars':part.style.opacity=n(.52+mid*.48);break;
+          case 'dot':part.style.transform='scale('+n(1+bass*.33)+')';break;
+          case 'arc':part.style.transform='scale('+n(1+mid*.09)+')';break;
+          case 'line':part.style.transform='scaleX('+n(1+high*.12)+')';break;
+          case 'tone':part.style.opacity=n(1-mid*.28);break;
+        }
+      }
+    }
+    if(welcome){
+      selectScene();
+      mobile.addEventListener?.('change',selectScene);
+      document.addEventListener('soyo-appearance-change',selectScene);
+    }
+    function resetPlayer() {
       art.classList.remove('music-visual-running');
       [core,...papers,...marks].forEach((node,i) => {
         node.style.transform = ''; transforms[i] = '';
         node.style.opacity = '';
       });
+    }
+    function rest(){
+      cancelAnimationFrame(frame);frame=0;last=0;
+      resetPlayer();resetWelcome();
       levels.fill(0);
       peakLevel = .35;
     }
     function ready() {
       const graph = getGraph();
-      return visible && playing && !audio.paused && !audio.ended && !audio.muted && audio.volume>0 && !document.hidden && !reduced.matches &&
+      return (visible||inView) && playing && !audio.paused && !audio.ended && !audio.muted && audio.volume>0 && !document.hidden && !reduced.matches &&
         graph?.context.state === 'running' && graph.analyser;
     }
     function setup(node) {
@@ -60,21 +101,26 @@
           const blend = 1-Math.exp(-elapsed/(target>levels[i] ? 90 : 240));
           levels[i] += (target-levels[i])*blend;
         });
-        const n = value => value.toFixed(3);
-        move(core,0,`scale(${n(1+levels[0]*.18)})`);
-        move(papers[0],1,`translate(${n(-levels[1]*8)}px,${n(-levels[1]*5)}px) rotate(${n(-levels[1]*7)}deg)`);
-        move(papers[1],2,`translate(${n(levels[2]*7)}px,${n(-levels[2]*6)}px) rotate(${n(levels[2]*8)}deg)`);
-        move(papers[2],3,`translate(${n(-levels[3]*4)}px,${n(levels[3]*7)}px) rotate(${n(-levels[3]*6)}deg)`);
-        marks.forEach((mark,i) => {
-          move(mark,i+4,`scale(${n(1+levels[i+4]*.8)})`);
-          mark.style.opacity = n(.4+levels[i+4]*.6);
-        });
+        if(inView)reflect();
+        if(visible){
+          const n = value => value.toFixed(3);
+          move(core,0,`scale(${n(1+levels[0]*.18)})`);
+          move(papers[0],1,`translate(${n(-levels[1]*8)}px,${n(-levels[1]*5)}px) rotate(${n(-levels[1]*7)}deg)`);
+          move(papers[1],2,`translate(${n(levels[2]*7)}px,${n(-levels[2]*6)}px) rotate(${n(levels[2]*8)}deg)`);
+          move(papers[2],3,`translate(${n(-levels[3]*4)}px,${n(levels[3]*7)}px) rotate(${n(-levels[3]*6)}deg)`);
+          marks.forEach((mark,i) => {
+            move(mark,i+4,`scale(${n(1+levels[i+4]*.8)})`);
+            mark.style.opacity = n(.4+levels[i+4]*.6);
+          });
+        }
       }
       frame = requestAnimationFrame(draw);
     }
     function sync() {
       if (!ready()) { rest(); return; }
-      art.classList.add('music-visual-running');
+      if(visible)art.classList.add('music-visual-running');
+      else resetPlayer();
+      if(!inView)resetWelcome();
       if (!frame) frame = requestAnimationFrame(draw);
     }
     const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
@@ -82,6 +128,12 @@
       sync();
     }, { threshold:0 }) : null;
     observer?.observe(art);
+    if(welcome&&observer){
+      new IntersectionObserver(entries=>{
+        inView=entries.some(entry=>entry.isIntersecting&&entry.intersectionRatio>0);
+        sync();
+      }).observe(welcome);
+    }
     // Unsupported observers keep the composition static rather than poll layout.
     audio.addEventListener('playing', () => { playing = true; sync(); });
     ['pause','ended','waiting','stalled','seeking','emptied','error'].forEach(name =>

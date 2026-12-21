@@ -9,7 +9,7 @@
   const key = 'soyo-theme';
   const root = document.documentElement;
   const homeDefaults = {welcome:'full', density:'comfortable', profile:'show', music:'show', mainOrder:'welcome', sideOrder:'profile'};
-  const homeChoices = {welcome:['full','brief'],density:['comfortable','compact'],profile:['show','hide'],music:['show','hide'],mainOrder:['welcome','posts'],sideOrder:['profile','music']};
+  const homeChoices = {welcome:['full','brief'],density:['comfortable','compact','fan'],profile:['show','hide'],music:['show','hide'],mainOrder:['welcome','posts'],sideOrder:['profile','music']};
   let home = {...homeDefaults};
   function setHome(value, save) {
     for (const name of Object.keys(homeDefaults)) {
@@ -7775,6 +7775,29 @@ html.appearance-open {
   }
 }
 
+.welcome-scene [data-beat] {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.welcome-scene [data-beat="arc"] {
+  transform-origin: right bottom;
+}
+
+.welcome-reflection {
+  overflow: visible;
+}
+
+.welcome-scene [data-beat="water"] {
+  transform-origin: center 35%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .welcome-scene [data-beat] {
+    transition: transform 0.14s ease-out, opacity 0.16s ease-out;
+  }
+}
+
 .article-share {
   margin: 20px 0;
 }
@@ -10167,7 +10190,8 @@ body:has(.main-inner.index) .sidebar-blogroll {
   fill: var(--md-tonal);
 }
 
-.scenery-window {
+.scenery-window,
+.scenery-cabin-window {
   fill: var(--md-secondary-container);
 }
 
@@ -10185,7 +10209,8 @@ body:has(.main-inner.index) .sidebar-blogroll {
 }
 
 .scenery-night,
-.scenery-glow {
+.scenery-glow,
+.scenery-cabin-glow {
   display: none;
 }
 
@@ -10202,6 +10227,24 @@ body:has(.main-inner.index) .sidebar-blogroll {
 
 .scenery-glow {
   opacity: 0.15;
+}
+
+.scenery-cabin-glow {
+  opacity: 0.17;
+}
+
+:root[data-theme='dark'] .footer-scenery:not([data-cabin]) .scenery-cabin-window,
+.footer-scenery[data-cabin='on'] .scenery-cabin-window {
+  fill: var(--md-tertiary);
+}
+
+:root[data-theme='dark'] .footer-scenery:not([data-cabin]) .scenery-cabin-glow,
+.footer-scenery[data-cabin='on'] .scenery-cabin-glow {
+  display: inline;
+}
+
+.footer-scenery[data-sky='night'][data-cabin='on'] .scenery-cabin-window {
+  fill: var(--md-tertiary-container);
 }
 
 .scenery-season {
@@ -10326,9 +10369,9 @@ body:has(.main-inner.index) .sidebar-blogroll {
 
 @media (max-width: 600px) {
   .footer-scenery > svg {
-    width: 166.6667%;
+    width: 135%;
     max-width: none;
-    margin-left: -33.3333%;
+    margin-left: -17.5%;
   }
 
   .footer-scenery .scenery-control:nth-of-type(1),
@@ -10339,6 +10382,60 @@ body:has(.main-inner.index) .sidebar-blogroll {
   .footer-scenery .scenery-control:nth-of-type(2) {
     left: 34%;
     width: 32%;
+  }
+}
+
+:root[data-cover-style='landscape'] .footer-scenery .scenery-control {
+  width: 16%;
+  min-width: 44px;
+  min-height: 44px;
+  transform: translateX(-50%);
+  top: 9%;
+  bottom: 6%;
+}
+
+:root[data-cover-style='landscape'] .footer-scenery .scenery-control:nth-of-type(1) {
+  left: 30.75%;
+}
+
+:root[data-cover-style='landscape'] .footer-scenery .scenery-control:nth-of-type(2) {
+  left: 50%;
+}
+
+:root[data-cover-style='landscape'] .footer-scenery .scenery-control:nth-of-type(3) {
+  left: 68.5%;
+  right: auto;
+  width: 10%;
+  bottom: auto;
+  height: 48%;
+  top: 0;
+}
+
+:root[data-cover-style='landscape'] .footer-scenery .scenery-control:nth-of-type(4) {
+  left: 79%;
+  width: 11%;
+  top: 39%;
+}
+
+@media (max-width: 600px) {
+  :root[data-cover-style='landscape'] .footer-scenery .scenery-control:nth-of-type(1) {
+    left: 24%;
+    width: 22%;
+  }
+
+  :root[data-cover-style='landscape'] .footer-scenery .scenery-control:nth-of-type(2) {
+    width: 22%;
+  }
+
+  :root[data-cover-style='landscape'] .footer-scenery .scenery-control:nth-of-type(3) {
+    left: 75%;
+    width: 14%;
+  }
+
+  :root[data-cover-style='landscape'] .footer-scenery .scenery-control:nth-of-type(4) {
+    left: 89%;
+    width: 15%;
+    top: 42%;
   }
 }
 
@@ -10906,7 +11003,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
 
     
     <div class="sidebar-inner sidebar-music-player" aria-label="音乐">
-          <div class="music-player-mount"><div class="music-player-slot" data-visual-engine="/assets/c9d930bbc830f3d55d62/js/music-visual.js">
+          <div class="music-player-mount"><div class="music-player-slot" data-visual-engine="/assets/6424f0bd081a64486fb6/js/music-visual.js">
             <div class="music-visual" aria-hidden="true">
   <svg viewBox="0 0 360 280" focusable="false">
     <circle class="music-art-guide" cx="180" cy="139" r="91"/>
@@ -10966,35 +11063,36 @@ body:has(.main-inner.index) .sidebar-blogroll {
   <div class="welcome-scene" aria-hidden="true">
   <svg class="welcome-orbit" viewBox="0 0 440 280" focusable="false">
     <path fill="var(--md-secondary-container)" d="M440 0H280a160 160 0 0 0 160 160Z"/>
-    <path fill="var(--md-tonal)" d="M130 280a210 210 0 0 1 210-210v210Z"/>
-    <path fill="var(--md-tertiary-container)" d="M340 280V170h110v110Z"/>
+    <path data-beat="arc" fill="var(--md-tonal)" d="M130 280a210 210 0 0 1 210-210v210Z"/>
+    <path data-beat="tone" fill="var(--md-tertiary-container)" d="M340 280V170h110v110Z"/>
     <g fill="none" stroke="var(--md-secondary)" opacity=".55">
-      <circle cx="316" cy="140" r="123"/><path d="M58 277 424 15M128 252h66m-33-33v61"/>
+      <circle cx="316" cy="140" r="123"/><path data-beat="line" d="M58 277 424 15M128 252h66m-33-33v61"/>
     </g>
-    <circle cx="205" cy="86" r="9" fill="var(--md-tertiary)"/>
-    <circle cx="161" cy="252" r="19" fill="var(--md-primary)"/>
+    <circle data-beat="dot" cx="205" cy="86" r="9" fill="var(--md-tertiary)"/>
+    <circle data-beat="dot" cx="161" cy="252" r="19" fill="var(--md-primary)"/>
     <path fill="var(--md-tertiary)" d="M392 280a64 64 0 0 1 64-64v64Z"/>
   </svg>
   <svg class="welcome-mobile" viewBox="0 0 128 240" preserveAspectRatio="xMaxYMid slice" focusable="false">
     <path fill="var(--md-secondary-container)" d="M128 0H53a75 75 0 0 0 75 75Z"/>
-    <path fill="var(--md-tonal)" d="M128 240H19A109 109 0 0 1 128 131Z"/>
-    <path fill="var(--md-tertiary-container)" d="M128 240H70a58 58 0 0 1 58-58Z"/>
-    <path stroke="var(--md-secondary)" opacity=".54" fill="none" d="M128 59a62 62 0 1 0 0 122M25 179 128 57"/>
-    <circle cx="53" cy="65" r="5" fill="var(--md-tertiary)"/>
-    <circle cx="77" cy="195" r="9" fill="var(--md-primary)"/>
+    <path data-beat="arc" fill="var(--md-tonal)" d="M128 240H19A109 109 0 0 1 128 131Z"/>
+    <path data-beat="tone" fill="var(--md-tertiary-container)" d="M128 240H70a58 58 0 0 1 58-58Z"/>
+    <path data-beat="line" stroke="var(--md-secondary)" opacity=".54" fill="none" d="M128 59a62 62 0 1 0 0 122M25 179 128 57"/>
+    <circle data-beat="dot" cx="53" cy="65" r="5" fill="var(--md-tertiary)"/>
+    <circle data-beat="dot" cx="77" cy="195" r="9" fill="var(--md-primary)"/>
   </svg>
   <svg class="welcome-lake" viewBox="0 0 800 160" preserveAspectRatio="none" focusable="false">
-    <path class="lake-stars" fill="var(--md-tertiary)" d="m555 20 2 5 5 2-5 2-2 5-2-5-5-2 5-2Zm-141 30 1 3 4 1-4 1-1 4-1-4-4-1 4-1Zm332-31 1 3 4 1-4 1-1 4-1-4-4-1 4-1Z"/>
+    <path class="lake-stars" data-beat="stars" fill="var(--md-tertiary)" d="m555 20 2 5 5 2-5 2-2 5-2-5-5-2 5-2Zm-141 30 1 3 4 1-4 1-1 4-1-4-4-1 4-1Zm332-31 1 3 4 1-4 1-1 4-1-4-4-1 4-1Z"/>
     <path class="lake-birds" stroke="var(--md-secondary)" stroke-linecap="round" stroke-width="2" fill="none" d="M529 26q7-1 10 4 4-6 12-6m-41-8q5-1 8 3 3-5 8-5"/>
     <path fill="var(--md-secondary-container)" d="M0 160 194 134 300 106 355 113 489 47 579 98 641 73 683 91 800 14V160Z"/>
     <path fill="var(--md-container)" opacity=".75" d="m433 75 56-28 41 23-34-9-10 7-12-4Z"/>
     <path fill="var(--md-tonal)" d="M110 160 345 108 401 117 509 86 629 120 740 74 800 95v65Z"/>
     <path fill="var(--md-secondary-container)" d="M250 126h550v34H0Z"/>
     <path fill="var(--md-primary)" opacity=".64" d="M0 160Q222 147 311 122T526 127L260 160ZM716 127Q761 97 800 102v25Z"/>
-    <path fill="none" stroke="var(--md-secondary)" opacity=".64" stroke-linecap="round" d="M480 137h43m-96 12h72m207-10h52m-29 11h56"/>
+    <path data-beat="glint" stroke="var(--md-primary)" stroke-linecap="round" stroke-width="2" opacity="0" d="M402 142h30m26 12h15m227-21h22m-7 13h36"/>
+    <path data-beat="ripple" fill="none" stroke="var(--md-secondary)" opacity=".64" stroke-linecap="round" d="M480 137h43m-96 12h72m207-10h52m-29 11h56"/>
   </svg>
   <svg class="welcome-reflection" viewBox="0 0 122 30" focusable="false">
-    <path stroke="#0aa0df" stroke-width="2.5" stroke-linecap="round" opacity=".65" d="M8 3h28m7 0h69M24 9h60m7 0h10M38 15h42M29 21h10m10 0h23M55 27h8"/>
+    <path data-beat="water" stroke="#0aa0df" stroke-width="2.5" stroke-linecap="round" opacity=".65" d="M8 3h28m7 0h69M24 9h60m7 0h10M38 15h42M29 21h10m10 0h23M55 27h8"/>
   </svg>
 </div>
 
@@ -12357,9 +12455,77 @@ body:has(.main-inner.index) .sidebar-blogroll {
   .home-editing #home-posts .post-title { font-size:17px; }
   .home-editing .main-inner .home-welcome-copy { padding-left:5px; }
 }
+/* Fan view is a progressive enhancement. All native links work without JS. */
+#home-posts .fan-toggle { display:none; }
+#home-posts.fan-list { container-type:inline-size; }
+#home-posts.fan-list .post-block {
+  --fold-height:clamp(64px,14cqi,140px);
+  padding:0; margin:0 0 12px; border-radius:22px; overflow:hidden; scroll-margin-top:16px;
+}
+#home-posts.fan-list .article-card {
+  height:var(--fold-height); margin:0; border-radius:0;
+}
+#home-posts.fan-list .fan-open .article-card { height:30cqi; }
+@container (min-width:480px) {
+  #home-posts.fan-list .post-block:not(.fan-open) .cover-landscape { transform:translateY(-24px); }
+}
+#home-posts.fan-list .article-card.is-open { min-height:192px; }
+#home-posts.fan-list .article-card-back { padding-right:60px; }
+#home-posts.fan-list .article-card-toggle { right:auto; left:12px; bottom:8px; }
+#home-posts.fan-list .post-block:not(.fan-open) .article-card-toggle { display:none; }
+#home-posts.fan-list .fan-toggle {
+  display:flex; position:absolute; inset:0; width:100%; justify-content:flex-end; align-items:center;
+  padding:0 12px; background:transparent; border-radius:0; color:var(--card-ink); touch-action:manipulation;
+}
+#home-posts.fan-list .fan-toggle svg { padding:10px; box-sizing:content-box; border-radius:50%; background:var(--md-container); }
+#home-posts.fan-list .fan-open .fan-toggle { inset:auto 10px 8px auto; width:44px; height:44px; padding:1px; border-radius:50%; }
+#home-posts.fan-list .fan-open .fan-toggle svg { transform:rotate(180deg); }
+#home-posts.fan-list .fan-toggle:focus-visible { outline:3px solid var(--md-primary); outline-offset:-3px; }
+#home-posts.fan-list .post-header { padding:12px 22px 14px; margin:0; }
+#home-posts.fan-list .post-title { font-size:clamp(18px,3cqi,24px); line-height:1.35; overflow-wrap:anywhere; }
+#home-posts.fan-list .post-meta-container { margin:5px 0 0; }
+#home-posts.fan-list .post-meta { display:flex; flex-wrap:wrap; gap:2px 14px; margin:0; }
+#home-posts.fan-list :is(.post-meta-break,.post-description,.post-meta-item-text,.post-meta-item-icon,.post-footer),
+#home-posts.fan-list .post-meta-item::before,
+#home-posts.fan-list .post-meta-item:not(:first-child):not(:has([itemprop="about"])) { display:none; }
+#home-posts.fan-list .fan-open .post-meta-item:has(.fa-clock) { display:inline-flex!important; align-items:center; gap:5px; }
+#home-posts.fan-list .fan-open .post-meta-item:has(.fa-clock) .post-meta-item-icon { display:inline; }
+#home-posts.fan-list .post-meta-item { margin:0; }
+#home-posts.fan-list .post-meta-item a { color:var(--md-primary); }
+#home-posts.fan-list .fan-body { display:grid; grid-template-rows:0fr; visibility:hidden; opacity:0; }
+#home-posts.fan-list .fan-open .fan-body { grid-template-rows:1fr; visibility:visible; opacity:1; }
+#home-posts.fan-list .post-body { min-height:0; overflow:hidden; padding:0 22px; font-size:14px; line-height:1.75; }
+#home-posts.fan-list .home-excerpt { overflow-wrap:anywhere; }
+#home-posts.fan-list .home-excerpt > :first-child { margin-top:0; }
+#home-posts.fan-list .home-excerpt > :last-child { margin-bottom:0; }
+#home-posts.fan-list .post-button { margin:14px 0 20px; }
+#home-posts.fan-list .compact-read-more { display:block; }
+@media(prefers-reduced-motion:no-preference) {
+  #home-posts.fan-list .cover-landscape { transition:transform .32s var(--md-ease); }
+  #home-posts.fan-list .article-card { transition:height .32s var(--md-ease); }
+  #home-posts.fan-list .fan-body { transition:grid-template-rows .32s var(--md-ease), opacity .22s, visibility .32s; }
+  #home-posts.fan-list .fan-toggle svg { transition:transform .32s var(--md-ease); }
+  #home-posts.fan-list .fan-toggle:hover svg { background:var(--md-tonal); color:var(--md-on-tonal); }
+}
+@media(max-width:600px) {
+  #home-posts.fan-list .post-header { padding:11px 16px; }
+  #home-posts.fan-list .post-body { padding:0 16px; }
+  #home-posts.fan-list .article-card-toggle { left:5px; bottom:5px; padding:0 8px; }
+  #home-posts.fan-list .fan-open .fan-toggle { right:5px; bottom:5px; }
+}
+#home-posts .layout-density { display:flex; padding:3px; gap:2px; background:var(--md-low); border-radius:26px; }
+#home-posts .layout-density button { background:transparent; padding:0 12px; color:var(--md-text); }
+#home-posts .layout-density [aria-pressed="true"] { background:var(--md-primary); color:var(--md-on-primary); }
+.home-editing #home-posts.fan-list .post-block:nth-of-type(2), .home-editing #home-posts.fan-list .post-block:nth-of-type(3) { display:block!important; }
+.home-editing #home-posts.fan-list .post-block { background:var(--md-low); }
+@media(max-width:600px) {
+  #home-posts .layout-tools { flex-wrap:wrap; border-radius:19px; }
+  #home-posts .layout-density { order:3; width:100%; }
+  #home-posts .layout-density button { flex:1; padding:0; }
+}
 </style>
 
-  <script src="/assets/3a7a5c2de08fa5e189f6/js/home-layout.js" defer></script>
+  <script src="/assets/ef3cc68698a8b5d73853/js/home-layout.js" defer></script>
 
 
 </div>
@@ -12474,11 +12640,12 @@ body:has(.main-inner.index) .sidebar-blogroll {
     <path class="scenery-hill" d="M0 145Q87 90 204 114T399 125Q499 92 600 114T800 113V164H0Z"/>
     <g class="scenery-outside">
       <path class="decor-line" d="M125 140v-35m-27 38v-27"/><path class="decor-tone" d="M125 123c-29 0-33-33-15-43 21 1 27 26 15 43Zm0-14c-4-28 15-39 30-30 7 20-9 33-30 30Z"/>
-      <path class="scenery-building" d="M605 137V90h53v47Z"/><path class="decor-ink" d="m593 92 39-28 39 28Z"/><path class="scenery-window" d="M617 104h10v13h-10Zm23 0h10v13h-10Z"/><path class="decor-line" d="M632 138v-15"/>
+      </g><g class="scenery-cabin">
+      <path class="scenery-building" d="M605 137V90h53v47Z"/><path class="decor-ink" d="m593 92 39-28 39 28Z"/><path class="scenery-cabin-window" d="M617 104h10v13h-10Zm23 0h10v13h-10Z"/><path class="decor-line" d="M632 138v-15"/><g class="scenery-cabin-glow decor-warm"><circle cx="622" cy="110" r="11"/><circle cx="645" cy="110" r="11"/></g>
     </g>
-    <path class="scenery-building" d="M222 142l9-61 15-6 15 6 9 61Z"/>
-    <path class="decor-ink" d="M223 85l23-22 23 22Z"/><path class="scenery-door" d="M240 142v-16a6 6 0 0 1 12 0v16Z"/>
-    <g transform="translate(246 85)"><g class="scenery-rotor"><g transform="rotate(0)"><path class="decor-ink" d="M0-4V-46Q-10-44-13-30L-6-9Z"/><path class="decor-warm" d="M0-4V-46L5-35Z"/></g><g transform="rotate(90)"><path class="decor-ink" d="M0-4V-46Q-10-44-13-30L-6-9Z"/><path class="decor-warm" d="M0-4V-46L5-35Z"/></g><g transform="rotate(180)"><path class="decor-ink" d="M0-4V-46Q-10-44-13-30L-6-9Z"/><path class="decor-warm" d="M0-4V-46L5-35Z"/></g><g transform="rotate(270)"><path class="decor-ink" d="M0-4V-46Q-10-44-13-30L-6-9Z"/><path class="decor-warm" d="M0-4V-46L5-35Z"/></g></g><circle r="6" class="decor-warm"/><circle r="2" class="scenery-door"/></g>
+    <path class="scenery-building" d="M224 142l10-69h24l10 69Z"/>
+    <path class="decor-ink" d="M226 76l20-20 20 20Z"/><path class="scenery-door" d="M240 142v-15a6 6 0 0 1 12 0v15Z"/>
+    <g transform="translate(246 69)"><g class="scenery-rotor" transform="rotate(32)"><g transform="rotate(0)"><path class="decor-warm" d="M0-18V-49H10L8-18Z"/><path class="decor-line" style="stroke-width:2.4" d="M0 0V-50"/><path class="decor-cut-line" opacity=".65" d="M1-26h7M1-34h8M1-42h8"/></g><g transform="rotate(90)"><path class="decor-warm" d="M0-18V-49H10L8-18Z"/><path class="decor-line" style="stroke-width:2.4" d="M0 0V-50"/><path class="decor-cut-line" opacity=".65" d="M1-26h7M1-34h8M1-42h8"/></g><g transform="rotate(180)"><path class="decor-warm" d="M0-18V-49H10L8-18Z"/><path class="decor-line" style="stroke-width:2.4" d="M0 0V-50"/><path class="decor-cut-line" opacity=".65" d="M1-26h7M1-34h8M1-42h8"/></g><g transform="rotate(270)"><path class="decor-warm" d="M0-18V-49H10L8-18Z"/><path class="decor-line" style="stroke-width:2.4" d="M0 0V-50"/><path class="decor-cut-line" opacity=".65" d="M1-26h7M1-34h8M1-42h8"/></g></g><circle r="6" class="scenery-door"/><circle r="3.5" class="decor-warm"/></g>
     <path class="scenery-building" d="M355 137V87h90v50Z"/>
     <path class="decor-ink" d="M418 82V59h9v23Zm-77 7 59-39 59 39Z"/>
     <g class="scenery-smoke decor-soft"><circle cx="423" cy="49" r="4"/><circle cx="430" cy="39" r="5" opacity=".65"/><circle cx="440" cy="30" r="6" opacity=".35"/></g>
@@ -12508,6 +12675,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
   <button type="button" class="scenery-control" aria-label="拨动风车" hidden></button>
   <button type="button" class="scenery-control" aria-label="切换窗灯" hidden></button>
   <button type="button" class="scenery-control" aria-label="切换天空" hidden></button>
+  <button type="button" class="scenery-control" aria-label="右侧小屋窗灯" hidden></button>
   </div>
 
 
@@ -12567,7 +12735,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
   </dialog>
 </div>
 
-<script src="/assets/7f787f66460966ada68b/js/blog-easter-eggs.js" defer></script>
+<script src="/assets/138c813f5117d5dd7d18/js/blog-easter-eggs.js" defer></script>
 <script>
     var now = new Date(); 
     function createtime() { 

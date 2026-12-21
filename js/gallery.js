@@ -133,6 +133,16 @@
   function unfold(value){
     depth.value=value;
     const t=depth.valueAsNumber/100;
+    if(box.classList.contains('is-pleated')){
+      const frame=paper.firstElementChild,handle=frame.querySelector('input');
+      handle.value=depth.value;
+      frame.style.setProperty('--ridge',(4*(1-t))+'%');
+      frame.style.setProperty('--shade',4*t*(1-t));
+      frame.dataset.flat=t===0?'geometry':t===1?'landscape':'';
+      const description='形色 '+(100-depth.valueAsNumber)+'%，山海 '+depth.value+'%';
+      for(const range of [handle,depth])range.setAttribute('aria-valuetext',description);
+      return;
+    }
     const scale=1-.15*t;
     planes.forEach((g,i)=>{
       const offset=i/(planes.length-1)-.5;
@@ -146,6 +156,12 @@
   function dismiss(){
     if(!box.open)return;
     cancelSpread();box.close();paper.replaceChildren();planes=[];
+    if(box.classList.contains('is-pleated')){
+      box.classList.remove('is-pleated');
+      box.querySelector('.layers-fold').setAttribute('aria-label','合拢图层');
+      box.querySelector('.layers-expand').setAttribute('aria-label','分开图层');
+      depth.setAttribute('aria-label','图层间距');
+    }
     opener?.focus({preventScroll:true});opener=null;
   }
   box.addEventListener('cancel',e=>{e.preventDefault();dismiss();});
@@ -206,6 +222,33 @@
     box.setAttribute('aria-label','插画拆解 · '+article.title);
     unfold(0);box.showModal();depth.focus({preventScroll:true});moveTo(84);
   }
+  // Both faces use the same local, undistorted 800×240 view box. Vary
+  // the visible fraction of every vertical pleat with one shared mask.
+  function lenticular(button,article,controller){
+    closeSplit?.();controller?.stop();
+    const frame=element('div','pleated-cover');
+    for(const style of ['geometry','landscape']){
+      const layer=element('div','pleat-'+style);
+      layer.innerHTML=article.cover;
+      const cover=layer.firstElementChild;
+      cover.dataset.coverPreview=style;
+      cover.querySelector(style==='geometry'?'.cover-landscape':'.cover-geometry').remove();
+      frame.append(layer);
+    }
+    const handle=element('input','pleat-drag');
+    handle.type='range';handle.min=0;handle.max=100;handle.value=50;
+    handle.setAttribute('aria-label','左右滑动切换形色和山海');
+    frame.append(handle);paper.replaceChildren(frame);
+    box.classList.add('is-pleated');
+    box.setAttribute('aria-label','双面光栅画 · '+article.title);
+    for(const [icon,label] of [['fold','显示形色'],['expand','显示山海']]){
+      box.querySelector('.layers-'+icon).setAttribute('aria-label',label);
+    }
+    depth.setAttribute('aria-label','光栅视角');
+    handle.oninput=()=>{cancelSpread();unfold(handle.value);};
+    opener=button;
+    unfold(50);box.showModal();depth.focus({preventScroll:true});
+  }
   function compare(art, article, controller) {
     if (!window.SoyoAppearance || !window.CSS?.supports('clip-path','inset(0)')) return;
     const button=element('button','gallery-compare');
@@ -221,6 +264,14 @@
       separate.setAttribute('aria-haspopup','dialog');
       separate.innerHTML=box.querySelector('.layers-expand').innerHTML;
       separate.addEventListener('click',e=>{e.stopPropagation();layers(separate,article,controller);});
+      if(CSS.supports('mask-image','repeating-linear-gradient(90deg,transparent 0 2%,#000 2% 4%)')){
+        const lens=element('button','gallery-lens');
+        lens.type='button';lens.setAttribute('aria-label','双面光栅画 · '+article.title);
+        lens.setAttribute('aria-haspopup','dialog');
+        lens.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"><path d="M2 5l5-2 5 2 5-2 5 2v16l-5-2-5 2-5-2-5 2Zm5-2v16m5 2V5m5-2v16"/></svg>';
+        lens.addEventListener('click',e=>{e.stopPropagation();lenticular(lens,article,controller);});
+        strip.append(lens);
+      }
       strip.append(separate,button);
     }else strip.append(button);
     art.after(strip);
