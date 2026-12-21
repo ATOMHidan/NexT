@@ -99,7 +99,6 @@
   document.addEventListener('soyo-appearance-change', updateClimate);
   window.addEventListener('pageshow', updateClimate);
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const status = garden.querySelector('.garden-status');
   const animations = new Set();
   const wheel = garden.querySelector('.garden-wheel-disc');
   const tiles = [...garden.querySelectorAll('.garden-tile')];
@@ -120,8 +119,6 @@
     const open = button.getAttribute('aria-pressed') !== 'true';
     button.setAttribute('aria-pressed', String(open));
     button.setAttribute('aria-label', open ? '收起纸花' : '展开纸花');
-    button.title = open ? '收起纸花' : '展开纸花';
-    status.textContent = open ? '花开了。再点一下，可以收起。' : '纸花合上了，留待下一次绽放。';
   });
   garden.querySelector('[data-garden-wheel]').addEventListener('click', () => {
     animate(wheel, [
@@ -130,7 +127,6 @@
       {transform:'translateX(-16px) rotate(240deg)',offset:.67},
       {transform:'translateX(0) rotate(360deg)'}
     ], 700);
-    status.textContent = reduced.matches ? '圆盘在这里，陪你歇一会儿。' : '圆盘绕了一圈，又回到了这里。';
   });
   garden.querySelector('[data-garden-papers]').addEventListener('click', () => {
     if (!Array.isArray(layouts) || layouts.length !== 3) return;
@@ -143,7 +139,6 @@
       element.style.transform = to;
       animate(element, [{transform:from},{transform:to}], 360);
     });
-    status.textContent = ['纸片排成了小方阵。','纸片围成了一枚菱形。','纸片错落叠在了一起。'][tile];
   });
   reduced.addEventListener('change', () => cancel());
   document.addEventListener('visibilitychange', () => { if (document.hidden) cancel(); else updateClimate(); });
@@ -178,14 +173,13 @@
     event.preventDefault();
     if (loading) return;
     loading = true; random.setAttribute('aria-busy','true');
-    status.textContent = '找一篇文章，继续逛逛。';
     let target = fallback;
     try {
       let choices = (await loadArticles()).filter(url => canonical(url) !== canonical(location.href));
       if (choices.length > 1) choices = choices.filter(url => url !== random.href);
       if (choices.length) target = choices[Math.floor(Math.random()*choices.length)];
       else if (canonical(fallback) === canonical(location.href)) target = new URL(random.dataset.gardenArchive,location.href).href;
-    } catch { status.textContent = '先从这篇文章开始吧。'; }
+    } catch { /* Keep the prebuilt fallback URL. */ }
     finally { loading = false; random.removeAttribute('aria-busy'); }
     random.href = target;
     location.assign(target);
@@ -193,70 +187,237 @@
 })();
 
 
-// One small article ribbon, reusing the already rendered cover and request.
+// A local preview only. The global style and the original SVG stay intact.
 (() => {
-  'use strict';
-  const ribbon = document.querySelector('.article-bookmark');
-  const source = document.querySelector('.article-entry-cover .article-cover');
-  const button = ribbon?.querySelector('.bookmark-touch');
-  if (!source || !button || typeof Element.prototype.animate !== 'function') return;
-  const art = source.cloneNode(true);
-  const syncStyle = () => { art.dataset.coverPreview = document.documentElement.dataset.coverStyle === 'landscape' ? 'landscape' : 'geometry'; };
-  syncStyle();
-  art.querySelectorAll('[id], [data-cover-interlude]').forEach(node => {
-    if (node.hasAttribute('data-cover-interlude')) node.remove();
-    else node.removeAttribute('id');
-  });
-  art.querySelector('svg')?.setAttribute('preserveAspectRatio','xMidYMid meet');
-  const picture = ribbon.querySelector('.bookmark-picture');
-  picture.querySelector('.bookmark-fallback').replaceWith(art);
-  ribbon.classList.add('bookmark-ready');
-  button.hidden = false;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const forced = matchMedia('(forced-colors: active)');
-  const print = matchMedia('print');
-  let current = null;
-  function stop() {
-    if (!current) return;
-    const run = current; current = null;
-    run.forEach(animation => animation.cancel());
+  const ribbon=document.querySelector('.article-bookmark');
+  const source=document.querySelector('.article-entry-cover .article-cover');
+  const button=ribbon?.querySelector('.bookmark-touch');
+  if(!button||!source)return;
+  const root=document.documentElement, svg=source.querySelector('svg');
+  const picture=ribbon.querySelector('.bookmark-picture');
+  const still=matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active), print');
+  let globalStyle=root.dataset.coverStyle, next, layer, drag, motion, sway, suppress=false;
+  function copy(style) {
+    const frame=source.cloneNode(false), image=svg.cloneNode(false);
+    frame.dataset.coverPreview=style;
+    image.append(svg.querySelector('.cover-'+style).cloneNode(true));
+    frame.append(image);
+    return frame;
   }
-  button.addEventListener('click', event => {
-    // Keep the site's legacy page-click hearts out of this quiet interaction.
-    event.stopPropagation();
-    stop();
-    if (document.hidden || reduced.matches || forced.matches || print.matches) return;
-    const run = []; current = run;
-    const play = (node,frames,duration) => run.push(node.animate(frames,{duration,easing:'cubic-bezier(.4,0,.2,1)'}));
-    if (document.documentElement.dataset.coverStyle === 'landscape') {
-      for (const [selector,sign] of [['.bookmark-shutter-left',-1],['.bookmark-shutter-right',1]]) {
-        play(ribbon.querySelector(selector),[
-          {transform:'translateX(0)'},
-          {transform:'translateX('+sign*105+'%)',offset:.3},
-          {transform:'translateX('+sign*105+'%)',offset:.7},
-          {transform:'translateX(0)'}
-        ],1000);
-      }
-    } else {
-      play(art.querySelector('svg'),[
-        {transform:'scaleX(1) rotate(0deg)'},
-        {transform:'scaleX(.12) rotate(-7deg)',offset:.32},
-        {transform:'scaleX(1.04) rotate(2deg)',offset:.72},
-        {transform:'scaleX(1) rotate(0deg)'}
-      ],760);
+  function miniature(){
+    next=(source.dataset.coverPreview||globalStyle)==='landscape'?'geometry':'landscape';
+    const art=copy(next), image=art.firstElementChild;
+    // Centre the small arch on the subject, even in a mirrored layout.
+    const land=next==='landscape';
+    const subject=land?image.querySelector('.scene-subject > g'):image.querySelector('g[transform*=" scale("]:not([transform*="scale(-1"])');
+    const shift=subject?.transform?.baseVal.getItem(0).matrix;
+    let x=shift?.e||400;
+    if(subject?.parentElement.getAttribute('transform')?.includes('scale(-1'))x=800-x;
+    image.setAttribute('viewBox',(x-150)+' 0 300 240');
+    if(land){
+      const sun=image.querySelector('.scene-sun');
+      const dx=x+71-Number(sun.getAttribute('cx'));
+      for(const sky of image.querySelectorAll('.scene-day,.scene-night'))sky.setAttribute('transform','translate('+dx+' 0)');
     }
-    Promise.allSettled(run.map(animation => animation.finished)).then(() => {
-      if (current !== run) return;
-      stop();
-    });
+    picture.replaceChildren(art);
+    button.setAttribute('aria-label','预览或切换本篇封面至'+(land?'山海':'形色'));
+  }
+  function remove(){
+    motion?.cancel();motion=null;
+    layer?.remove();layer=null;
+  }
+  function stop(){
+    const pointer=drag?.id;drag=null;
+    if(pointer!=null&&button.hasPointerCapture(pointer))button.releasePointerCapture(pointer);
+    remove();sway?.cancel();sway=null;
+  }
+  function prepare(){
+    if(layer)return;
+    layer=copy(next);layer.classList.add('bookmark-reveal');
+    source.after(layer);
+  }
+  // CSS circle percentages use the normalized diagonal, not the box width.
+  const iris=t=>'circle('+(t*141)+'% at 96% 100%)';
+  function exchange(change,from=0){
+    const end=change?1:0;
+    function settle(){
+      if(change){
+        if(next===globalStyle)delete source.dataset.coverPreview;
+        else source.dataset.coverPreview=next;
+        miniature();
+      }
+      remove();
+    }
+    if(still.matches||!button.animate||document.hidden||from===end){settle();return;}
+    prepare();
+    const duration=160+470*Math.abs(end-from);
+    motion=layer.animate([{clipPath:iris(from)},{clipPath:iris(end)}],{duration,easing:'cubic-bezier(.22,.65,.18,1)',fill:'both'});
+    if(change)sway=ribbon.querySelector('.bookmark-decoration').animate([
+      {transform:'rotate(0)'},{transform:'rotate(-9deg) translateY(-3px)'},{transform:'rotate(4deg)'},{transform:'rotate(0)'}
+    ],{duration});
+    const run=motion;
+    run.onfinish=()=>{if(motion===run)settle();};
+  }
+  miniature();button.hidden=false;
+  button.addEventListener('pointerdown',e=>{
+    if(!e.isPrimary||e.button!==0)return;
+    stop();suppress=false;
+    if(still.matches)return;
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,progress:0};
+    button.setPointerCapture(e.pointerId);
   });
+  button.addEventListener('pointermove',e=>{
+    if(drag?.id!==e.pointerId)return;
+    const distance=Math.max(drag.x-e.clientX,drag.y-e.clientY);
+    if(distance<6&&!suppress)return;
+    suppress=true;prepare();
+    drag.progress=Math.max(0,Math.min(1,distance/Math.min(200,innerWidth*.42)));
+    layer.style.clipPath=iris(drag.progress);
+  });
+  button.addEventListener('pointerup',e=>{
+    if(drag?.id!==e.pointerId)return;
+    const t=drag.progress;drag=null;
+    if(suppress)exchange(t>=.5,t);
+  });
+  button.addEventListener('lostpointercapture',()=>{if(drag)stop();});
+  button.addEventListener('click',e=>{
+    e.stopPropagation();
+    if(suppress&&e.detail){suppress=false;return;}
+    if(!motion)exchange(true);
+  });
+  button.addEventListener('keydown',e=>{if(e.key==='Escape')stop();});
   document.addEventListener('soyo-appearance-before-change',stop);
-  document.addEventListener('soyo-appearance-change',syncStyle);
+  document.addEventListener('soyo-appearance-change',()=>{
+    if(globalStyle!==root.dataset.coverStyle){
+      globalStyle=root.dataset.coverStyle;delete source.dataset.coverPreview;miniature();
+    }
+  });
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop();});
   window.addEventListener('pagehide',stop);
   window.addEventListener('pageswap',stop);
   window.addEventListener('resize',stop);
-  for (const media of [reduced,forced,print]) media.addEventListener('change',stop);
+  still.addEventListener('change',stop);
+})();
+
+// Three silent controls. Only the current picture moves, and only in view.
+(() => {
+  const scene=document.querySelector('.footer-scenery');
+  if(!scene)return;
+  const buttons=[...scene.querySelectorAll('.scenery-control')];
+  const root=document.documentElement;
+  const quiet=matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active), print');
+  const playing=new Map();
+  const node=cls=>scene.querySelector('.decor-'+style+' .scenery-'+cls);
+  let style, theme, visible=false, raised=false, angle=0, dial=0;
+  function cancel(){
+    playing.forEach(a=>a.cancel());
+    playing.clear();
+  }
+  function play(part,frames,duration){
+    const target=node(part);
+    if(!target||quiet.matches||document.hidden||!target.animate)return;
+    playing.get(target)?.cancel();
+    const motion=target.animate(frames,{duration,easing:'cubic-bezier(.22,.66,.25,1)'});
+    playing.set(target,motion);
+    motion.onfinish=()=>{if(playing.get(target)===motion)playing.delete(target);};
+  }
+  function spin(part,from,to,duration){
+    const target=node(part);
+    // A parent group supplies the pivot; preserve the final pose when motion is off.
+    const rotate=n=>'rotate('+n+'deg)';
+    if(playing.has(target)&&window.DOMMatrixReadOnly){
+      const matrix=new DOMMatrixReadOnly(getComputedStyle(target).transform);
+      const current=Math.atan2(matrix.b,matrix.a)*180/Math.PI;
+      from=current+Math.round((from-current)/360)*360;
+      if(to-from<45)to+=360;
+    }
+    target.style.transform=rotate(to%360);
+    play(part,[{transform:rotate(from)},{transform:rotate(to)}],duration);
+  }
+  function breeze(){
+    if(!visible||quiet.matches||document.hidden)return;
+    play('rotor',[{transform:'rotate('+angle+'deg)'},{transform:'rotate('+(angle+360)+'deg)'}],4200);
+    if(style==='landscape'){
+      play('smoke',[{transform:'translate(0,0)',opacity:1},{transform:'translate(14px,-12px)',opacity:0},{transform:'translate(-4px,4px)',opacity:0},{transform:'translate(0,0)',opacity:1}],3800);
+      if((scene.dataset.sky||theme)==='day')play('cloud',[{transform:'translateX(0)'},{transform:'translateX(22px)'},{transform:'translateX(0)'}],4500);
+      else play('stars',[{opacity:1},{opacity:.18},{opacity:1},{opacity:.36},{opacity:1}],4100);
+      flight();
+    }else{
+      if(!raised)play('ball',[{transform:'translateY(0)'},{transform:'translateY(-22px)'},{transform:'translateY(0)'}],1800);
+      spin('dial',dial,dial+360,3200);
+    }
+  }
+  function flight(){
+    const night=(scene.dataset.sky||theme)==='night';
+    const offset=night?'translate(145px,-32px)':'translate(-65px,9px)';
+    play('flight',[{opacity:0,transform:offset},{opacity:1,offset:.34},{opacity:1,offset:.68},
+      {opacity:0,transform:night?'translate(-45px,18px)':'translate(92px,-13px)'}],night?1450:3700);
+  }
+  function light(on){
+    scene.dataset.light=on?'on':'off';
+    buttons[1].setAttribute('aria-pressed',String(on));
+    play('glow',[{opacity:0},{opacity:.38},{opacity:.15}],820);
+    play('smoke',[{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}],1050);
+  }
+  function sync(){
+    const next=root.dataset.coverStyle==='landscape'?'landscape':'geometry';
+    const time=root.dataset.theme==='dark'?'night':'day';
+    if(style===next&&time===theme)return;
+    cancel();style=next;theme=time;
+    delete scene.dataset.sky;delete scene.dataset.light;
+    const land=style==='landscape';
+    const labels=land?['拨动风车','点亮窗灯','切换为夜景']:['转动花瓣','升起圆球','转动色盘'];
+    buttons.forEach((b,i)=>{
+      b.hidden=false;b.setAttribute('aria-label',labels[i]);
+      if(i)b.setAttribute('aria-pressed',String(land?theme==='night':i===1?raised:dial===180));
+    });
+    angle=Number(node('rotor').getAttribute('transform')?.match(/\d+/)?.[0]||0);
+    node('rotor').style.transform='rotate('+angle+'deg)';
+    breeze();
+  }
+  buttons[0].addEventListener('click',()=>{
+    const turn=style==='landscape'?495:420;
+    spin('rotor',angle,angle+turn,1650);angle=(angle+turn)%360;
+    if(style==='landscape')flight();
+  });
+  buttons[1].addEventListener('click',()=>{
+    if(style==='landscape'){
+      light((scene.dataset.light|| (theme==='night'?'on':'off'))!=='on');
+    }else{
+      raised=!raised;
+      const ball=node('ball'),from=raised?'translateY(0)':'translateY(-35px)',to=raised?'translateY(-35px)':'translateY(0)';
+      ball.style.transform=to;
+      play('ball',[{transform:from},{transform:raised?'translateY(-40px)':'translateY(3px)'},{transform:to}],720);
+      buttons[1].setAttribute('aria-pressed',String(raised));
+    }
+  });
+  buttons[2].addEventListener('click',()=>{
+    if(style==='landscape'){
+      const night=(scene.dataset.sky||theme)!=='night';
+      if(night===(theme==='night'))delete scene.dataset.sky;
+      else scene.dataset.sky=night?'night':'day';
+      buttons[2].setAttribute('aria-pressed',String(night));
+      light(night);
+      play(night?'night':'day',[{opacity:0,transform:'translateY(38px)'},{opacity:1,transform:'translateY(0)'}],900);
+      flight();
+    }else{
+      spin('dial',dial,dial+180,800);dial=(dial+180)%360;
+      buttons[2].setAttribute('aria-pressed',String(dial===180));
+    }
+  });
+  sync();
+  if('IntersectionObserver' in window){
+    new IntersectionObserver(([entry])=>{
+      const show=entry.isIntersecting&&entry.intersectionRatio>=.25;
+      if(show===visible)return;
+      visible=show;
+      if(show)breeze();else cancel();
+    },{threshold:[0,.25]}).observe(scene);
+  }
+  document.addEventListener('soyo-appearance-change',sync);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();});
+  window.addEventListener('pagehide',cancel);
+  quiet.addEventListener('change',cancel);
 })();
 
 // Only decorate an intentional tap on a noninteractive surface.
@@ -289,7 +450,7 @@
   window.addEventListener('pagehide',stop);
   document.addEventListener('visibilitychange',stop);
   document.addEventListener('soyo-appearance-before-change',stop);
-  const skip='a,button,input,select,textarea,label,summary,dialog,video,audio,iframe,pre,code,img,[role="button"],[contenteditable],.gallery,.home-editing,.book-edge,.footer-garden,.article-bookmark,.blog-star,.article-card,.music-player-slot,.site-nav,.live2d-widget-container,.layout-tools,.comments,#waline,.sidebar-toggle,.back-to-top,.medium-zoom-overlay';
+  const skip='a,button,input,select,textarea,label,summary,dialog,video,audio,iframe,pre,code,img,[role="button"],[contenteditable],.gallery,.home-editing,.book-edge,.footer-garden,.footer-scenery,.article-bookmark,.blog-star,.article-card,.music-player-slot,.site-nav,.live2d-widget-container,.layout-tools,.comments,#waline,.sidebar-toggle,.back-to-top,.medium-zoom-overlay';
   document.addEventListener('click',event=>{
     if(mode==='off'||quiet.matches||!Element.prototype.animate||document.hidden||event.defaultPrevented||
        event.detail!==1||event.button!==0||event.target.closest(skip)||!getSelection()?.isCollapsed)return;

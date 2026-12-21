@@ -165,13 +165,13 @@
     if(change?.reason!=='mode' || !['light','dark'].includes(change.from) || change.from===change.to || document.hidden || reduced.matches || forced.matches || print.matches) return;
     const style=change.coverStyle==='landscape'?'landscape':'geometry',run={items:[],animations:[],change,style};current=run;
     try {
-      const candidates=[...document.querySelectorAll('.article-cover:not([data-cover-preview])')].map(cover=>{
+      const candidates=[...document.querySelectorAll('.article-cover:not([data-cover-preview]), .article-entry-cover > .article-cover[data-cover-preview]:not(.bookmark-reveal)')].map(cover=>{
         const rect=cover.getBoundingClientRect(),width=Math.max(0,Math.min(innerWidth,rect.right)-Math.max(0,rect.left)),height=Math.max(0,Math.min(innerHeight,rect.bottom)-Math.max(0,rect.top));
         return {cover,area:width*height,rect};
       }).filter(item=>item.area>800 && item.rect.width>60 && item.rect.height>30 && getComputedStyle(item.cover).visibility==='visible')
         .sort((a,b)=>b.area-a.area).slice(0,2);
       for(const {cover} of candidates){
-        const svg=cover.querySelector('svg:not([data-cover-interlude])'),group=svg?.querySelector('.cover-'+style);
+        const svg=cover.querySelector('svg:not([data-cover-interlude])'),group=svg?.querySelector('.cover-'+(cover.dataset.coverPreview || style));
         if(!group || getComputedStyle(group).display==='none')continue;
         const ghost=svg.cloneNode(true),originals=[svg,...svg.querySelectorAll('*')],copies=[ghost,...ghost.querySelectorAll('*')];
         // Resolve the OLD palette now, before root tokens change. Freeze only
@@ -197,7 +197,7 @@
       for(const item of run.items){
         if(!item.cover.isConnected){cancel();return;}
         animate(run,item.ghost,[{opacity:1},{opacity:1,offset:.18},{opacity:0,offset:.76},{opacity:0}],{easing:'ease-in-out'});
-        if(run.style==='landscape'){
+        if(item.group.classList.contains('cover-landscape')){
           const outgoing=run.change.from==='light'?'.scene-day':'.scene-night',incoming=run.change.to==='dark'?'.scene-night':'.scene-day';
           item.ghost.querySelectorAll(outgoing).forEach(node=>animate(run,node,[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(42px)'}],{duration:300,easing:'ease-in-out'}));
           item.group.querySelectorAll(incoming).forEach(node=>animate(run,node,[{opacity:0,transform:'translateY(18px)'},{opacity:0,transform:'translateY(18px)',offset:.25},{opacity:1,transform:'translateY(0)'}],{easing:'ease-in-out'}));
