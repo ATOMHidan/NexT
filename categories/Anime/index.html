@@ -9779,223 +9779,438 @@ body:has(.main-inner.index) .sidebar-blogroll {
 }
 
 .footer-garden {
-  margin: 0 0 20px;
-  padding: 20px 24px 14px;
-  border: 1px solid var(--md-outline);
-  border-radius: 28px;
+  --gp-sky: var(--md-low);
+  --gp-leaf: var(--md-primary);
+  --gp-lamp: var(--md-secondary-container);
+  --gp-far: color-mix(in srgb,var(--md-secondary) 25%,var(--gp-sky));
+  --gp-bank: color-mix(in srgb,var(--md-tonal) 75%,var(--md-primary));
+  --gp-deep: color-mix(in srgb,var(--md-on-tonal) 44%,var(--md-tonal));
+  margin: 0 0 24px;
   background: var(--md-container);
   color: var(--md-text);
+  border-radius: 28px;
+  box-shadow: var(--md-shadow);
+  overflow: hidden;
   text-align: left;
+  container-type: inline-size;
+}
+
+.garden-caption,
+.garden-weather,
+.footer-garden .garden-caption h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .garden-caption {
-  display: flex;
-  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  padding: 17px 24px 1px;
 }
 
 .footer-garden .garden-caption h2 {
   margin: 0;
-  color: var(--md-secondary);
-  font-size: 13px;
-  font-weight: 500;
-  letter-spacing: 0.04em;
-  line-height: 1.8;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.6;
+  color: var(--md-on-tonal);
+  letter-spacing: .04em;
 }
 
-.garden-caption span {
+.garden-caption h2 svg {
+  width: 19px;
+  fill: var(--md-primary);
+}
+
+.garden-weather {
+  font-size: 12px;
   color: var(--md-muted);
-  font-size: 11px;
+  gap: 6px;
+}
+
+.garden-season-art {
+  width: 17px;
+  height: 17px;
+}
+
+.garden-season-art .gp-line {
+  stroke-width: 2.4;
+  opacity: 1;
 }
 
 .garden-scene {
   position: relative;
-  height: 164px;
-  margin: 4px 0 6px;
+  isolation: isolate;
+  height: 222px;
   overflow: hidden;
+  background: linear-gradient(var(--md-container),var(--gp-sky) 67%);
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+}
+
+.garden-scene svg {
+  display: block;
+  pointer-events: none;
 }
 
 .garden-backdrop {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  bottom: 0;
+  left: -2%;
+  width: 104%;
+  height: 88%;
+  overflow: visible;
 }
 
-.garden-ground,
-.garden-grass {
-  fill: none;
-  stroke: var(--md-outline);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-}
-
-.garden-arch {
-  fill: var(--md-low);
-}
-
-.garden-land {
-  fill: var(--md-tonal);
-  opacity: 0.48;
-}
-
-.garden-accent {
-  fill: var(--md-secondary-container);
-}
-
-.garden-cutout {
-  fill: var(--md-container);
-}
-
-.garden-line {
-  fill: none;
-  stroke: var(--md-secondary);
-  stroke-width: 1.5;
-  opacity: 0.35;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-.garden-season-art {
+.garden-sparks {
   position: absolute;
-  right: 6px;
-  top: 2px;
-  width: 46px;
-  height: 46px;
-  opacity: 0.6;
-  pointer-events: none;
+  width: 62%;
+  top: 1%;
+  left: 16%;
+  max-height: 42%;
 }
 
-.garden-season-art g {
-  display: none;
-}
-
-[data-garden-season='spring'] .garden-season-spring,
-[data-garden-season='summer'] .garden-season-summer,
-[data-garden-season='autumn'] .garden-season-autumn,
-[data-garden-season='winter'] .garden-season-winter {
-  display: inline;
-}
-
-.garden-season-fill {
-  fill: var(--md-tertiary-container);
-}
-
-.garden-season-line {
-  fill: none;
-  stroke: var(--md-tertiary);
-  stroke-width: 3;
-  stroke-linecap: round;
-}
-
-.garden-sky {
+.footer-garden .garden-scene button {
   position: absolute;
-  left: 8px;
-  top: 6px;
-  width: 24px;
-  height: 24px;
-  fill: var(--md-tertiary);
-  opacity: 0.6;
-  pointer-events: none;
-}
-
-.garden-night {
-  display: none;
-}
-
-[data-garden-time='night'] .garden-night {
-  display: inline;
-}
-
-[data-garden-time='night'] .garden-day {
-  display: none;
-}
-
-[data-garden-season='autumn'] .garden-land {
-  fill: var(--md-tertiary-container);
-  opacity: 0.65;
-}
-
-[data-garden-season='winter'] .garden-land {
-  fill: var(--md-secondary-container);
-  opacity: 0.8;
-}
-
-.garden-halo {
-  fill: none;
-  stroke: var(--md-outline);
-  stroke-width: 1;
-}
-
-.garden-stone {
-  fill: var(--md-tonal);
-}
-
-.footer-garden .garden-object {
-  position: absolute;
-  top: 28px;
-  width: 112px;
-  height: 120px;
   min-width: 44px;
   min-height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 24px;
-  background: transparent;
-  color: inherit;
-  cursor: pointer;
+  margin: 0;
   transform: translateX(-50%);
+  background: transparent;
+  border-radius: 35%;
+  cursor: pointer;
 }
 
-.garden-object svg {
-  display: block;
+.garden-scene button > svg {
   width: 100%;
-  height: 100%;
+  height: auto;
   overflow: visible;
 }
 
-.garden-flower {
-  left: 20%;
+.footer-garden .garden-sky {
+  top: 3%;
+  left: 71%;
+  width: 50px;
+  border-radius: 50%;
 }
 
-.garden-wheel {
-  left: 50%;
+.footer-garden .garden-feature {
+  bottom: 12%;
+  left: 46%;
+  width: 41%;
+  max-width: 324px;
+  border-radius: 24px;
 }
 
-.garden-papers {
-  left: 80%;
+.footer-garden .garden-object {
+  width: 13%;
+  max-width: 100px;
+  bottom: 10%;
+}
+
+.garden-object.slot-20 {
+  left: 14%;
+}
+
+.garden-object.slot-50 {
+  left: 72%;
+  bottom: 16%;
+  width: 11%;
+}
+
+.garden-object.slot-80 {
+  left: 87%;
+}
+
+.garden-object::before {
+  content: "";
+  position: absolute;
+  width: 56%;
+  height: 8%;
+  bottom: 3%;
+  left: 22%;
+  background: var(--md-on-tonal);
+  opacity: .15;
+  border-radius: 50%;
+}
+
+.garden-star {
+  position: absolute;
+  width: 88px;
+  height: 88px;
+  left: calc(50% - 44px);
+  top: calc(50% - 44px);
+  color: #10a4e3;
+  opacity: 0;
+}
+
+.gp-fleck {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0;
+  background: var(--gp-leaf);
+  width: 7px;
+  height: 11px;
+  border-radius: 7px 0;
+}
+
+[data-garden-season="spring"] .gp-fleck {
+  background: var(--md-tertiary);
+  border-radius: 50% 50% 0;
+}
+
+[data-garden-season="winter"] .gp-fleck,
+.footer-garden .gp-glow {
+  background: var(--md-secondary);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+}
+
+.footer-garden .gp-glow {
+  background: var(--md-tertiary);
+  box-shadow: 0 0 0 4px color-mix(in srgb,var(--md-tertiary),transparent 80%);
+}
+
+/* Daylight and foliage follow the visitor's palette, including custom colors. */
+
+[data-garden-phase="morning"] {
+  --gp-sky: color-mix(in srgb,var(--md-tertiary-container) 62%,var(--md-low));
+}
+
+[data-garden-phase="evening"] {
+  --gp-sky: color-mix(in srgb,var(--md-tertiary) 28%,var(--md-container));
+  --gp-lamp: var(--md-tertiary);
+}
+
+[data-garden-phase="morning"] .garden-sky {
+  top: 19%;
+  left: 21%;
+}
+
+[data-garden-phase="evening"] .garden-sky {
+  top: 21%;
+}
+
+[data-garden-time="night"] {
+  --gp-sky: var(--md-secondary-container);
+  --gp-lamp: var(--md-tertiary);
+}
+
+[data-garden-season="autumn"] {
+  --gp-leaf: var(--md-tertiary);
+  --gp-bank: color-mix(in srgb,var(--md-tertiary) 40%,var(--md-tertiary-container));
+}
+
+[data-garden-season="winter"] {
+  --gp-bank: var(--gp-far);
+}
+
+[data-garden-season="summer"] {
+  --gp-bank: color-mix(in srgb,var(--md-primary) 45%,var(--md-tonal));
+}
+
+.footer-garden .gp-hills,
+[data-cover-style="landscape"] .footer-garden .gp-forms,
+[data-garden-time="night"] .gp-day,
+[data-garden-time="day"] .gp-night,
+.footer-garden:not([data-garden-season="winter"]) :is(.gp-frost,.gp-winter),
+.footer-garden:not([data-garden-season="spring"]) .gp-spring,
+.footer-garden:not([data-garden-season="summer"]) .gp-summer,
+.footer-garden:not([data-garden-season="autumn"]) .gp-autumn {
+  display: none;
+}
+
+[data-cover-style="landscape"] .footer-garden .gp-hills {
+  display: inline;
+}
+
+.gp-line,
+.gp-rays {
+  stroke: var(--md-secondary);
+  stroke-width: 1.65;
+  fill: none;
+  opacity: .72;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.gp-rays {
+  stroke: var(--md-tertiary);
+}
+
+.gp-frost {
+  fill: color-mix(in srgb,var(--md-secondary-container),white 77%);
+}
+
+.gp-glint {
+  fill: white;
+  opacity: .34;
+}
+
+.gp-ink {
+  fill: var(--md-primary);
+}
+
+.gp-leaf {
+  fill: var(--gp-leaf);
+}
+
+.gp-pool {
+  fill: color-mix(in srgb,var(--md-secondary) 38%,var(--md-secondary-container));
+}
+
+.gp-blue,
+.gp-soft {
+  fill: var(--md-secondary);
+}
+
+.gp-soft {
+  opacity: .32;
+}
+
+.gp-shadow,
+.gp-shade {
+  fill: var(--md-on-tonal);
+  opacity: .16;
+}
+
+.gp-shade {
+  opacity: .1;
+}
+
+.gp-dusk {
+  fill: var(--gp-far);
+}
+
+.gp-bank {
+  fill: var(--gp-bank);
+}
+
+.gp-tone {
+  fill: var(--md-tonal);
+}
+
+.gp-shore {
+  fill: color-mix(in srgb,var(--md-tonal) 55%,var(--md-container));
+}
+
+.gp-wood {
+  fill: var(--md-on-tertiary-container);
+}
+
+.gp-lit {
+  fill: var(--gp-lamp);
+}
+
+.gp-wall {
+  fill: var(--md-container);
+}
+
+.gp-gold {
+  fill: var(--md-tertiary);
+}
+
+.gp-paper {
+  fill: var(--md-tertiary-container);
+}
+
+.gp-stone {
+  fill: var(--gp-deep);
+  opacity: .5;
+}
+
+.gp-grass,
+.garden-object svg {
+  transform-origin: 50% 100%;
+}
+
+.gp-grass {
+  transform-box: fill-box;
+}
+
+.gp-fold:nth-of-type(odd) .gp-ink,
+.gp-fold:nth-of-type(odd) .gp-leaf {
+  fill: var(--md-secondary);
+}
+
+.gp-gate {
+  transform-origin: 160px 142px;
+}
+
+.gp-back {
+  opacity: 0;
+}
+
+.gp-sail {
+  fill: var(--md-on-tertiary-container);
+}
+
+.gp-lily .gp-leaf {
+  fill: var(--md-primary);
+}
+
+.gp-peak {
+  transform-origin: 0 0;
+}
+
+.gp-fold {
+  transform-origin: 160px 157px;
+}
+
+.gp-ripples {
+  clip-path: ellipse(150px 59px at 160px 110px);
+}
+
+.gp-ripples ellipse {
+  opacity: 0;
+}
+
+.garden-flower-heart {
+  transform-origin: 60px 60px;
+}
+
+.gp-dial {
+  transform-origin: 160px 84px;
+}
+
+.gp-pad {
+  transform-origin: 160px 120px;
+}
+
+.gp-panel {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.gp-ripples {
+  stroke: var(--md-secondary);
+  fill: none;
+  stroke-width: 2;
 }
 
 .garden-stem {
   fill: var(--md-tonal);
-  stroke: var(--md-primary);
-  stroke-width: 1.8;
+  stroke: var(--md-on-tonal);
+  stroke-width: 2;
   stroke-linecap: round;
 }
 
 .garden-petal {
-  transform-box: view-box;
   transform-origin: 60px 60px;
-  transform: scale(0.62);
+  transform: scale(.74);
 }
 
-.garden-flower[aria-pressed='true'] .garden-petal {
-  transform: translateY(-13px) scale(1);
-}
-
-.garden-petal-0,
-.garden-petal-2 {
-  fill: var(--md-tonal);
-}
-
-.garden-petal-1,
-.garden-petal-3 {
-  fill: var(--md-primary);
+.garden-flower[aria-pressed="true"] .garden-petal {
+  transform: translateY(-12px) scale(1);
 }
 
 .garden-petal-tone-0 {
-  fill: var(--md-tonal);
+  fill: var(--md-secondary);
 }
 
 .garden-petal-tone-1 {
@@ -10005,28 +10220,21 @@ body:has(.main-inner.index) .sidebar-blogroll {
 .garden-flower-heart {
   fill: var(--md-tertiary);
   stroke: var(--md-tertiary-container);
-  stroke-width: 5;
-}
-
-.garden-orbit {
-  fill: none;
-  stroke: var(--md-outline);
-  stroke-width: 1.5;
+  stroke-width: 4;
 }
 
 .garden-wheel-disc {
-  transform-box: view-box;
   transform-origin: 60px 64px;
 }
 
 .garden-disc-outer {
-  fill: var(--md-secondary-container);
-  stroke: var(--md-secondary);
-  stroke-width: 2;
+  fill: var(--md-secondary);
+  stroke: var(--md-secondary-container);
+  stroke-width: 3;
 }
 
 .garden-disc-inner {
-  fill: var(--md-container);
+  fill: var(--md-secondary-container);
 }
 
 .garden-disc-mark {
@@ -10034,23 +10242,15 @@ body:has(.main-inner.index) .sidebar-blogroll {
   stroke: var(--md-secondary);
   stroke-width: 2;
   stroke-linecap: round;
-  stroke-linejoin: round;
 }
 
-.garden-disc-dot {
-  fill: var(--md-secondary);
-}
-
-.garden-tile {
-  transform-origin: 0 0;
+.garden-disc-dot,
+.garden-tile-b {
+  fill: var(--md-tertiary);
 }
 
 .garden-tile-a {
-  fill: var(--md-tonal);
-}
-
-.garden-tile-b {
-  fill: var(--md-tertiary-container);
+  fill: var(--md-secondary);
 }
 
 .garden-tile-c {
@@ -10059,40 +10259,43 @@ body:has(.main-inner.index) .sidebar-blogroll {
 
 .garden-actions {
   display: flex;
-  display: flex;
-  flex-wrap: wrap;
   justify-content: center;
-  align-items: center;
-  justify-content: center;
-  gap: 4px 12px;
+  gap: 12px;
+  padding: 12px;
 }
 
-.footer-garden .garden-actions a,
-.footer-garden .garden-actions button {
+.footer-garden .garden-actions :is(a,button) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
   box-sizing: border-box;
   min-height: 44px;
-  padding: 8px 12px;
+  padding: 8px 16px;
   border: 0;
-  border-radius: 999px;
+  border-radius: 24px;
   background: transparent;
   color: var(--md-muted);
   font: inherit;
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.5;
   cursor: pointer;
 }
 
+.footer-garden .garden-actions a[data-garden-random] {
+  color: var(--md-on-tonal);
+  background: var(--md-tonal);
+  font-weight: 600;
+  padding-inline: 21px;
+}
+
 .garden-actions svg {
-  width: 16px;
-  height: 16px;
-  flex: 0 0 16px;
+  width: 17px;
+  height: 17px;
+  flex: none;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.7;
+  stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -10103,78 +10306,150 @@ body:has(.main-inner.index) .sidebar-blogroll {
 
 .footer-garden :focus-visible {
   outline: 2px solid var(--md-primary);
-  outline-offset: 2px;
+  outline-offset: 1px;
 }
 
-.garden-actions [aria-busy='true'] {
-  opacity: 0.6;
+.garden-actions [aria-busy=true] {
+  opacity: .6;
 }
 
-@media (hover: hover) {
-  .footer-garden .garden-object:hover {
-    background: var(--md-low);
-  }
-
-  .footer-garden .garden-actions a:hover,
-  .footer-garden .garden-actions button:hover {
+@media (hover:hover) {
+  .footer-garden .garden-actions :is(a,button):hover {
     background: var(--md-low);
     color: var(--md-primary);
   }
+
+  .footer-garden .garden-actions a[data-garden-random]:hover {
+    background: color-mix(in srgb,var(--md-tonal),var(--md-primary) 16%);
+  }
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion:no-preference) {
+  .gp-front,
+  .gp-back {
+    transition: opacity .22s ease-in;
+  }
+
   .garden-petal {
-    transition: transform 0.3s var(--md-ease);
+    transition: transform .38s var(--md-ease);
+  }
+
+  .garden-feature > svg,
+  .garden-object > svg,
+  .garden-sky > svg {
+    transition: translate .28s var(--md-ease);
+  }
+
+  .gp-near,
+  .gp-mid,
+  .gp-far {
+    transition: translate .35s ease-out;
+  }
+
+  .gp-far {
+    translate: var(--drift,0px) var(--lift,0px);
+  }
+
+  .gp-mid {
+    translate: calc(2 * var(--drift,0px)) calc(2 * var(--lift,0px));
+  }
+
+  .gp-near {
+    translate: calc(3 * var(--drift,0px)) calc(3 * var(--lift,0px));
   }
 }
 
-@media (max-width: 480px) {
-  .footer-garden {
-    padding: 16px 12px 12px;
-    border-radius: 24px;
-    margin-bottom: 16px;
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .garden-scene button:hover > svg {
+    translate: 0 -3px;
   }
+}
 
+@container (max-width:625px) {
   .garden-caption {
-    padding: 0 4px;
+    padding: 12px 15px 0;
   }
 
-  .garden-caption span {
-    font-size: 10px;
+  .footer-garden .garden-caption h2 {
+    font-size: 13px;
+  }
+
+  .garden-weather {
+    font-size: 11px;
+    gap: 4px;
   }
 
   .garden-scene {
-    height: 145px;
-    margin-top: 6px;
+    height: clamp(202px,65cqi,242px);
+  }
+
+  .garden-backdrop {
+    width: 138%;
+    left: -19%;
+    height: 82%;
+  }
+
+  .footer-garden .garden-feature {
+    left: 50%;
+    bottom: 34%;
+    width: 68%;
+    max-width: 254px;
+  }
+
+  .footer-garden .garden-sky {
+    left: 85%;
+    top: 1%;
+    width: 44px;
+  }
+
+  [data-garden-phase="morning"] .garden-sky {
+    left: 15%;
   }
 
   .footer-garden .garden-object {
-    top: 28px;
-    width: 84px;
-    height: 96px;
-    border-radius: 18px;
+    width: 22%;
+    max-width: 72px;
+    bottom: 2%;
+  }
+
+  .garden-object.slot-20 {
+    left: 18%;
+  }
+
+  .garden-object.slot-50 {
+    left: 50%;
+  }
+
+  .garden-object.slot-80 {
+    left: 82%;
+  }
+
+  .footer-garden .garden-object.slot-50 {
+    bottom: 2%;
+    width: 22%;
   }
 
   .garden-actions {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(3,minmax(0,1fr));
     gap: 4px;
+    padding: 10px;
   }
 
-  .footer-garden .garden-actions a,
-  .footer-garden .garden-actions button {
+  .footer-garden .garden-actions :is(a,button),
+  .footer-garden .garden-actions a[data-garden-random] {
     flex-direction: column;
-    min-width: 0;
     min-height: 56px;
-    padding: 8px 2px;
+    padding: 5px 0;
     gap: 4px;
     font-size: 11px;
+    border-radius: 20px;
   }
+}
 
-  .garden-actions svg {
-    width: 14px;
-    height: 14px;
-    flex-basis: 14px;
+@media (forced-colors:active),print {
+  .garden-scene {
+    display: none;
   }
 }
 
@@ -11250,22 +11525,41 @@ body:has(.main-inner.index) .sidebar-blogroll {
     <div class="footer-inner">
 
 <section class="footer-garden" aria-labelledby="footer-garden-title" data-garden-name="叠山庭" data-garden-season="winter" data-garden-time="day" data-garden-tile="2" data-garden-layouts='[[[42,42,0],[78,42,0],[42,78,0],[78,78,0]],[[60,28,45],[92,60,45],[28,60,45],[60,92,45]],[[34,71,-18],[51,43,12],[72,75,-12],[86,43,18]]]'>
-  <div class="garden-caption"><h2 id="footer-garden-title">小小庭院</h2><span data-garden-climate>叠山庭</span></div>
-  <div class="garden-scene garden-scene-1">
-    <svg class="garden-backdrop" viewBox="0 0 800 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-      <path class="garden-ground" d="M64 172H736"/>
-      <g transform="translate(9 0)"><path class="garden-land" d="M88 172 212 48Q225 34 238 48L362 172Z"/><path class="garden-arch" d="M238 172 360 77Q376 63 392 77L514 172Z"/><path class="garden-line" d="m122 172 103-103 105 103"/></g>
-      <path class="garden-grass" d="M99 172v-18m-8 18-7-11m24 11 8-13M695 172v-18m-8 18-7-11m24 11 8-13"/>
-      <circle class="garden-stone" cx="160" cy="185" r="5"/><circle class="garden-stone" cx="260" cy="180" r="5"/><circle class="garden-stone" cx="343" cy="185" r="4"/><circle class="garden-stone" cx="454" cy="185" r="4"/><circle class="garden-stone" cx="564" cy="184" r="5"/><circle class="garden-stone" cx="663" cy="184" r="3"/>
+  <div class="garden-caption">
+    <h2 id="footer-garden-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 22Q1 21 1 11q10 0 10 11m2 0Q23 21 23 11q-10 0-10 11M12 15Q4 8 12 1q8 7 0 14"/></svg>小小庭院</h2>
+    <span class="garden-weather">
+      <svg class="garden-season-art" viewBox="0 0 32 32" aria-hidden="true">
+        <path class="gp-spring gp-leaf" d="M16 30Q1 26 2 10q14 1 14 14Q14 3 30 2q2 17-14 17Z"/>
+        <path class="gp-summer gp-line" d="M1 12q8-7 15 0t15 0M1 22q8-7 15 0t15 0"/>
+        <path class="gp-autumn gp-gold" d="M16 30Q-8 15 16 1q24 14 0 29"/>
+        <path class="gp-winter gp-line" d="M16 1v30M3 9l26 14M3 23 29 9M11 4l5 5 5-5m-10 24 5-5 5 5"/>
+      </svg><span data-garden-climate>叠山庭</span>
+    </span>
+  </div>
+  <div class="garden-scene" data-scene="1">
+    <svg class="garden-backdrop" viewBox="0 0 900 210" preserveAspectRatio="none" aria-hidden="true">
+      <g class="gp-far"><g class="gp-ridge" transform="translate(9 0)"><g class="gp-forms"><path class="gp-dusk" d="M-25 170V88H88a96 96 0 0 1 96 96H-25ZM526 169a108 108 0 0 1 216 0ZM706 169a175 175 0 0 1 175-150h53v150Z"/><path class="gp-shade" d="M526 169a108 108 0 0 1 108-108v108ZM706 169a175 175 0 0 1 175-150v150Z"/><path class="gp-rays" d="M21 74h74m-42-9h77M665 43h49m-30-8h53"/><path class="gp-line" d="M-10 146Q89 38 218 146M753 169Q758 59 933 37"/></g><g class="gp-hills"><path class="gp-dusk" d="M-30 110 67 27 206 122 283 71 385 139 591 81 649 104 788 23 936 122V186H-30Z"/><path class="gp-shade" d="M67 27v109L-30 110ZM788 23l148 99H788Z"/><path class="gp-frost" d="M11 75 67 27 133 72 87 61 71 68 54 54ZM734 55 788 23 848 63 802 51 787 57 772 47Z"/><path class="gp-tone" d="M-30 147 139 75 274 148 666 131 846 73 940 120V188H-30Z"/><g class="gp-house" transform="translate(728 115) scale(.72)"><path class="gp-wall" d="M-21 0v-27h42V0Z"/><path class="gp-ink" d="M-29-27 0-46 29-27Z"/><path class="gp-lit" d="M-14-19h9v10h-9ZM3 0v-19h10V0Z"/><path class="gp-frost" d="M-29-27 0-46 29-27 0-39Z"/></g><path class="gp-line" d="M143 40q8-4 15 4 7-10 16-8m0 18q5-3 9 3 4-8 11-6"/></g></g></g><g class="gp-mid"><path class="gp-bank" d="M-15 126Q80 93 204 137T459 145Q667 80 790 139Q852 166 918 92V220H-15Z"/><g class="gp-forms"><path class="gp-tone" d="M133 138a58 58 0 0 1 116 0ZM709 139a51 51 0 0 1 102 0Z"/><path class="gp-shadow" d="M191 80v58h58a58 58 0 0 0-58-58M760 88v51h51a51 51 0 0 0-51-51"/></g><g class="gp-grove" transform="translate(185 149) scale(.79)"><g class="gp-hills"><path class="gp-wood" d="M-3 0v-48h6V0Z"/><path class="gp-leaf" d="M0-87l-25 41h10l-17 26h64L15-46h10Z"/><path class="gp-shadow" d="M0-87v67h32L15-46h10Z"/><path class="gp-frost" d="M-20-53 0-87 20-53 1-65Z"/></g></g><g class="gp-grove" transform="translate(787 148) scale(.98)"><g class="gp-hills"><path class="gp-wood" d="M-3 0v-48h6V0Z"/><path class="gp-leaf" d="M0-87l-25 41h10l-17 26h64L15-46h10Z"/><path class="gp-shadow" d="M0-87v67h32L15-46h10Z"/><path class="gp-frost" d="M-20-53 0-87 20-53 1-65Z"/></g></g><g class="gp-grove" transform="translate(831 157) scale(.56)"><g class="gp-hills"><path class="gp-wood" d="M-3 0v-48h6V0Z"/><path class="gp-leaf" d="M0-87l-25 41h10l-17 26h64L15-46h10Z"/><path class="gp-shadow" d="M0-87v67h32L15-46h10Z"/><path class="gp-frost" d="M-20-53 0-87 20-53 1-65Z"/></g></g><path class="gp-tone" d="M-10 167Q60 122 178 154Q330 194 464 162Q653 123 729 149Q816 175 921 122V220H-10Z"/><path class="gp-frost" d="M-10 167Q60 122 178 154Q63 132-10 175M749 155Q830 174 918 122V134Q804 175 749 155"/></g><g class="gp-near"><path class="gp-shore" d="M-11 158Q133 203 278 174T589 176Q800 195 921 156V221H-11Z"/><path class="gp-line" d="M42 184h70m-24 6h56M539 185h49m-28 6h12M778 177h64"/><g class="gp-cluster" transform="translate(39 178) scale(0.68)"><g class="gp-grass"><path class="gp-leaf" d="M0 0Q-31-2-27-28Q-1-27 0 0M1-18Q0-44 27-45Q29-20 1-18"/><path class="gp-line" d="M0 5v-35"/></g></g><g class="gp-cluster" transform="translate(204 169) scale(0.44)"><g class="gp-grass"><path class="gp-leaf" d="M0 0Q-31-2-27-28Q-1-27 0 0M1-18Q0-44 27-45Q29-20 1-18"/><path class="gp-line" d="M0 5v-35"/></g></g><g class="gp-cluster" transform="translate(705 170) scale(0.54)"><g class="gp-grass"><path class="gp-leaf" d="M0 0Q-31-2-27-28Q-1-27 0 0M1-18Q0-44 27-45Q29-20 1-18"/><path class="gp-line" d="M0 5v-35"/></g></g><g class="gp-cluster" transform="translate(863 154) scale(0.8)"><g class="gp-grass"><path class="gp-leaf" d="M0 0Q-31-2-27-28Q-1-27 0 0M1-18Q0-44 27-45Q29-20 1-18"/><path class="gp-line" d="M0 5v-35"/></g></g><g class="gp-spring"><circle class="gp-gold" cx="189" cy="144" r="5"/><circle class="gp-gold" cx="207" cy="149" r="3"/><circle class="gp-gold" cx="849" cy="129" r="6"/><circle class="gp-gold" cx="866" cy="120" r="4"/></g><g class="gp-summer"><path class="gp-line" d="M8 191q14 9 28 0t28 0M730 188q18-9 36 0t36 0"/><circle class="gp-gold" cx="65" cy="128" r="4"/></g><g class="gp-autumn"><path class="gp-gold" d="M122 182q-28 4-33-12 25-4 33 12M670 183q15-20 34-15-11 23-34 15M170 82q33 3 22 22-21-3-22-22"/></g><g class="gp-winter"><path class="gp-frost" d="M-10 158Q94 191 210 181Q87 198-10 167M798 181Q873 174 917 158V166Q882 180 798 181"/></g></g>
+      <circle class="gp-stone" cx="160" cy="185" r="5"/><circle class="gp-stone" cx="260" cy="180" r="5"/><circle class="gp-stone" cx="343" cy="185" r="4"/><circle class="gp-stone" cx="454" cy="185" r="4"/><circle class="gp-stone" cx="564" cy="184" r="5"/><circle class="gp-stone" cx="663" cy="184" r="3"/>
     </svg>
-    <svg class="garden-season-art" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-      <g class="garden-season-spring"><path class="garden-season-line" d="M60 109V53"/><path class="garden-season-fill" d="M60 79C19 84 16 43 23 31c32 0 41 25 37 48Zm0-17c-4-35 18-50 40-47 8 26-5 48-40 47Z"/></g>
-      <g class="garden-season-summer"><path class="garden-season-line" d="M12 87q24-18 48 0t48 0M20 103q20-14 40 0t40 0"/><circle class="garden-season-fill" cx="60" cy="42" r="28"/><path class="garden-season-line" d="M60 5V0M23 42H12m85 0h11M33 15l-7-7m61 7 7-7"/></g>
-      <g class="garden-season-autumn"><path class="garden-season-fill" d="M60 108C9 67 18 32 60 9c42 23 51 58 0 99Z"/><path class="garden-season-line" d="M60 27v82m0-34L38 53m22 37 25-27"/></g>
-      <g class="garden-season-winter"><path class="garden-season-fill" d="m60 6 37 54-37 54-37-54Z"/><path class="garden-season-line" d="M60 22v76M36 60h48m-39-23 30 46m-30 0 30-46"/></g>
+    <button class="garden-sky" type="button" aria-label="月下花开">
+      <svg viewBox="0 0 52 52" aria-hidden="true">
+        <circle class="gp-gold" cx="26" cy="26" r="25" opacity=".12"/>
+        <circle class="gp-gold gp-day" cx="26" cy="26" r="16"/>
+        <path class="gp-gold gp-night" d="M30 9a17 17 0 1 0 12 24A17 17 0 0 1 30 9Z"/>
+      </svg>
+    </button>
+    <svg class="garden-sparks" viewBox="0 0 520 95" aria-hidden="true">
+      <path class="gp-night gp-line" d="M112 23v8m-4-4h8M407 58v10m-5-5h10M465 13v6m-3-3h6"/>
+      <path class="gp-day gp-line" d="M90 46h36m-24-6h32M380 43h48m-30-7h42"/>
+      <g class="gp-night gp-gold"><circle cx="8" cy="52" r="2"/><circle cx="139" cy="13" r="1.5"/><circle cx="385" cy="27" r="2"/><circle cx="479" cy="70" r="1.6"/></g>
     </svg>
-    <svg class="garden-sky" viewBox="0 0 36 36" aria-hidden="true" focusable="false"><circle class="garden-day" cx="18" cy="18" r="9"/><path class="garden-night" d="M26 25A13 13 0 0 1 12 5a13 13 0 1 0 14 20Z"/></svg>
-    <button class="garden-object garden-flower garden-flower-shape-0" style="left:20%" type="button" data-garden-flower aria-label="展开纸花" aria-pressed="false">
+    <button class="garden-feature" type="button" aria-label="移动山峰">
+      <svg viewBox="0 0 320 180" aria-hidden="true">
+        <ellipse class="gp-shadow" cx="160" cy="152" rx="126" ry="10"/>
+        <g class="gp-rise"><g class="gp-orb"><circle class="gp-gold" cx="162" cy="90" r="34"/><path class="gp-shadow" d="M162 56a34 34 0 0 0 0 68Z"/></g></g><g class="gp-range" transform="translate(108 150)"><g class="gp-peak"><g class="gp-forms"><path class="gp-blue" d="M-93 0Q-15 -126 0 -126Q15 -126 93 0Z"/></g><g class="gp-hills"><path class="gp-blue" d="M-93 0L0 -126 93 0Z"/></g><path class="gp-shadow" d="M0 -126V0h93Z"/><path class="gp-frost" d="M-24 -94L0 -126 24 -94 5 -103 -4 -109Z"/></g></g><g class="gp-range" transform="translate(211 150)"><g class="gp-peak"><g class="gp-forms"><path class="gp-leaf" d="M-94 0Q-15 -108 0 -108Q15 -108 94 0Z"/></g><g class="gp-hills"><path class="gp-leaf" d="M-94 0L0 -108 94 0Z"/></g><path class="gp-shadow" d="M0 -108V0h94Z"/><path class="gp-frost" d="M-24 -76L0 -108 24 -76 5 -85 -4 -91Z"/></g></g><path class="gp-tone" d="M18 150Q80 115 152 137T302 150Z"/><path class="gp-line" d="M72 151h186m-162 7h33"/>
+      </svg>
+    </button>
+    <button class="garden-object garden-flower garden-flower-shape-0 slot-20" type="button" data-garden-flower aria-label="展开纸花" aria-pressed="false">
       <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
         <path class="garden-stem" d="M60 60v51m0-9c-18 1-26-8-26-17 16-1 25 8 26 17Z"/>
         <g transform="rotate(0 60 60)"><g class="garden-petal garden-petal-tone-0">
@@ -11287,32 +11581,42 @@ body:has(.main-inner.index) .sidebar-blogroll {
         <circle class="garden-flower-heart" cx="60" cy="60" r="12"/>
       </svg>
     </button>
-    <button class="garden-object garden-wheel" style="left:80%" type="button" data-garden-wheel aria-label="拨动圆盘">
+    <button class="garden-object garden-wheel slot-80" type="button" data-garden-wheel aria-label="拨动圆盘">
       <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
-        <ellipse class="garden-orbit" cx="60" cy="83" rx="49" ry="17"/>
-        <g class="garden-wheel-disc">
+        <path class="gp-wood" d="M57 51h6v64h-6Z"/>
+        <g transform="translate(0 -14)"><g class="garden-wheel-disc">
           <path class="garden-disc-outer" d="M60 30c45 0 47 66 0 68-47-2-45-68 0-68Z"/>
-          <circle class="garden-disc-inner" cx="60" cy="64" r="20"/><circle class="garden-disc-mark" cx="60" cy="64" r="11"/><path class="garden-disc-mark" d="M42 61a18 18 0 0 1 21-15"/><circle class="garden-disc-dot" cx="60" cy="64" r="4"/>
+          <circle class="garden-disc-inner" cx="60" cy="64" r="20"/><circle class="garden-disc-mark" cx="60" cy="64" r="11"/><path class="garden-disc-mark" d="M42 61a18 18 0 0 1 21-15"/><circle class="garden-disc-dot" cx="60" cy="64" r="4"/></g>
         </g>
       </svg>
     </button>
-    <button class="garden-object garden-papers" style="left:50%" type="button" data-garden-papers aria-label="重新排列纸片">
+    <button class="garden-object garden-papers slot-50" type="button" data-garden-papers aria-label="重新排列纸片">
       <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+        <path class="gp-line" d="M60 110V60"/>
         <g class="garden-tile garden-tile-a" style="transform:translate(34px,71px) rotate(-18deg)">
           <rect x="-15" y="-15" width="30" height="30" rx="10"/>
           
+          <path class="gp-shadow" d="M-10-9H10L-10 9Z"/>
         </g><g class="garden-tile garden-tile-b" style="transform:translate(51px,43px) rotate(12deg)">
           <rect x="-15" y="-15" width="30" height="30" rx="10"/>
           
+          <path class="gp-shadow" d="M-10-9H10L-10 9Z"/>
         </g><g class="garden-tile garden-tile-c" style="transform:translate(72px,75px) rotate(-12deg)">
           <rect x="-15" y="-15" width="30" height="30" rx="10"/>
           
+          <path class="gp-shadow" d="M-10-9H10L-10 9Z"/>
         </g><g class="garden-tile garden-tile-a" style="transform:translate(86px,43px) rotate(18deg)">
           <rect x="-15" y="-15" width="30" height="30" rx="10"/>
           
+          <path class="gp-shadow" d="M-10-9H10L-10 9Z"/>
         </g>
       </svg>
     </button>
+    <svg class="garden-star" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="38" fill="none" stroke="currentColor" stroke-width="6"/>
+      <path fill="currentColor" d="M59 1 60 37 73 34 66 44 100 59 63 61 66 74 57 68 41 99 40 63 27 66 34 56 0 41 37 39 34 26 44 32Z"/>
+      <path class="gp-wall" d="M50 50 57 12 45 41ZM50 50 88 57 59 45ZM50 50 43 88 55 59ZM50 50 12 43 41 55Z"/>
+    </svg>
   </div>
   <nav class="garden-actions" aria-label="庭院导航">
     <a href="#page-top" data-garden-top><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 13 6-6 6 6M12 7v12"/></svg>回到顶部</a>
@@ -11446,7 +11750,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
   </dialog>
 </div>
 
-<script src="/assets/138c813f5117d5dd7d18/js/blog-easter-eggs.js" defer></script>
+<script src="/assets/02bd77c6a9359ea62147/js/blog-easter-eggs.js" defer></script>
 <script>
     var now = new Date(); 
     function createtime() { 

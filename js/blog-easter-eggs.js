@@ -77,71 +77,339 @@
   });
 })();
 
-// The garden shares this existing footer script: no additional initial request.
+// One small paper theatre per page. Only the assigned set is in the DOM.
 (() => {
   'use strict';
   const garden = document.querySelector('.footer-garden');
   if (!garden) return;
-  // A local-time accent, refreshed only on arrival / returning to this tab.
-  // The article's geometry stays stable. No timer, weather API or animation.
-  function updateClimate() {
-    const now = new Date();
-    const seasons = ['winter','spring','summer','autumn'];
-    const resolved = document.documentElement.dataset.season;
-    const season = seasons.indexOf(resolved);
-    const night = now.getHours() < 6 || now.getHours() >= 18;
-    garden.dataset.gardenSeason = season >= 0 ? resolved : seasons[Math.floor((now.getMonth() + 1) % 12 / 3)];
-    garden.dataset.gardenTime = night ? 'night' : 'day';
-    const label = garden.querySelector('[data-garden-climate]');
-    if (label) label.textContent = resolved === 'off' ? garden.dataset.gardenName : `${garden.dataset.gardenName} · ${['冬','春','夏','秋'][seasons.indexOf(garden.dataset.gardenSeason)]}${night ? '夜' : '日'}`;
-  }
-  updateClimate();
-  document.addEventListener('soyo-appearance-change', updateClimate);
-  window.addEventListener('pageshow', updateClimate);
+  const find = selector => garden.querySelector(selector);
+  const all = selector => [...garden.querySelectorAll(selector)];
+  const stage = find('.garden-scene'), main = find('.garden-feature');
+  const kind = Number(stage.dataset.scene);
+  const sky = find('.garden-sky'), flower = find('[data-garden-flower]');
+  const wheel = find('.garden-wheel-disc'), papers = find('[data-garden-papers]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const animations = new Set();
-  const wheel = garden.querySelector('.garden-wheel-disc');
-  const tiles = [...garden.querySelectorAll('.garden-tile')];
-  let tile = Number(garden.dataset.gardenTile), layouts;
-  try { layouts = JSON.parse(garden.dataset.gardenLayouts); } catch { layouts = []; }
-  function cancel(element) {
-    for (const animation of animations) if (!element || animation.effect?.target === element) animation.cancel();
-  }
-  function animate(element, frames, duration) {
-    cancel(element);
-    if (reduced.matches || document.hidden || !element.animate) return;
-    const animation = element.animate(frames, {duration, easing:'cubic-bezier(.2,0,0,1)'});
-    animations.add(animation);
-    animation.finished.catch(() => {}).finally(() => animations.delete(animation));
-  }
-  garden.querySelector('[data-garden-flower]').addEventListener('click', event => {
-    const button = event.currentTarget;
-    const open = button.getAttribute('aria-pressed') !== 'true';
-    button.setAttribute('aria-pressed', String(open));
-    button.setAttribute('aria-label', open ? '收起纸花' : '展开纸花');
-  });
-  garden.querySelector('[data-garden-wheel]').addEventListener('click', () => {
-    animate(wheel, [
-      {transform:'translateX(0) rotate(0deg)'},
-      {transform:'translateX(16px) rotate(120deg)',offset:.33},
-      {transform:'translateX(-16px) rotate(240deg)',offset:.67},
-      {transform:'translateX(0) rotate(360deg)'}
-    ], 700);
-  });
-  garden.querySelector('[data-garden-papers]').addEventListener('click', () => {
-    if (!Array.isArray(layouts) || layouts.length !== 3) return;
-    tile = (tile + 1) % layouts.length;
-    garden.dataset.gardenTile = tile;
-    tiles.forEach((element, i) => {
-      const from = getComputedStyle(element).transform;
-      const [x,y,angle] = layouts[tile][i];
-      const to = `translate(${x}px,${y}px) rotate(${angle}deg)`;
-      element.style.transform = to;
-      animate(element, [{transform:from},{transform:to}], 360);
+  const tiles = all('.garden-tile'), grass = all('.gp-grass');
+  const clamp = v => Math.max(0, Math.min(1, v));
+  const effects = new Map();
+  let visible = true, drag, frame, nextPoint, suppressClick = false;
+  const still = () => reduced.matches || !visible || document.hidden;
+
+  // Each node has at most one transient animation. The underlying pose is
+  // always the final pose, so cancellation needs no timer or cleanup frame.
+  function play(node, keyframes, duration, delay=0, easing='cubic-bezier(.22,.7,.26,1)') {
+    effects.get(node)?.cancel();
+    if (still() || !node.animate) return;
+    const anim = node.animate(keyframes, {duration, delay, easing, fill:'backwards'});
+    effects.set(node,anim);
+    anim.finished.catch(()=>{}).finally(()=>{
+      if (effects.get(node) === anim) effects.delete(node);
     });
+  }
+  function pose(node, transform, duration=0, delay=0) {
+    const from = duration && !still() ? getComputedStyle(node).transform : '';
+    effects.get(node)?.cancel();
+    node.style.transform = transform;
+    if (from) play(node,[{transform:from},{transform}],duration,delay);
+  }
+  function climate() {
+    const now = new Date(), hour = now.getHours();
+    const phase = hour<6 || hour>=18 ? 'night' : hour<9 ? 'morning' : hour>=17 ? 'evening' : 'day';
+    const seasons = ['winter','spring','summer','autumn'];
+    const chosen = document.documentElement.dataset.season;
+    const season = chosen==='off' || seasons.includes(chosen) ? chosen : seasons[Math.floor((now.getMonth()+1)%12/3)];
+    garden.dataset.gardenSeason = season;
+    garden.dataset.gardenPhase = phase;
+    garden.dataset.gardenTime = phase==='night' ? 'night':'day';
+    sky.setAttribute('aria-label',phase==='night'?'轻触月亮':'拨动阳光');
+    const time = {morning:'晨',day:'日',evening:'暮',night:'夜'};
+    find('[data-garden-climate]').textContent = garden.dataset.gardenName +
+      (season==='off' ? '' : ' · '+['冬','春','夏','秋'][seasons.indexOf(season)]+time[phase]);
+  }
+  climate();
+  document.addEventListener('soyo-appearance-change',climate);
+  window.addEventListener('pageshow',climate);
+
+  // Reuse six paper cutouts, created only on the first gust or moon sequence.
+  function scatter(anchor, direction, light=false) {
+    if (still()) return;
+    const rect=anchor.getBoundingClientRect(), box=stage.getBoundingClientRect();
+    if (!find('.gp-fleck')) {
+      for (let i=0;i<6;i++) {
+        const piece=document.createElement('span');
+        piece.className='gp-fleck';
+        piece.setAttribute('aria-hidden','true');
+        stage.append(piece);
+      }
+    }
+    all('.gp-fleck').forEach((piece,i)=>{
+      piece.classList.toggle('gp-glow',light);
+      const x=light ? rect.width/2 : rect.width*(i+1)/7;
+      const dx=light ? (i-2.5)*16 : direction*(12+5*i);
+      const dy=light ? -36-8*(i%3) : (i%2 ? 23:36);
+      piece.style.left=rect.x-box.x+x+'px';
+      piece.style.top=rect.y-box.y+rect.height*(light ? .46:.36)+'px';
+      play(piece,[{opacity:0,transform:'scale(.3)'},
+        {opacity:1,transform:'translate('+dx*.42+'px,-17px) rotate(80deg)',offset:.42},
+        {opacity:0,transform:'translate('+dx+'px,'+dy+'px) rotate(245deg) scale(.65)'}],light?1340:1020,60*i,'ease-in-out');
+    });
+  }
+
+  let lastSpin = -Infinity, power = 1;
+  function gust(direction, strength=1, source) {
+    if (still()) return;
+    const bounds = stage.getBoundingClientRect();
+    const origin = source ? source.getBoundingClientRect().left : bounds.left + (direction<0 ? bounds.width:0);
+    const delay = el => Math.min(410, Math.abs(el.getBoundingClientRect().left-origin) * 430 / (bounds.width||1));
+    const tilt = direction * strength;
+    for (const blade of [...grass,flower.querySelector('svg')]) {
+      const angle = tilt*(blade.classList.contains('gp-grass') ? 17:9);
+      play(blade, [{transform:'none'},{transform:'rotate('+angle+'deg)',offset:.32},
+        {transform:'rotate('+(-angle*.26)+'deg)',offset:.72},{transform:'none'}],910,delay(blade),'ease-in-out');
+    }
+    const lag=delay(papers);
+    tiles.forEach((el,i)=>{
+      const rest=el.style.transform;
+      const x=tilt*(9+6*i), y=-strength*(18+i%2*11);
+      play(el,[{transform:rest},{transform:'translate('+x+'px,'+y+'px) '+rest+' rotate('+(tilt*(40+i*20))+'deg)',offset:.42},
+        {transform:rest}],1050,lag+i*43,'ease-in-out');
+    });
+    if (strength>=2 || source===main) {
+      scatter(garden.dataset.gardenSeason==='winter'?main:flower,tilt);
+    }
+    if (strength>=2) {
+      all('.garden-petal').forEach((petal,i)=>{
+        const rest=getComputedStyle(petal).transform;
+        play(petal,[{transform:rest},{transform:'translateY(-21px) scale(.96)'},{transform:rest}],910,45*i,'ease-in-out');
+      });
+    }
+  }
+
+  function bloom(open) {
+    flower.setAttribute('aria-pressed',String(open));
+    flower.setAttribute('aria-label',open?'收起纸花':'展开纸花');
+  }
+  // The three gestures form a chord. Nothing is stored or announced.
+  let chord=0, moonTaps=0, lastTap=-Infinity;
+  function note(n) {
+    chord = n>0 && (n===1 || n===chord+1) ? n : 0;
+    if (chord!==3) return;
+    chord=0;
+    if (still()) return;
+    const box=stage.getBoundingClientRect();
+    for (const obj of all('.garden-object svg')) {
+      const r=obj.getBoundingClientRect();
+      const tx=box.left+box.width/2-r.left-r.width/2, ty=box.top+box.height/2-r.top-r.height/2;
+      const join={transform:'translate('+tx+'px,'+ty+'px) scale(.15)',opacity:0};
+      play(obj,[{transform:'none',opacity:1},{...join,offset:.35},{...join,offset:.68},{transform:'none',opacity:1}],1700,0,'ease-in-out');
+    }
+    play(main,[{opacity:1},{opacity:.14},{opacity:1}],1700,0,'ease-in-out');
+    play(find('.garden-star'),[{opacity:0,transform:'scale(.15) rotate(-45deg)'},{opacity:1,transform:'scale(1.08) rotate(5deg)',offset:.38},
+      {opacity:1,transform:'scale(1)',offset:.66},{opacity:0,transform:'scale(.3) rotate(40deg)'}],1010,330,'ease-in-out');
+  }
+  sky.addEventListener('click',()=>{
+    const now=performance.now();
+    moonTaps=now-lastTap<850 ? moonTaps+1:1;
+    lastTap=now;
+    play(sky.querySelector('svg'),[{transform:'none'},{transform:'scale(.83) rotate(-15deg)'},{transform:'none'}],460);
+    if (garden.dataset.gardenTime!=='night') { gust(1,.72,sky);return; }
+    if (moonTaps<3) return;
+    moonTaps=0;
+    bloom(true);
+    scatter(flower,0,true);
+    play(find('.garden-backdrop'),[{opacity:1},{opacity:.36},{opacity:1}],1800,0,'ease-in-out');
+    play(find('.garden-sparks'),[{opacity:.6},{opacity:1,transform:'translateY(-6px) scale(1.13)'},{opacity:1}],1600);
+    play(find('.garden-flower-heart'),[{transform:'scale(1)'},{transform:'scale(1.45)',fill:'var(--md-on-tertiary-container)'},{transform:'scale(1)'}],1440);
+    all('.garden-petal').forEach((p,i)=>play(p,[{transform:'scale(.54)'},{transform:'translateY(-16px) scale(1.08)'},{transform:'translateY(-12px) scale(1)'}],720,70*i));
   });
-  reduced.addEventListener('change', () => cancel());
-  document.addEventListener('visibilitychange', () => { if (document.hidden) cancel(); else updateClimate(); });
+  flower.addEventListener('click',()=>{
+    const opening=flower.getAttribute('aria-pressed')!=='true';
+    bloom(opening);
+    note(opening?1:-1);
+  });
+  find('[data-garden-wheel]').addEventListener('click',event=>{
+    const now=performance.now();
+    power=now-lastSpin<750 ? Math.min(2.2,power+.45):1;
+    lastSpin=now;
+    wheel.style.transform=reduced.matches&&!wheel.style.transform?'rotate(90deg)':'';
+    play(wheel,[{transform:'rotate(0)'},{transform:'rotate('+(-360*Math.ceil(power))+'deg)'}],820);
+    gust(-1,power,event.currentTarget);
+    note(2);
+  });
+  let tile=Number(garden.dataset.gardenTile), layouts;
+  try { layouts=JSON.parse(garden.dataset.gardenLayouts); } catch { layouts=[]; }
+  papers.addEventListener('click',()=>{
+    if (!Array.isArray(layouts)||layouts.length!==3) return;
+    tile=(tile+1)%layouts.length;
+    garden.dataset.gardenTile=tile;
+    tiles.forEach((el,i)=>{
+      const [x,y,angle]=layouts[tile][i];
+      pose(el,'translate('+x+'px,'+y+'px) rotate('+angle+'deg)',420,i*32);
+    });
+    note(3);
+  });
+
+  // Sliding, tapping and keyboard activation share the same poses.
+  let progress=0;
+  const sliding=[1,4,5,7].includes(kind);
+  const peaks=all('.gp-peak'), panels=all('.gp-panel'), folds=all('.gp-fold');
+  const translate=(x,y=0)=>'translate('+x+'px,'+y+'px)';
+  function setScene(value, duration) {
+    progress=clamp(value);
+    const p=progress;
+    switch(kind) {
+      case 0:
+        all('.gp-gate').forEach((el,i)=>pose(el,'scale('+(1+p*(.58-i*.06))+',1)',duration,100*i));
+        break;
+      case 1:
+        peaks.forEach((el,i)=>pose(el,translate(i ? 18*p:-18*p)+' scaleY('+(1-p*(i ? .13:.2))+')',duration));
+        pose(find('.gp-rise'),translate(0,-47*p),duration);
+        break;
+      case 2: {
+        const ball=find('.gp-ball'), frames=[];
+        for(let i=0;i<=4;i++) {
+          frames.push({transform:translate(52*i,21*i),easing:'ease-out'});
+          if(i<4) frames.push({transform:translate(52*i+26,21*i-16),easing:'ease-in'});
+        }
+        if (!p) frames.reverse();
+        ball.style.transform=frames[frames.length-1].transform;
+        play(ball,frames,1360,0,'linear');
+        break;
+      }
+      case 4:
+        panels.forEach((el,i)=>pose(el,translate(64+48*i+p*([ -5,-46,74,33,-8 ][i]))+' scaleX('+(1-.77*p)+')',duration));
+        break;
+      case 5:
+        pose(find('.gp-dial'),'rotate('+(180*p)+'deg)',duration);
+        find('.gp-front').style.opacity=1-p;
+        find('.gp-back').style.opacity=p;
+        break;
+      case 6: {
+        const boat=find('.gp-boat');
+        const start=getComputedStyle(boat).transform;
+        const finish=translate(232*p);
+        boat.style.transform=finish;
+        play(boat,[{transform:start},{transform:translate(p?65:167,-3)+' rotate(-1deg)'},{transform:translate(p?167:65,2)},{transform:finish}],1900,0,'ease-in-out');
+        play(find('.gp-rays'),[{opacity:1},{opacity:.3,transform:translate(12)},{opacity:1}],1700);
+        break;
+      }
+      case 7:
+        folds.forEach((el,i)=>pose(el,'rotate('+((i-6)*(10-8*p))+'deg)',duration));
+        break;
+    }
+  }
+  function ripple(event) {
+    const svg=main.querySelector('svg'), r=svg.getBoundingClientRect();
+    const x=event.detail ? 320*(event.clientX-r.left)/r.width:160;
+    const y=event.detail ? 180*(event.clientY-r.top)/r.height:114;
+    // Keep edge taps on the oval of water.
+    const radius=Math.max(1,Math.hypot((x-160)/140,(y-110)/52));
+    const cx=160+(x-160)/radius, cy=110+(y-110)/radius;
+    const layer=find('.gp-ripples');
+    for (const el of layer.children) effects.get(el)?.cancel();
+    layer.replaceChildren();
+    play(find('.gp-pad'),[{transform:'none'},{transform:'translateY(-5px) rotate(3deg)'},{transform:'none'}],940,0,'ease-in-out');
+    if(still()) {find('.gp-pad').style.transform=progress?'none':'translateY(-4px)'; progress=1-progress; return;}
+    find('.gp-pad').style.transform='';
+    for(let i=0;i<3;i++){
+      const wave=document.createElementNS(svg.namespaceURI,'ellipse');
+      for (const [k,v] of Object.entries({cx,cy,rx:53,ry:18})) wave.setAttribute(k,v);
+      layer.append(wave);
+      wave.style.transformOrigin=cx+'px '+cy+'px';
+      play(wave,[{opacity:.92,transform:'scale(.08)'},{opacity:0,transform:'scale(1.22)'}],1050,i*160);
+    }
+  }
+  main.addEventListener('click',event=>{
+    if(kind===3) { ripple(event);return; }
+    setScene(progress<.5?1:0,780);
+    if(kind===7) gust(progress?-1:1,1.2,main);
+  });
+  if(sliding) main.addEventListener('keydown',event=>{
+    if(!['ArrowRight','ArrowLeft'].includes(event.key))return;
+    event.preventDefault();
+    setScene(progress+(event.key==='ArrowRight' ? .2 : -.2),260);
+  });
+
+  function tilt(x,y) {
+    if (still()) return;
+    nextPoint={x,y};
+    if(frame) return;
+    frame=requestAnimationFrame(()=>{
+      frame=0;
+      const r=stage.getBoundingClientRect();
+      stage.style.setProperty('--drift',((clamp((nextPoint.x-r.left)/r.width)-.5)*4).toFixed(2)+'px');
+      stage.style.setProperty('--lift',((clamp((nextPoint.y-r.top)/r.height)-.5)*3).toFixed(2)+'px');
+    });
+  }
+  function resetTilt(){
+    if(frame) cancelAnimationFrame(frame);
+    frame=0;
+    stage.style.removeProperty('--drift');
+    stage.style.removeProperty('--lift');
+  }
+  stage.addEventListener('pointerdown',event=>{
+    if(!event.isPrimary||event.button!==0)return;
+    suppressClick=false;
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY,t:event.timeStamp,initial:progress,
+      feature:sliding&&main.contains(event.target),span:main.offsetWidth*.45};
+    if(event.pointerType!=='mouse')tilt(event.clientX,event.clientY);
+  });
+  stage.addEventListener('pointermove',event=>{
+    if(!event.isPrimary)return;
+    if(event.pointerType==='mouse'||drag)tilt(event.clientX,event.clientY);
+    if(!drag||drag.id!==event.pointerId)return;
+    const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+    if(!drag.active) {
+      if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
+      if(Math.abs(dy)>Math.abs(dx)) { drag=null;resetTilt();return; }
+      drag.active=suppressClick=true;
+      stage.setPointerCapture(drag.id);
+    }
+    if(drag.feature)setScene(drag.initial+dx/drag.span,0);
+  });
+  function finish(event) {
+    if(!drag||drag.id!==event.pointerId) return;
+    const move=drag;
+    drag=null;
+    resetTilt();
+    if(!move.active)return;
+    if(event.type!=='pointerup') {
+      if(move.feature)setScene(move.initial,0);
+      return;
+    }
+    const dx=event.clientX-move.x, speed=Math.abs(dx)/Math.max(1,event.timeStamp-move.t);
+    const big=Math.abs(dx)>65&&speed>.63;
+    if(move.feature && kind===5)setScene(Math.round(progress),400);
+    if(big||(!move.feature&&Math.abs(dx)>24)||(move.feature&&kind===7)) {
+      gust(Math.sign(dx)||1,big ? 2.35:Math.min(1.55,.65+speed),move.feature&&kind===7?main:null);
+      if(big) play(wheel,[{transform:'none'},{transform:'rotate('+Math.sign(dx)*720+'deg)'}],1260);
+    }
+  }
+  stage.addEventListener('pointerup',finish);
+  stage.addEventListener('pointercancel',finish);
+  // Touch starts with implicit capture on the button. Its loss during
+  // transfer to the stage does not mean the drag was cancelled.
+  stage.addEventListener('lostpointercapture',event=>{ if(event.target===stage) finish(event); });
+  stage.addEventListener('pointerleave',()=>{ if(!drag?.active){ drag=null;resetTilt(); } });
+  stage.addEventListener('click',event=>{
+    if(suppressClick&&event.detail){ event.preventDefault();event.stopPropagation();suppressClick=false; }
+  },true);
+
+  function stop(){
+    for(const animation of effects.values())animation.cancel();
+    effects.clear();
+    drag=null;
+    resetTilt();
+  }
+  reduced.addEventListener('change',stop);
+  document.addEventListener('visibilitychange',()=>document.hidden?stop():climate());
+  if ('IntersectionObserver' in window) {
+    const observer=new IntersectionObserver(([entry])=>{
+      visible=entry.isIntersecting;
+      if(!visible)stop();else climate();
+    });
+    observer.observe(stage);
+  }
   garden.querySelector('[data-garden-top]').addEventListener('click', event => {
     event.preventDefault();
     document.querySelector('.header .brand')?.focus({preventScroll:true});
