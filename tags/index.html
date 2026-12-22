@@ -5204,6 +5204,162 @@ button[data-music-url]:active {
   }
 }
 
+button.sidebar-toggle,
+button.back-to-top {
+  border: 0;
+  appearance: none;
+}
+
+button.sidebar-toggle {
+  box-sizing: content-box;
+}
+
+.back-to-top:not(.back-to-top-on) {
+  visibility: hidden;
+}
+
+.top-ring {
+  display: none;
+}
+
+.sidebar-toggle:focus-visible,
+.back-to-top:focus-visible {
+  outline: 3px solid var(--md-primary);
+  outline-offset: 2px;
+}
+
+@media (max-width: 991px) {
+  .reading-progress-bar {
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+  }
+
+  button.sidebar-toggle,
+  button.back-to-top {
+    left: env(safe-area-inset-left, 0px);
+    margin: 0;
+    opacity: 0.95;
+    border-radius: 50%;
+    color: var(--md-on-tonal);
+    box-shadow: 0 2px 6px rgba(0,0,0,0.09);
+  }
+
+  button.sidebar-toggle,
+  button.back-to-top {
+    background: transparent;
+    box-shadow: none;
+  }
+
+  button.sidebar-toggle::before,
+  button.back-to-top::before {
+    content: '';
+    position: absolute;
+    inset: 4px 9px 4px 0;
+    border-radius: 0 22px 22px 0;
+    background: var(--md-tonal);
+    z-index: -1;
+    box-shadow: var(--md-shadow);
+  }
+
+  button.sidebar-toggle {
+    padding-left: 8px;
+    padding-right: 20px;
+  }
+
+  .sidebar-active button.sidebar-toggle {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .sidebar-active button.sidebar-toggle::before {
+    inset: 0;
+    border-radius: 50%;
+  }
+
+  button.sidebar-toggle {
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .sidebar-active button.sidebar-toggle {
+    left: auto;
+    right: calc(2px + env(safe-area-inset-right, 0px));
+    opacity: 1;
+  }
+
+  .sidebar-active .back-to-top {
+    visibility: hidden;
+  }
+
+  button.back-to-top {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+    padding-right: 10px;
+    color: var(--md-primary);
+  }
+
+  button.back-to-top::before {
+    background: var(--md-container);
+    border-radius: 50%;
+    inset: 5px 10px 5px 0;
+  }
+
+  button.back-to-top.back-to-top-on {
+    bottom: calc(58px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .back-to-top span {
+    display: none;
+  }
+
+  .back-to-top .fa {
+    font-size: 14px;
+  }
+
+  .top-ring {
+    display: block;
+    position: absolute;
+    left: 0;
+    top: 5px;
+    width: 34px;
+    height: 34px;
+    fill: none;
+    stroke: var(--md-outline);
+    stroke-width: 3;
+    transform: rotate(-90deg);
+  }
+
+  .top-ring circle:last-child {
+    stroke: currentColor;
+    stroke-dasharray: var(--ring, 0) 100;
+    stroke-linecap: round;
+  }
+
+  button.back-to-top.is-reading:not(:focus-visible):not(:active),
+  body:not(.sidebar-active) button.sidebar-toggle.is-reading:not(:focus-visible):not(:active) {
+    opacity: 0.48;
+  }
+}
+
+@media (max-width: 991px) and (prefers-reduced-motion: no-preference) {
+  button.back-to-top,
+  button.sidebar-toggle {
+    transition: opacity 0.2s var(--md-ease), bottom 0.22s var(--md-ease);
+  }
+}
+
+@media (max-width: 991px) and (prefers-reduced-motion: reduce) {
+  button.back-to-top,
+  button.sidebar-toggle {
+    transition: none;
+  }
+}
+
 #waline .wl-panel.comment-note {
   box-sizing: border-box;
   min-width: 0;
@@ -10802,7 +10958,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
   <script src="/assets/5cbda29ea5096ac9404c/lib/animejs/lib/anime.min.js" integrity="sha256-XL2inqUJaslATFnHdJOi9GfQ60on8Wx1C2H8DYiN1xY=" crossorigin="anonymous" defer></script>
   <script src="/assets/6603320c02180d81b16d/lib/medium-zoom/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous" defer></script>
   <script src="/assets/98e15110586a9877906d/lib/lozad/dist/lozad.min.js" integrity="sha256-mOFREFhqmHeQbXpK2lp4nA3qooVgACfh88fpJftLBbc=" crossorigin="anonymous" defer></script>
-<script src="/assets/d2bed828ffbb40bd7dee/js/utils.js" defer></script><script src="/assets/3b86726489e2c057c90a/js/sidebar.js" defer></script><script src="/assets/49a824ff8d7005879107/js/next-boot.js" defer></script>
+<script src="/assets/8545c8f8792359455fd1/js/utils.js" defer></script><script src="/assets/e9816f95aa8f63eff7b9/js/sidebar.js" defer></script><script src="/assets/49a824ff8d7005879107/js/next-boot.js" defer></script>
 
   
 
@@ -11066,27 +11222,165 @@ body:has(.main-inner.index) .sidebar-blogroll {
     
     
     
-    <div class="post-block" lang="zh-CN"><header class="post-header">
-
-<h1 class="post-title" itemprop="name headline">tags
-</h1>
-
-<div class="post-meta-container">
-</div>
-
-</header>
-
+    <div class="post-block" lang="zh-CN">
       
       
       
-      <div class="post-body"><div class="tag-cloud">
-  <div class="tag-cloud-title">
-    暂无标签
-  </div>
-  <div class="tag-cloud-tags">
+      <div class="post-body"><link rel="stylesheet" href="/assets/098a716bc3e188a5e66b/css/visual-index.css">
+
+<section class="visual-index" aria-labelledby="index-title">
+  <header class="index-heading"><div><span class="index-eyebrow">SOYO COURSE / INDEX</span><h1 id="index-title">图形索引</h1></div></header>
+  
+  <div class="index-tools" hidden>
+    <div class="index-toolbar"><h2>封面图案</h2>
+      <div class="index-modes" role="group" aria-label="索引图案"><button type="button" data-face="geometry">形色</button><button type="button" data-face="landscape">山海</button></div>
+    </div>
     
+    <div class="index-sheet" data-sheet="geometry" hidden>
+      
+      <button class="index-stamp" type="button" data-stamp="2" aria-label="折带，1 篇">
+        <span data-cover-preview="geometry" class="article-cover cover-ink-0" aria-hidden="true"><svg viewBox="-355.20000000000005 -192 710.4000000000001 384" preserveAspectRatio="xMidYMid slice" focusable="false"><g class="cover-geometry"><g transform="scale(-1 1)"><g transform="rotate(24)"><rect class="cover-tone" x="-122" y="-180" width="130" height="360" rx="65"/><rect class="cover-accent" x="20" y="-150" width="88" height="300" rx="44"/><path class="cover-line" d="M-144-160v320m-12-320v320"/></g></g></g></svg></span>
+        <span class="stamp-caption">折带 <small>1</small></span>
+      </button>
+      
+      <button class="index-stamp" type="button" data-stamp="3" aria-label="花瓣，1 篇">
+        <span data-cover-preview="geometry" class="article-cover cover-ink-2" aria-hidden="true"><svg viewBox="-268.25 -145 536.5 290" preserveAspectRatio="xMidYMid slice" focusable="false"><g class="cover-geometry"><g transform="scale(-1 1)"><g transform="rotate(-10)"><rect class="cover-tone" x="-40" y="-112" width="80" height="100" rx="40"/></g><g transform="rotate(80)"><rect class="cover-accent" x="-40" y="-112" width="80" height="100" rx="40"/></g><g transform="rotate(170)"><rect class="cover-tone" x="-40" y="-112" width="80" height="100" rx="40"/></g><g transform="rotate(260)"><rect class="cover-accent" x="-40" y="-112" width="80" height="100" rx="40"/></g><circle class="cover-warm" cx="0" cy="0" r="23"/></g></g></svg></span>
+        <span class="stamp-caption">花瓣 <small>1</small></span>
+      </button>
+      
+      <button class="index-stamp" type="button" data-stamp="4" aria-label="扇形，1 篇">
+        <span data-cover-preview="geometry" class="article-cover cover-ink-0" aria-hidden="true"><svg viewBox="-292.3 -158 584.6 316" preserveAspectRatio="xMidYMid slice" focusable="false"><g class="cover-geometry"><g transform="scale(1 1)"><g transform="rotate(12) translate(-100 85)"><path class="cover-tone" d="M0 0V-215A215 215 0 0 1 215 0Z"/><path class="cover-base" d="M0 0V-179A179 179 0 0 1 179 0Z"/><path class="cover-accent" d="M0 0V-143A143 143 0 0 1 143 0Z"/><path class="cover-base" d="M0 0V-107A107 107 0 0 1 107 0Z"/><path class="cover-accent" d="M0 0V-71A71 71 0 0 1 71 0Z"/><path class="cover-base" d="M0 0V-35A35 35 0 0 1 35 0Z"/></g><circle class="cover-warm" cx="-111" cy="-90" r="20"/></g></g></svg></span>
+        <span class="stamp-caption">扇形 <small>1</small></span>
+      </button>
+      
+      <button class="index-stamp" type="button" data-stamp="5" aria-label="阶梯，1 篇">
+        <span data-cover-preview="geometry" class="article-cover cover-ink-2" aria-hidden="true"><svg viewBox="-333 -180 666 360" preserveAspectRatio="xMidYMid slice" focusable="false"><g class="cover-geometry"><g transform="scale(-1 1)"><rect class="cover-tone" x="-150" y="68" width="155" height="100" rx="22"/><rect class="cover-tone" x="-95" y="25" width="145" height="130" rx="22"/><rect class="cover-tone" x="-40" y="-18" width="135" height="160" rx="22"/><rect class="cover-accent" x="15" y="-61" width="125" height="190" rx="22"/><circle class="cover-warm" cx="-80" cy="-64" r="35"/><path class="cover-line" d="M-160 105h315"/></g></g></svg></span>
+        <span class="stamp-caption">阶梯 <small>1</small></span>
+      </button>
+      
+      <button class="index-stamp" type="button" data-stamp="8" aria-label="叠纸，1 篇">
+        <span data-cover-preview="geometry" class="article-cover cover-ink-0" aria-hidden="true"><svg viewBox="-307.1 -166 614.2 332" preserveAspectRatio="xMidYMid slice" focusable="false"><g class="cover-geometry"><g transform="scale(-1 1)"><g transform="rotate(-10)"><g transform="translate(-30 8) rotate(-15)"><rect class="cover-tone" x="-110" y="-77" width="220" height="154" rx="30"/></g><g transform="translate(12 -3) rotate(9)"><rect class="cover-warm" x="-100" y="-75" width="200" height="150" rx="28"/></g><g transform="translate(37 0) rotate(22)"><rect class="cover-accent" x="-72" y="-72" width="144" height="144" rx="26"/></g></g></g></g></svg></span>
+        <span class="stamp-caption">叠纸 <small>1</small></span>
+      </button>
+      
+      <button class="index-stamp" type="button" data-stamp="9" aria-label="地平线，1 篇">
+        <span data-cover-preview="geometry" class="article-cover cover-ink-1" aria-hidden="true"><svg viewBox="-260.85 -141 521.7 282" preserveAspectRatio="xMidYMid slice" focusable="false"><g class="cover-geometry"><g transform="scale(1 1)"><circle class="cover-tone" cx="-10" cy="-12" r="107"/><path class="cover-accent" d="M-95 10a85 85 0 0 1 170 0Z"/><rect class="cover-base" x="-150" y="14" width="300" height="130" rx="0"/><path class="cover-line" d="M-145 32h280"/><path class="cover-line" d="M-132 49h254"/><path class="cover-line" d="M-119 66h228"/><path class="cover-line" d="M-106 83h202"/><path class="cover-line" d="M-93 100h176"/><circle class="cover-warm" cx="106" cy="-65" r="25"/></g></g></svg></span>
+        <span class="stamp-caption">地平线 <small>1</small></span>
+      </button>
+      
+      <button class="index-stamp" type="button" data-stamp="12" aria-label="方环，1 篇">
+        <span data-cover-preview="geometry" class="article-cover cover-ink-0" aria-hidden="true"><svg viewBox="-318.2 -172 636.4 344" preserveAspectRatio="xMidYMid slice" focusable="false"><g class="cover-geometry"><g transform="scale(1 1)"><g transform="rotate(24)"><rect class="cover-tone" x="-145" y="-92" width="177" height="180" rx="64"/><rect class="cover-base" x="-117" y="-65" width="121" height="125" rx="42"/><rect class="cover-accent" x="-8" y="-45" width="150" height="150" rx="48"/><rect class="cover-base" x="19" y="-18" width="96" height="96" rx="26"/></g><circle class="cover-warm" cx="102" cy="-89" r="23"/></g></g></svg></span>
+        <span class="stamp-caption">方环 <small>1</small></span>
+      </button>
+      
+      <button class="index-stamp" type="button" data-stamp="15" aria-label="双叶，1 篇">
+        <span data-cover-preview="geometry" class="article-cover cover-ink-2" aria-hidden="true"><svg viewBox="-303.40000000000003 -164 606.8000000000001 328" preserveAspectRatio="xMidYMid slice" focusable="false"><g class="cover-geometry"><g transform="scale(1 1)"><g transform="rotate(12)"><path class="cover-tone" d="M0 80C-135 85-153-21-130-101-31-90 7-15 0 80Z"/><path class="cover-accent" d="M5 82C8-60 81-94 156-73 144 37 93 83 5 82Z"/><path class="cover-line" d="M-107-70 0 100 125-42"/></g><circle class="cover-warm" cx="46" cy="-93" r="20"/></g></g></svg></span>
+        <span class="stamp-caption">双叶 <small>1</small></span>
+      </button>
+      
+    </div>
+    
+    <div class="index-sheet" data-sheet="landscape" hidden>
+      
+      <button class="index-stamp" type="button" data-stamp="0" aria-label="山居，1 篇">
+        <span data-cover-preview="landscape" class="article-cover cover-ink-1" aria-hidden="true"><svg viewBox="178 0 444 240" preserveAspectRatio="xMidYMid slice" focusable="false"><g class="cover-landscape" data-landscape="0" data-landscape-variant="11"><rect class="scene-sky" x="0" y="0" width="800" height="240" rx="0"/><g class="scene-day"><circle class="scene-sun-halo" cx="240" cy="50" r="34"/><circle class="scene-sun" cx="240" cy="50" r="24"/></g><g class="scene-night"><g transform="translate(217 27)"><path class="scene-moon" d="M27 0a23 23 0 1 0 19 34A25 25 0 0 1 27 0Z"/></g><path class="scene-stars" d="M92 43v8m-4-4h8m282-20v8m-4-4h8m333 35v6m-3-3h6"/><circle class="scene-star" cx="306" cy="64" r="1.6"/><circle class="scene-star" cx="487" cy="34" r="1.6"/><circle class="scene-star" cx="736" cy="30" r="1.5"/></g><g class="scene-setting"><path class="scene-far" d="M0 163 165 102 297 171 431 91 574 161 692 44 800 155V240H0Z"/><path class="scene-mid" d="M0 219Q103 147 271 203T555 193 800 209V240H0Z"/><path class="scene-near" d="M0 210Q144 169 310 205T596 199 800 220V240H0Z"/></g><g class="scene-subject"><g transform="translate(455 193)"><path class="scene-wall" d="M-58 0 0-103 58 0Z"/><path class="scene-roof" d="M-68 0-5-112H5L68 0H55L0-92-55 0Z"/><path class="scene-door" d="M-9 0v-38l9-17 9 17V0Z"/><rect class="scene-window" x="-7" y="-77" width="14" height="16" rx="2"/><path class="scene-detail" d="M-30-22h10m40 0h10"/></g><g transform="translate(345 193) scale(0.68)"><path class="scene-trunk" d="M0 0v-67"/><path class="scene-tree" d="M-30-19Q-51-35-27-55q-5-29 25-31 29 0 27 29 27 18 7 36-13 13-32 4-17 11-30-2Z"/></g><g transform="translate(566 193) scale(0.52)"><path class="scene-trunk" d="M0 0v-67"/><path class="scene-tree" d="M0-103-28-60h13l-23 34h20L-43-5h86L18-26h20L15-60h13Z"/></g><g transform="translate(605 193) scale(0.36)"><path class="scene-trunk" d="M0 0v-67"/><path class="scene-tree" d="M0-103-28-60h13l-23 34h20L-43-5h86L18-26h20L15-60h13Z"/></g></g><path class="scene-path" d="M479 194q-66 13 -43 30"/><path class="scene-edge" d="M24 239h752"/></g></svg></span>
+        <span class="stamp-caption">山居 <small>1</small></span>
+      </button>
+      
+      <button class="index-stamp" type="button" data-stamp="1" aria-label="灯塔，1 篇">
+        <span data-cover-preview="landscape" class="article-cover cover-ink-0" aria-hidden="true"><svg viewBox="178 0 444 240" preserveAspectRatio="xMidYMid slice" focusable="false"><g class="cover-landscape" data-landscape="1" data-landscape-variant="12"><rect class="scene-sky" x="0" y="0" width="800" height="240" rx="0"/><g class="scene-day"><circle class="scene-sun-halo" cx="558" cy="43" r="34"/><circle class="scene-sun" cx="558" cy="43" r="24"/></g><g class="scene-night"><g transform="translate(535 20)"><path class="scene-moon" d="M27 0a23 23 0 1 0 19 34A25 25 0 0 1 27 0Z"/></g><path class="scene-stars" d="M92 43v8m-4-4h8m282-20v8m-4-4h8m333 35v6m-3-3h6"/><circle class="scene-star" cx="306" cy="64" r="1.6"/><circle class="scene-star" cx="487" cy="34" r="1.6"/><circle class="scene-star" cx="736" cy="30" r="1.5"/></g><g class="scene-setting"><path class="scene-far" d="M0 159Q104 91 235 156T487 154 800 132V240H0Z"/><rect class="scene-water" x="0" y="161" width="800" height="79" rx="0"/><path class="scene-near" d="M0 217Q220 140 364 181l93 59H0Z"/></g><g class="scene-subject"><g transform="translate(330 195) scale(.88)"><rect class="scene-wall" x="-35" y="-52" width="70" height="52" rx="3"/><path class="scene-wall" d="M-24-52-15-125H15L24-52Z"/><rect class="scene-roof" x="-35" y="-57" width="70" height="8" rx="2"/><rect class="scene-roof" x="-29" y="-141" width="58" height="17" rx="3"/><rect class="scene-window" x="-17" y="-138" width="34" height="11" rx="1"/><path class="scene-roof" d="M-36 -141 0 -163 36 -141Z"/><rect class="scene-door" x="-7" y="-29" width="14" height="29" rx="2"/><path class="scene-detail" d="M-35 1h70m-31 -97h-8"/></g></g><path class="scene-wave" d="M460 193h81m-11 24h107M90 225h81"/><g class="scene-night"><path class="scene-beam" d="M347.6 77.96 451 48.03999999999999v62Z"/></g><path class="scene-edge" d="M24 239h752"/></g></svg></span>
+        <span class="stamp-caption">灯塔 <small>1</small></span>
+      </button>
+      
+      <button class="index-stamp" type="button" data-stamp="3" aria-label="营地，2 篇">
+        <span data-cover-preview="landscape" class="article-cover cover-ink-2" aria-hidden="true"><svg viewBox="178 0 444 240" preserveAspectRatio="xMidYMid slice" focusable="false"><g class="cover-landscape" data-landscape="3" data-landscape-variant="14"><rect class="scene-sky" x="0" y="0" width="800" height="240" rx="0"/><g class="scene-day"><circle class="scene-sun-halo" cx="240" cy="50" r="34"/><circle class="scene-sun" cx="240" cy="50" r="24"/></g><g class="scene-night"><g transform="translate(217 27)"><path class="scene-moon" d="M27 0a23 23 0 1 0 19 34A25 25 0 0 1 27 0Z"/></g><path class="scene-stars" d="M92 43v8m-4-4h8m282-20v8m-4-4h8m333 35v6m-3-3h6"/><circle class="scene-star" cx="306" cy="64" r="1.6"/><circle class="scene-star" cx="487" cy="34" r="1.6"/><circle class="scene-star" cx="736" cy="30" r="1.5"/></g><g class="scene-setting"><path class="scene-far" d="M0 145 153 81 292 165 436 42 600 163 718 67 800 132V240H0Z"/><rect class="scene-water" x="0" y="157" width="800" height="83" rx="0"/><path class="scene-camp-bank" d="M251 207q127-51 265-22l60 26H236Z"/></g><g class="scene-subject"><g transform="translate(410 193)"><path class="scene-tent-fly" d="M-108 0-57-69-6 0Zm86 0 51-89 62 89Z"/><path class="scene-tent-side" d="M-57-69-6 0h-23Zm86-20L91 0H62Z"/><path class="scene-tent-door" d="M-78 0-57-40-36 0Zm86 0 21-52L51 0Z"/><path class="scene-tent-seam" d="M-108 0-57-69-6 0M-22 0 29-89 91 0"/><rect class="scene-lantern" x="103" y="-28" width="11" height="17" rx="2"/><path class="scene-tent-seam" d="M102-28v-5a6.5 6.5 0 0 1 13 0v5m-14 17h15"/></g><g transform="translate(260 195) scale(0.64)"><path class="scene-trunk" d="M0 0v-67"/><path class="scene-tree" d="M0-103-28-60h13l-23 34h20L-43-5h86L18-26h20L15-60h13Z"/></g><g transform="translate(565 195) scale(0.4)"><path class="scene-trunk" d="M0 0v-67"/><path class="scene-tree" d="M-30-19Q-51-35-27-55q-5-29 25-31 29 0 27 29 27 18 7 36-13 13-32 4-17 11-30-2Z"/></g></g><path class="scene-reflection" d="M349 221h122m-101 9h80"/><path class="scene-wave" d="M74 182h89m439 19h103"/><path class="scene-edge" d="M24 239h752"/></g></svg></span>
+        <span class="stamp-caption">营地 <small>2</small></span>
+      </button>
+      
+      <button class="index-stamp" type="button" data-stamp="4" aria-label="海岛，1 篇">
+        <span data-cover-preview="landscape" class="article-cover cover-ink-0" aria-hidden="true"><svg viewBox="178 0 444 240" preserveAspectRatio="xMidYMid slice" focusable="false"><g class="cover-landscape" data-landscape="4" data-landscape-variant="6"><rect class="scene-sky" x="0" y="0" width="800" height="240" rx="0"/><g class="scene-day"><circle class="scene-sun-halo" cx="240" cy="52" r="34"/><circle class="scene-sun" cx="240" cy="52" r="24"/></g><g class="scene-night"><g transform="translate(217 29)"><path class="scene-moon" d="M27 0a23 23 0 1 0 19 34A25 25 0 0 1 27 0Z"/></g><path class="scene-stars" d="M92 43v8m-4-4h8m282-20v8m-4-4h8m333 35v6m-3-3h6"/><circle class="scene-star" cx="306" cy="64" r="1.6"/><circle class="scene-star" cx="487" cy="34" r="1.6"/><circle class="scene-star" cx="736" cy="30" r="1.5"/></g><g class="scene-setting"><path class="scene-far" d="M0 151Q110 178 265 123T511 156 800 111V240H0Z"/><rect class="scene-water" x="0" y="151" width="800" height="89" rx="0"/></g><g class="scene-subject"><g transform="translate(415 177)"><path class="scene-island" d="M-137 13q58-35 108-15t163 15Z"/><path class="scene-detail" d="M-65-3v-15m110 15v-15"/><g transform="translate(0 -15) scale(.65)"><rect class="scene-wall" x="-68" y="-47" width="136" height="47" rx="3"/><path class="scene-roof" d="M-80-45-60-69H59l22 24Z"/><rect class="scene-door" x="17" y="-30" width="15" height="30" rx="2"/><rect class="scene-window" x="-51" y="-34" width="12" height="16" rx="2"/><rect class="scene-window" x="-27" y="-34" width="12" height="16" rx="2"/><path class="scene-detail" d="M-65-18H10"/><rect class="scene-wall" x="48" y="-30" width="37" height="30" rx="2"/><rect class="scene-roof" x="42" y="-34" width="48" height="6" rx="2"/></g><g transform="translate(-99 0) scale(0.48)"><path class="scene-trunk" d="M0 0v-67"/><path class="scene-tree" d="M0-103-28-60h13l-23 34h20L-43-5h86L18-26h20L15-60h13Z"/></g><g transform="translate(103 3) scale(0.37)"><path class="scene-trunk" d="M0 0v-67"/><path class="scene-tree" d="M-30-19Q-51-35-27-55q-5-29 25-31 29 0 27 29 27 18 7 36-13 13-32 4-17 11-30-2Z"/></g></g></g><path class="scene-reflection" d="M356 205h118m-96 12h74m-58 12h42"/><path class="scene-wave" d="M71 182h80m443 13h108"/><path class="scene-edge" d="M24 239h752"/></g></svg></span>
+        <span class="stamp-caption">海岛 <small>1</small></span>
+      </button>
+      
+      <button class="index-stamp" type="button" data-stamp="5" aria-label="桥梁，1 篇">
+        <span data-cover-preview="landscape" class="article-cover cover-ink-2" aria-hidden="true"><svg viewBox="178 0 444 240" preserveAspectRatio="xMidYMid slice" focusable="false"><g class="cover-landscape" data-landscape="5" data-landscape-variant="12"><rect class="scene-sky" x="0" y="0" width="800" height="240" rx="0"/><g class="scene-day"><circle class="scene-sun-halo" cx="558" cy="55" r="34"/><circle class="scene-sun" cx="558" cy="55" r="24"/></g><g class="scene-night"><g transform="translate(535 32)"><path class="scene-moon" d="M27 0a23 23 0 1 0 19 34A25 25 0 0 1 27 0Z"/></g><path class="scene-stars" d="M92 43v8m-4-4h8m282-20v8m-4-4h8m333 35v6m-3-3h6"/><circle class="scene-star" cx="306" cy="64" r="1.6"/><circle class="scene-star" cx="487" cy="34" r="1.6"/><circle class="scene-star" cx="736" cy="30" r="1.5"/></g><g class="scene-setting"><path class="scene-far" d="M0 159Q104 91 235 156T487 154 800 132V240H0Z"/><path class="scene-mid" d="M0 219Q103 147 271 203T555 193 800 209V240H0Z"/><rect class="scene-water" x="0" y="204" width="800" height="36" rx="0"/></g><g class="scene-subject"><g transform="translate(375 193) scale(.82)"><path class="scene-bridge" d="M-137-16Q0-103 137-16l-5 13Q0-88-132-3Z"/><path class="scene-detail" d="M-133-29Q0-116 133-29m-114-11v17m36-35v17m39-29v17m39-24v17m39-10v17m36 1v17"/></g><g transform="translate(205 212) scale(0.6)"><path class="scene-trunk" d="M0 0v-67"/><path class="scene-tree" d="M0-103-28-60h13l-23 34h20L-43-5h86L18-26h20L15-60h13Z"/></g><g transform="translate(542 211) scale(0.45)"><path class="scene-trunk" d="M0 0v-67"/><path class="scene-tree" d="M0-103-28-60h13l-23 34h20L-43-5h86L18-26h20L15-60h13Z"/></g></g><path class="scene-wave" d="M287 226h80m27 8h63M85 217h49"/><path class="scene-edge" d="M24 239h752"/></g></svg></span>
+        <span class="stamp-caption">桥梁 <small>1</small></span>
+      </button>
+      
+      <button class="index-stamp" type="button" data-stamp="6" aria-label="风车，1 篇">
+        <span data-cover-preview="landscape" class="article-cover cover-ink-0" aria-hidden="true"><svg viewBox="178 0 444 240" preserveAspectRatio="xMidYMid slice" focusable="false"><g class="cover-landscape" data-landscape="6" data-landscape-variant="4"><rect class="scene-sky" x="0" y="0" width="800" height="240" rx="0"/><g class="scene-day"><circle class="scene-sun-halo" cx="558" cy="45" r="34"/><circle class="scene-sun" cx="558" cy="45" r="24"/></g><g class="scene-night"><g transform="translate(535 22)"><path class="scene-moon" d="M27 0a23 23 0 1 0 19 34A25 25 0 0 1 27 0Z"/></g><path class="scene-stars" d="M92 43v8m-4-4h8m282-20v8m-4-4h8m333 35v6m-3-3h6"/><circle class="scene-star" cx="306" cy="64" r="1.6"/><circle class="scene-star" cx="487" cy="34" r="1.6"/><circle class="scene-star" cx="736" cy="30" r="1.5"/></g><g class="scene-setting"><path class="scene-far" d="M0 159Q104 91 235 156T487 154 800 132V240H0Z"/><path class="scene-mid" d="M0 224Q182 173 323 203T572 182 800 216V240H0Z"/><path class="scene-near" d="M0 219Q103 147 271 203T555 193 800 209V240H0Z"/></g><g class="scene-subject"><g transform="translate(330 202) scale(.8)"><path class="scene-wall" d="M-43 0v-77q0-47 43-47t43 47V0Z"/><path class="scene-roof" d="M-46-87 0-133 46-87Z"/><rect class="scene-window" x="-7" y="-46" width="14" height="17" rx="2"/><g transform="translate(0 -107) rotate(-16)"><path class="scene-sail" d="M-5-10-13-62H10L5-10ZM10-5 62-13V10L10 5ZM5 10 13 62H-10L-5 10ZM-10 5-62 13V-10L-10-5Z"/><circle class="scene-hub" cx="0" cy="0" r="7"/></g></g><g transform="translate(211 215) scale(0.56)"><path class="scene-trunk" d="M0 0v-67"/><path class="scene-tree" d="M0-103-28-60h13l-23 34h20L-43-5h86L18-26h20L15-60h13Z"/></g></g><path class="scene-path" d="M330 203q48 13 29 27"/><path class="scene-edge" d="M24 239h752"/></g></svg></span>
+        <span class="stamp-caption">风车 <small>1</small></span>
+      </button>
+      
+      <button class="index-stamp" type="button" data-stamp="7" aria-label="庭院，1 篇">
+        <span data-cover-preview="landscape" class="article-cover cover-ink-0" aria-hidden="true"><svg viewBox="178 0 444 240" preserveAspectRatio="xMidYMid slice" focusable="false"><g class="cover-landscape" data-landscape="7" data-landscape-variant="13"><rect class="scene-sky" x="0" y="0" width="800" height="240" rx="0"/><g class="scene-day"><circle class="scene-sun-halo" cx="558" cy="57" r="34"/><circle class="scene-sun" cx="558" cy="57" r="24"/></g><g class="scene-night"><g transform="translate(535 34)"><path class="scene-moon" d="M27 0a23 23 0 1 0 19 34A25 25 0 0 1 27 0Z"/></g><path class="scene-stars" d="M92 43v8m-4-4h8m282-20v8m-4-4h8m333 35v6m-3-3h6"/><circle class="scene-star" cx="306" cy="64" r="1.6"/><circle class="scene-star" cx="487" cy="34" r="1.6"/><circle class="scene-star" cx="736" cy="30" r="1.5"/></g><g class="scene-setting"><path class="scene-far" d="M0 131Q137 83 284 160T555 132 800 151V240H0Z"/><rect class="scene-terrace" x="0" y="194" width="800" height="46" rx="0"/></g><g class="scene-subject"><g transform="translate(390 193)"><rect class="scene-wall" x="-85" y="-105" width="170" height="105" rx="3"/><rect class="scene-roof" x="-99" y="-111" width="198" height="10" rx="3"/><rect class="scene-roof" x="-68" y="-141" width="136" height="8" rx="3"/><path class="scene-detail" d="M-56-133v22m112-22v22"/><path class="scene-arch" d="M-20 0v-58a20 20 0 0 1 40 0V0Z"/><rect class="scene-window" x="-65" y="-78" width="12" height="16" rx="2"/><rect class="scene-window" x="-65" y="-51" width="12" height="16" rx="2"/><rect class="scene-window" x="53" y="-78" width="12" height="16" rx="2"/><rect class="scene-window" x="53" y="-51" width="12" height="16" rx="2"/><rect class="scene-step" x="-79" y="0" width="158" height="8" rx="3"/><rect class="scene-step" x="-90" y="9" width="180" height="7" rx="3"/></g><g transform="translate(535 204) scale(0.75)"><path class="scene-trunk" d="M0 0v-67"/><path class="scene-tree" d="M0-103-28-60h13l-23 34h20L-43-5h86L18-26h20L15-60h13Z"/></g><rect class="scene-pot" x="522" y="200" width="27" height="24" rx="4"/><rect class="scene-pot" x="242" y="202" width="24" height="22" rx="4"/><path class="scene-leaf" d="M254 203q-28-30-18-39 24 8 18 39m0-1q0-26 16-32 12 23-16 32"/></g><path class="scene-edge" d="M24 239h752"/></g></svg></span>
+        <span class="stamp-caption">庭院 <small>1</small></span>
+      </button>
+      
+    </div>
+    
+    <h2>文章内容</h2>
+    <div class="index-chips">
+      
+      <button type="button" data-kind="code">含代码</button>
+      
+      <button type="button" data-kind="image">含图片</button>
+      
+      <button type="button" data-kind="links">链接合集</button>
+      
+      <button type="button" data-kind="brief">3 分钟内</button>
+      
+      <button type="button" data-kind="long">超过 3 分钟</button>
+      
+    </div>
+    <div class="index-status"><strong class="index-count" role="status"></strong><button class="index-clear" type="button">清除筛选</button></div>
+    <div class="index-empty" hidden>没有同时符合这些条件的文章</div>
   </div>
-</div>
+  
+    <a class="index-row" data-geometry="5" data-landscape="3" data-kinds="image brief" href="/2026/01/17/Spawn%20failed%20Erroe%20Handle/">
+      <span aria-hidden="true">1</span>
+      <span class="index-copy">迷惑的 Error: Spawn failed 报错<small>2026-01-17　1 分钟</small></span><span aria-hidden="true">↗</span>
+    </a>
+  
+    <a class="index-row" data-geometry="9" data-landscape="0" data-kinds="brief" href="/2025/09/08/%E5%BF%97%E6%84%BF%E8%80%85%E5%BF%83%E5%BE%97backup/">
+      <span aria-hidden="true">2</span>
+      <span class="index-copy">志愿者心得 backup<small>2025-09-08　1 分钟</small></span><span aria-hidden="true">↗</span>
+    </a>
+  
+    <a class="index-row" data-geometry="3" data-landscape="5" data-kinds="code image brief" href="/2025/08/22/CS61C-Proj1%E5%BE%AE%E8%AE%B0%E5%BD%95/">
+      <span aria-hidden="true">3</span>
+      <span class="index-copy">CS61C-Proj1 微记录<small>2025-08-22　1 分钟</small></span><span aria-hidden="true">↗</span>
+    </a>
+  
+    <a class="index-row" data-geometry="4" data-landscape="7" data-kinds="image brief" href="/2025/08/21/Ubuntu%E5%AE%89%E8%A3%85%E7%A7%BB%E5%8A%A8/">
+      <span aria-hidden="true">4</span>
+      <span class="index-copy">Ubuntu 安装移动到 D 盘<small>2025-08-21　1 分钟</small></span><span aria-hidden="true">↗</span>
+    </a>
+  
+    <a class="index-row" data-geometry="15" data-landscape="3" data-kinds="image long" href="/2025/08/20/%E5%8E%9F%E7%A5%9E/">
+      <span aria-hidden="true">5</span>
+      <span class="index-copy">原神介绍（Powerer By Wiki）<small>2025-08-20　24 分钟</small></span><span aria-hidden="true">↗</span>
+    </a>
+  
+    <a class="index-row" data-geometry="2" data-landscape="1" data-kinds="links brief" href="/2025/08/19/ZJUers%E8%BD%BB%E9%A6%96%E9%A1%B5/">
+      <span aria-hidden="true">6</span>
+      <span class="index-copy">ZJUers 轻首页<small>2025-08-19　1 分钟</small></span><span aria-hidden="true">↗</span>
+    </a>
+  
+    <a class="index-row" data-geometry="8" data-landscape="6" data-kinds="brief" href="/2025/06/21/post1/">
+      <span aria-hidden="true">7</span>
+      <span class="index-copy">Welcome!<small>2025-06-21　1 分钟</small></span><span aria-hidden="true">↗</span>
+    </a>
+  
+    <a class="index-row" data-geometry="12" data-landscape="4" data-kinds="brief" href="/2025/06/21/post2/">
+      <span aria-hidden="true">8</span>
+      <span class="index-copy">《葬送的芙莉莲》<small>2025-06-21　1 分钟</small></span><span aria-hidden="true">↗</span>
+    </a>
+  
+  <script src="/assets/031331937eedd37eede9/js/visual-index.js" defer></script>
+  
+</section>
+
 
       </div>
       
@@ -11335,16 +11629,17 @@ setInterval("createtime()",250);
   </footer>
 
   
-  <div class="toggle sidebar-toggle" role="button">
+  <button class="toggle sidebar-toggle" type="button" aria-label="侧栏" aria-expanded="false">
     <span class="toggle-line"></span>
     <span class="toggle-line"></span>
     <span class="toggle-line"></span>
-  </div>
+  </button>
   <div class="sidebar-dimmer"></div>
-  <div class="back-to-top" role="button" aria-label="返回顶部">
+  <button type="button" class="back-to-top" aria-label="返回顶部">
     <i class="fa fa-arrow-up fa-lg"></i>
     <span>0%</span>
-  </div>
+    <svg class="top-ring" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="19"/><circle cx="22" cy="22" r="19" pathLength="100"/></svg>
+  </button>
   <div class="reading-progress-bar" role="progressbar" aria-label="浏览进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
     <div class="reading-progress-dial" aria-hidden="true">
       <svg viewBox="0 0 52 52" focusable="false"><circle class="reading-progress-ticks" cx="26" cy="26" r="24" pathLength="100"/><circle class="reading-progress-orbit" cx="26" cy="26" r="19"/><circle class="reading-progress-arc" cx="26" cy="26" r="19" pathLength="100"/></svg>

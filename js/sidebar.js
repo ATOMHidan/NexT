@@ -32,6 +32,7 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     showSidebar() {
       document.body.classList.add('sidebar-active');
+      document.querySelector('.sidebar-toggle').setAttribute('aria-expanded','true');
       const animateAction = isRight ? 'fadeInRight' : 'fadeInLeft';
       document.querySelectorAll('.sidebar .animated').forEach((element, index) => {
         element.style.animationDelay = (100 * index) + 'ms';
@@ -44,6 +45,7 @@ document.addEventListener('DOMContentLoaded', () => {
     },
     hideSidebar() {
       document.body.classList.remove('sidebar-active');
+      document.querySelector('.sidebar-toggle').setAttribute('aria-expanded','false');
     }
   };
   sidebarToggleMotion.init();

@@ -29,14 +29,14 @@
 .record-arm{fill:var(--md-container);stroke:var(--md-primary);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 .record-arm path:last-child{stroke-width:8}
 .record-track{cursor:pointer;outline:none}
-.record-track .track-hit{fill:none;stroke:transparent;stroke-width:68;pointer-events:stroke}
-.record-track .track-line{fill:none;stroke:var(--record-ink);stroke-width:14;stroke-linecap:round;opacity:.2;pointer-events:none;transition:opacity .16s,stroke-width .16s}
-.record-track text{font:500 11px system-ui,sans-serif;fill:var(--record-ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
-.record-track[aria-pressed=true] .track-line{opacity:1;stroke-width:20}
+:is(.record-track,.outgoing-track) .track-hit{fill:none;stroke:transparent;stroke-width:68;pointer-events:stroke}
+:is(.record-track,.outgoing-track) .track-line{fill:none;stroke:var(--record-ink);stroke-width:14;stroke-linecap:round;opacity:.2;pointer-events:none;transition:opacity .16s,stroke-width .16s}
+:is(.record-track,.outgoing-track) text{font:500 11px system-ui,sans-serif;fill:var(--record-ink);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+:is(.record-track,.outgoing-track)[aria-pressed=true] .track-line{opacity:1;stroke-width:20}
 .record-track:hover .track-line,.record-track:focus-visible .track-line{opacity:.8}
 .record-track:focus-visible .track-line{stroke:var(--md-container);stroke-dasharray:3 5}
 .record-label{position:absolute;left:29%;top:29%;width:42%;aspect-ratio:1;border-radius:50%;overflow:hidden;background:var(--md-tonal);color:var(--md-on-tonal);border:4px solid var(--md-container);box-shadow:0 0 0 1px var(--md-outline);pointer-events:none}
-#record-label-art,#record-label-art svg{display:block;width:100%;height:100%}
+:is(#record-label-art,.record-label-art),:is(#record-label-art,.record-label-art) svg{display:block;width:100%;height:100%}
 .record-label .label-tone{fill:var(--md-tonal)}
 .record-label .label-warm{fill:var(--md-tertiary-container)}
 .record-label .label-ink{fill:var(--md-primary);opacity:.48}
@@ -89,8 +89,24 @@
 .record-index time{font-size:10px;white-space:nowrap;color:var(--md-muted);font-variant-numeric:tabular-nums}
 .record-index a{overflow-wrap:anywhere;min-height:28px}
 .record-empty{padding:40px 12px;text-align:center;font-size:14px}
-@media(max-width:700px){.record-stage{grid-template-columns:minmax(0,1fr);gap:24px}.record-player{position:static}.record-deck{max-width:340px}.record-caption,.record-browse{max-width:310px;margin-left:auto;margin-right:auto}.record-label strong{font-size:30px}.record-preview{padding:16px}.record-track-heading{margin-top:22px}}
+@media(max-width:700px){.record-stage{grid-template-columns:minmax(0,1fr);gap:24px}.record-player{position:relative;top:0}.record-deck{max-width:340px}.record-caption,.record-browse{max-width:310px;margin-left:auto;margin-right:auto}.record-label strong{font-size:30px}.record-preview{padding:16px}.record-track-heading{margin-top:22px}}
 @media(max-width:360px){.record-heading h1 span{font-size:12px;letter-spacing:.05em}.record-total{padding:5px 8px;font-size:10px}.record-label strong{font-size:25px}.record-label small{font-size:8px}.record-index li{gap:8px}}
-@media(prefers-reduced-motion:reduce){.record-track .track-line{transition:none}}
-@media(forced-colors:active){.record-face{fill:Canvas}.record-rim,.record-grooves,.record-arm{stroke:CanvasText}.record-track .track-line{stroke:LinkText}.record-track text{fill:CanvasText}.record-track[aria-pressed=true] .track-line{stroke:Highlight}.record-label{border:2px solid CanvasText}.record-list li[data-selected=true]{outline:2px solid Highlight}.record-label strong,.record-label small{background:Canvas;color:CanvasText}}
+@media(prefers-reduced-motion:reduce){:is(.record-track,.outgoing-track) .track-line{transition:none}}
+@media(forced-colors:active){.record-face{fill:Canvas}.record-rim,.record-grooves,.record-arm{stroke:CanvasText}:is(.record-track,.outgoing-track) .track-line{stroke:LinkText}:is(.record-track,.outgoing-track) text{fill:CanvasText}:is(.record-track,.outgoing-track)[aria-pressed=true] .track-line{stroke:Highlight}.record-label{border:2px solid CanvasText}.record-list li[data-selected=true]{outline:2px solid Highlight}.record-label strong,.record-label small{background:Canvas;color:CanvasText}}
 @media print{.record-player,.record-years,.record-preview,.record-list,.record-sides,.record-track-heading,.record-status,.record-error{display:none!important}.record-index>ol{display:block!important}.record-index summary{display:none}.record-index{border:0}.record-index a{color:#000}.record-index li{break-inside:avoid}}
+
+/* The label stays legible while the ink, grooves and track marks turn. */
+.record-deck.record-outgoing { position:absolute; inset:0 0 auto; pointer-events:none; z-index:1; }
+.record-deck { --spin:0deg; --needle:0deg; user-select:none; -webkit-user-select:none; }
+.record-disc { touch-action:none; cursor:grab; -webkit-tap-highlight-color:transparent; }
+.record-label { pointer-events:auto; touch-action:pan-y; }
+.record-deck.turning .record-disc, .record-deck.turning :is(.record-track,.outgoing-track) { cursor:grabbing; }
+:is(#record-tracks,.record-tracks),.record-grooves { transform-origin:200px 200px; transform:rotate(var(--spin)); }
+:is(#record-label-art,.record-label-art) { transform:rotate(var(--label-turn,0deg)); }
+.record-label strong { background:var(--md-tonal); border-radius:20px; left:16%; right:16%; }
+:is(.record-track,.outgoing-track) text { transform-origin:center; transform-box:fill-box; transform:rotate(calc(-1 * var(--spin))); }
+.record-arm { transform-origin:373px 38px; transform:rotate(var(--needle)); }
+.record-grooves .record-sheen { stroke-width:9; stroke-dasharray:21 120; opacity:.65; }
+@media(prefers-reduced-motion:no-preference) {
+  .record-deck:not(.turning,.record-outgoing) :is(#record-tracks,.record-grooves,#record-label-art,.record-track text,.record-arm) { transition:transform .32s cubic-bezier(.22,.74,.24,1); }
+}

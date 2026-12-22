@@ -190,19 +190,32 @@ NexT.utils = {
     const backToTop = document.querySelector('.back-to-top');
     const readingProgressBar = document.querySelector('.reading-progress-bar');
     // For init back to top in sidebar if page was scrolled after page refresh.
+    const small = window.matchMedia('(max-width:991px)');
+    const toggle = document.querySelector('.sidebar-toggle');
+    let previousY = window.scrollY;
     const updateProgress = () => {
       if (backToTop || readingProgressBar) {
         const contentHeight = document.body.scrollHeight - window.innerHeight;
         const scrollPercent = contentHeight > 0 ? Math.max(0, Math.min(100 * window.scrollY / contentHeight, 100)) : 0;
         if (backToTop) {
-          backToTop.classList.toggle('back-to-top-on', Math.round(scrollPercent) >= 5);
+          const on = small.matches ? window.scrollY >= Math.min(80, contentHeight) && contentHeight > 0 : Math.round(scrollPercent) >= 5;
+          backToTop.classList.toggle('back-to-top-on', on);
+          if (small.matches) {
+            backToTop.style.setProperty('--ring', scrollPercent.toFixed(2));
+            if (!on || Math.abs(window.scrollY - previousY) >= 4) {
+              const quiet = on && window.scrollY > previousY && scrollPercent < 99;
+              backToTop.classList.toggle('is-reading', quiet);
+              toggle?.classList.toggle('is-reading', quiet);
+              previousY = window.scrollY;
+            }
+          }
           backToTop.querySelector('span').innerText = Math.round(scrollPercent) + '%';
         }
         if (readingProgressBar) {
           readingProgressBar.style.setProperty('--progress', scrollPercent.toFixed(2) + '%');
           readingProgressBar.style.setProperty('--reading-arc', scrollPercent.toFixed(2));
           const percent = Math.round(scrollPercent);
-          readingProgressBar.hidden = window.scrollY < 80 || contentHeight <= 0;
+          readingProgressBar.hidden = contentHeight <= 0 || window.scrollY < Math.min(80, contentHeight);
           readingProgressBar.setAttribute('aria-valuenow', percent);
           readingProgressBar.querySelector('.reading-progress-value').textContent = percent + '%';
         }
@@ -222,6 +235,10 @@ NexT.utils = {
     updateProgress();
 
     backToTop?.addEventListener('click', () => {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        window.scrollTo({top: 0, behavior: 'instant'});
+        return;
+      }
       window.anime({
         targets  : document.scrollingElement,
         duration : 500,

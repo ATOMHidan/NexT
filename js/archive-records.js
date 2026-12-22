@@ -31,6 +31,93 @@
   }
   const polar = (r,a) => [200+r*Math.cos(a*Math.PI/180),200+r*Math.sin(a*Math.PI/180)];
   function svg(tag,attributes) { const e=document.createElementNS('http://www.w3.org/2000/svg',tag); for (const [k,v] of Object.entries(attributes)) e.setAttribute(k,v); return e; }
+  // Rotate the printed ring underneath the stylus. Keep type upright.
+  const disc=$('.record-disc'), deck=$('.record-deck'), arm=$('.record-arm');
+  const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  const reduce=()=>reduced?.matches;
+  reduced?.addEventListener?.('change',()=>{
+    if (reduce()) {
+      deck.getAnimations?.({subtree:true}).forEach(a=>a.cancel());
+      deck.parentElement.querySelector('.record-outgoing')?.remove();
+    }
+  });
+  const step=()=>360/articles.length;
+  const wrap=i=>(i%articles.length+articles.length)%articles.length;
+  const delta=a=>((a%360+540)%360)-180;
+  // The needle ends 156 SVG units right and 57 above the spindle.
+  const zero=()=>90-Math.atan2(57,156)*180/Math.PI-step()/2;
+  let angle=0, grip=null, ignoreTap=false;
+  function turn(a) {
+    angle=a;
+    deck.style.setProperty('--spin',a+'deg');
+    deck.style.setProperty('--label-turn',(grip?.moved ? delta(a-grip.start) : 0)+'deg');
+  }
+  function lift() {
+    if (reduce() || !arm.animate) return;
+    arm.getAnimations().forEach(m=>m.cancel());
+    arm.animate([{transform:'rotate(var(--needle))'},{transform:'rotate(-12deg)',offset:.35},{transform:'rotate(var(--needle))'}],
+      {duration:340,easing:'ease-in-out'});
+  }
+  function align(fresh=false) {
+    const target=zero()-selected*step();
+    turn(fresh?target:angle+delta(target-angle));
+  }
+  function point(e) {
+    return Math.atan2(e.clientY-grip.cy,e.clientX-grip.cx)*180/Math.PI;
+  }
+  function pick(a) {
+    const next=wrap(Math.round((zero()-a)/step()));
+    if (next!==selected) select(next,{remember:false,announce:false});
+  }
+  function release(cancel=false) {
+    if (!grip) return;
+    const g=grip;
+    grip=null;
+    if (disc.hasPointerCapture?.(g.id)) disc.releasePointerCapture(g.id);
+    if (!g.moved) return;
+    deck.classList.remove('turning');
+    const coast=cancel || reduce() || performance.now()-g.at>100 ? 0 :
+      Math.sign(g.speed)*Math.min(Math.abs(g.speed)*68,step()*.8,70);
+    const index=cancel?g.original:wrap(Math.round((zero()-angle-coast)/step()));
+    select(index,{remember:!cancel,announce:!cancel});
+  }
+  disc.addEventListener('pointerdown',e=>{
+    if (grip || !articles.length || !e.isPrimary || e.button!==0 || root.getAttribute('aria-busy')==='true') return;
+    ignoreTap=false;
+    const r=disc.getBoundingClientRect(),cx=r.x+r.width/2,cy=r.y+r.height/2;
+    const radius=Math.hypot(e.clientX-cx,e.clientY-cy)/r.width;
+    if (radius<.21 || radius>.5) return;
+    grip={cx,cy,id:e.pointerId,x:e.clientX,y:e.clientY,original:selected,start:angle,at:performance.now(),speed:0};
+    grip.last=point(e);
+  });
+  disc.addEventListener('pointermove',e=>{
+    if (!grip || grip.id!==e.pointerId) return;
+    if (!grip.moved) {
+      if (Math.hypot(e.clientX-grip.x,e.clientY-grip.y)<6) return;
+      disc.setPointerCapture(e.pointerId);
+      // Resume from the visible angle if a snap is still settling.
+      const matrix=getComputedStyle($('#record-tracks')).transform;
+      if (matrix!=='none' && window.DOMMatrixReadOnly) {
+        const m=new DOMMatrixReadOnly(matrix);
+        angle+=delta(Math.atan2(m.b,m.a)*180/Math.PI-angle);
+      }
+      grip.moved=ignoreTap=true;
+      deck.classList.add('turning');
+    }
+    const a=point(e), now=performance.now(), diff=delta(a-grip.last);
+    grip.speed=.45*grip.speed+.55*diff/Math.max(8,now-grip.at);
+    grip.at=now;grip.last=a;
+    turn(angle+diff);pick(angle);
+  });
+  window.addEventListener('pointerup',e=>{if (e.pointerId===grip?.id) release();});
+  for (const type of ['pointercancel','lostpointercapture']) {
+    disc.addEventListener(type,e=>{if (grip && e.pointerId===grip.id && (e.type==='pointercancel' || e.target===disc)) release(true);});
+  }
+  window.addEventListener('blur',()=>release(true));
+  disc.addEventListener('click',e=>{
+    if (ignoreTap && e.detail) { e.preventDefault();e.stopPropagation();ignoreTap=false; }
+  },true);
+
   function renderTracks() {
     const tracks=$('#record-tracks'),list=$('.record-list'); tracks.replaceChildren(); list.replaceChildren();
     articles.forEach((article,i) => {
@@ -47,8 +134,13 @@
       open.className='record-open';open.href=local(article.url);open.textContent='↗';open.setAttribute('aria-label','阅读：'+article.title);li.append(button,open);list.append(li);
     });
   }
-  function select(index,{remember=true,announce=true,focus=false}={}) {
+  function select(index,{remember=true,announce=true,focus=false,fresh=false}={}) {
     selected=(index+articles.length)%articles.length;
+    if (!grip?.moved) {
+      align(fresh);
+      if (!fresh && remember) lift();
+    }
+    deck.style.setProperty('--needle',articles.length===1?'0deg':(selected/(articles.length-1)*6-3)+'deg');
     const article=articles[selected];
     root.querySelectorAll('.record-track').forEach((e,i) => {e.setAttribute('aria-pressed',String(i===selected));e.setAttribute('tabindex',i===selected?'0':'-1');});
     root.querySelectorAll('.record-select').forEach((e,i) => {e.setAttribute('aria-pressed',String(i===selected));e.parentElement.dataset.selected=String(i===selected);});
@@ -69,6 +161,7 @@
   }
   async function load(album,s=0,index=0,{push=false,remember=true,announce=true}={}) {
     if (!album || !Number.isInteger(s) || s<0 || s>=album.sides.length) return;
+    release(true);
     const request=++serial;pending?.abort();pending=new AbortController();
     root.setAttribute('aria-busy','true');$('.record-error').hidden=true;
     retry=()=>load(album,s,index,{push,remember,announce});
@@ -81,6 +174,24 @@
         if (!response.ok) throw Error('Record unavailable');data=await response.json();
       }
       validate(data,album,s);if (request!==serial) return;
+      const swap=current && (current.key!==album.key || side!==s);
+      const animateSwap=swap && !reduce() && deck.animate;
+      if (animateSwap) {
+        // Only clone the outgoing artwork during the exchange. It has no controls.
+        const old=deck.cloneNode(true);
+        old.inert=true;old.setAttribute('aria-hidden','true');
+        old.querySelectorAll('[id]').forEach(e=>{e.classList.add(e.id);e.removeAttribute('id');});
+        old.querySelectorAll('.record-track').forEach(e=>{
+          e.classList.replace('record-track','outgoing-track');
+          e.removeAttribute('tabindex');e.removeAttribute('role');e.removeAttribute('data-index');
+        });
+        old.classList.add('record-outgoing');
+        deck.parentElement.querySelector('.record-outgoing')?.remove();
+        deck.after(old);
+        const out=old.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateX(-32px) scale(.94)'}],
+          {duration:210,easing:'ease-out'});
+        out.oncancel=out.onfinish=()=>old.remove();
+      }
       cache.set(cacheKey,data);current=album;side=s;articles=data.articles;selected=Math.max(0,Math.min(articles.length-1,index));
       artwork($('#record-label-art'),album.art);$('#record-year').textContent=album.year;
       $('#record-label-count').textContent=album.count+' 篇 · '+(album.key.length>4?album.key.slice(5).replace('-','月')+(album.key.length>7?'日':'月'):'全年');
@@ -90,7 +201,14 @@
       $('.record-browse').hidden=false;$('.record-sides').hidden=album.sides.length<2;
       $('[data-record-side-prev]').disabled=s===0;$('[data-record-side-next]').disabled=s===album.sides.length-1;
       $('#record-side-total').textContent=(s+1)+' / '+album.sides.length+' 面';
-      renderTracks();select(selected,{remember:false,announce});if (remember) save(push);
+      renderTracks();select(selected,{remember:false,announce,fresh:true});
+      if (animateSwap) {
+        deck.getAnimations().forEach(m=>m.cancel());
+        deck.animate([{opacity:0,transform:'translateX(24px) scale(.94)'},{opacity:1,transform:'none'}],
+          {duration:330,delay:100,fill:'backwards',easing:'cubic-bezier(.2,0,0,1)'});
+        lift();
+      }
+      if (remember) save(push);
       if (!announce) $('.record-status').textContent='';
     } catch (error) {
       if (request!==serial || error.name==='AbortError') return;
