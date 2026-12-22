@@ -10236,10 +10236,12 @@ body:has(.main-inner.index) .sidebar-blogroll {
 }
 
 .garden-disc-mark {
-  fill: none;
-  stroke: var(--md-secondary);
+  fill: var(--md-secondary);
+}
+
+.garden-disc-dot {
+  stroke: var(--md-secondary-container);
   stroke-width: 2;
-  stroke-linecap: round;
 }
 
 .garden-disc-dot,
@@ -12152,7 +12154,10 @@ body:has(.main-inner.index) .sidebar-blogroll {
         <g transform="translate(0 -14)"><g class="garden-wheel-disc">
           <circle class="garden-disc-outer" cx="60" cy="64" r="31"></circle>
           
-          <circle class="garden-disc-inner" cx="60" cy="64" r="20"></circle><circle class="garden-disc-mark" cx="60" cy="64" r="11"></circle><path class="garden-disc-mark" d="M42 61a18 18 0 0 1 21-15"></path><circle class="garden-disc-dot" cx="60" cy="64" r="4"></circle></g>
+          <circle class="garden-disc-inner" cx="60" cy="64" r="20"></circle>
+          <path class="garden-disc-mark" d="M60 47Q62 62 75 64Q62 66 60 81Q58 66 45 64Q58 62 60 47Z"></path>
+          <circle class="garden-disc-dot" cx="60" cy="64" r="3.5"></circle>
+        </g>
         </g>
       </svg>
     </button>

@@ -10108,10 +10108,12 @@ body:has(.main-inner.index) .sidebar-blogroll {
 }
 
 .garden-disc-mark {
-  fill: none;
-  stroke: var(--md-secondary);
+  fill: var(--md-secondary);
+}
+
+.garden-disc-dot {
+  stroke: var(--md-secondary-container);
   stroke-width: 2;
-  stroke-linecap: round;
 }
 
 .garden-disc-dot,
