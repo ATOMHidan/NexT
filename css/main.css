@@ -10107,13 +10107,9 @@ body:has(.main-inner.index) .sidebar-blogroll {
   fill: var(--md-secondary-container);
 }
 
-.garden-disc-mark {
+.garden-disc-half {
   fill: var(--md-secondary);
-}
-
-.garden-disc-dot {
-  stroke: var(--md-secondary-container);
-  stroke-width: 2;
+  opacity: .36;
 }
 
 .garden-disc-dot,
