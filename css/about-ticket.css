@@ -1,3 +1,8 @@
+/* Keep .main's top margin inside the About page, so the zoom clone's
+   document coordinates start at the viewport origin on every breakpoint. */
+body { display:flow-root; }
+body > .medium-zoom-overlay { z-index:10000; }
+body > .medium-zoom-image--opened { z-index:10001; }
 .soyo-ticket {
   display:grid; grid-template-columns:minmax(0,1fr) 19%; margin-bottom:32px;
   border-radius:24px; overflow:hidden; color:var(--md-on-tonal);
@@ -12,9 +17,16 @@
 .ticket-copy { padding:30px 0 28px 30px; font-size:clamp(13px,2.6cqi,17px); }
 .pass-brand { display:flex; gap:10px; align-items:center; text-transform:uppercase; font-size:12px; font-weight:700; letter-spacing:.14em; }
 .soyo-ticket h1 { margin:20px 0 10px; font-size:clamp(30px,7.3cqi,56px); line-height:1.06; letter-spacing:-.055em; color:inherit; }
-.ticket-picture { padding:22px 24px 22px 0; }
-.ticket-picture p { margin:0; }
-.post-body .ticket-picture img:not(.medium-zoom-image--opened) { margin:0; width:100%; height:auto; aspect-ratio:1.38; object-fit:cover; border-radius:50% 50% 18px 18px / 66% 66% 18px 18px; }
+.ticket-picture { padding:22px 24px 22px 0; min-width:0; }
+/* Crop the ticket window only. Medium Zoom measures the image box itself. */
+.ticket-picture p {
+  position:relative; margin:0; aspect-ratio:1.38; overflow:hidden;
+  border-radius:50% 50% 18px 18px / 66% 66% 18px 18px;
+}
+.post-body .ticket-picture p > img {
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%);
+  margin:0; width:auto; height:100%; max-width:none; border-radius:0;
+}
 .pass-art { width:100%; height:auto; grid-column:1/-1; display:block; }
 .pass-hills, [data-cover-style=landscape] .pass-forms { display:none; }
 [data-cover-style=landscape] .pass-hills { display:inline; }
@@ -43,7 +55,7 @@
   .pass-brand { justify-content:center; }
   .soyo-ticket h1 { margin:12px 0; }
   .ticket-picture { padding:0 0 16px; width:84%; max-width:340px; }
-  .post-body .ticket-picture img:not(.medium-zoom-image--opened) { aspect-ratio:1.76; }
+  .ticket-picture p { aspect-ratio:1.76; }
   .soyo-ticket .pass-stub { height:96px; border:0; }
   .stub-face { flex-direction:row; gap:8px; border-top:2px dashed var(--md-container); }
   .stub-face svg { width:20%; }
