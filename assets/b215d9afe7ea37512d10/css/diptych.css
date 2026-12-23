@@ -1,0 +1,38 @@
+.diptych,.welcome-scene .diptych-bank { display:none }
+:root:not([data-home-welcome=brief],[data-home-mainorder=posts]) .diptych { display:block }
+.diptych { position:relative; pointer-events:none; height:0 }
+.diptych svg { position:absolute; bottom:0; right:0 }
+.diptych-mobile { display:none }
+.diptych-hill,[data-cover-style=landscape] .diptych-paper { display:none }
+[data-cover-style=landscape] .diptych-hill { display:inline }
+.diptych-glass { fill:var(--md-secondary-container) }
+[data-theme=dark] .diptych-glass { fill:var(--md-tertiary) }
+:root:not([data-home-welcome=brief],[data-home-mainorder=posts],[data-cover-style=landscape]) .welcome-scene:after {
+  content:""; position:absolute; bottom:0; left:0; width:60px; height:62px;
+  background:radial-gradient(circle at 0 100%,var(--md-tertiary) 30.5px,transparent 31.5px),radial-gradient(circle at 0 100%,var(--md-tertiary-container) 58.5px,transparent 59.5px);
+}
+@media(min-width:992px) {
+  /* Keep the original avatar and menu in normal flow. Only the outer edges of
+     the illustration show beyond the portrait and its rounded corners. */
+  .diptych .diptych-edge { width:100%; height:auto; bottom:4px }
+  .site-brand-container:has(+ .diptych) { position:relative; z-index:1 }
+  :root:not([data-home-welcome=brief],[data-home-mainorder=posts])[data-cover-style=landscape] .diptych-bank { display:block; bottom:0; left:0; width:23%; height:72px }
+  :root:not([data-home-welcome=brief],[data-home-mainorder=posts]) .welcome-signature { margin-left:30px }
+}
+@media(max-width:991px) {
+  .diptych-edge { display:none }
+  .diptych-mobile { display:block }
+  .diptych { overflow:hidden; background:linear-gradient(transparent,var(--md-low)); height:50px; border-radius:0 0 24px 24px }
+  .diptych svg { height:52px; width:114px; right:calc(22% + 36px); bottom:-4px }
+  .diptych .diptych-paper path:nth-last-child(-n+2) { display:none }
+  :root:not([data-home-welcome=brief],[data-home-mainorder=posts]):not([data-cover-style=landscape]) .diptych:after,
+  :root:not([data-home-welcome=brief],[data-home-mainorder=posts]):not([data-cover-style=landscape]) .welcome-scene:after {
+    content:""; position:absolute; left:auto; right:calc(22% - 30px); width:106px; height:50px; bottom:0;
+    background:radial-gradient(circle at 50% calc(100% + 9px),var(--md-tertiary) 26px,var(--md-tertiary-container) 27px 52px,transparent 53px);
+  }
+  :root:not([data-home-welcome=brief],[data-home-mainorder=posts]):not([data-cover-style=landscape]) .welcome-scene:after { top:0; transform:scaleY(-1) }
+  [data-cover-style=landscape] .diptych svg { width:120px; height:51px; right:calc(22% - 44px); bottom:0; clip-path:polygon(0 100%,10% 58%,27% 0,72% 0,91% 75%,100% 100%) }
+  [data-cover-style=landscape] .diptych:before { content:""; position:absolute; inset:0; background:var(--md-tonal); clip-path:polygon(0 60%,18% 26%,41% 72%,62% 54%,78% 82%,100% 40%,100% 100%,0 100%) }
+  :root:not([data-home-welcome=brief],[data-home-mainorder=posts])[data-cover-style=landscape] .welcome-scene:before { content:""; position:absolute; width:120px; height:40px; top:0; right:calc(22% - 44px); background:radial-gradient(ellipse 44px 17px at 53% 0%,transparent 27%,var(--md-primary) 30% 38%,transparent 41% 63%,var(--md-primary) 66% 74%,transparent 77%),radial-gradient(ellipse 92px 32px at 53% 0%,var(--md-secondary-container) 45%,transparent 48%); opacity:.8 }
+}
+@media(forced-colors:active),print { .diptych { display:none!important } }

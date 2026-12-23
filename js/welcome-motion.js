@@ -2,19 +2,6 @@
   'use strict';
   const title=document.getElementById('welcome-title'), button=document.getElementById('welcome-play');
   if(!title || !button) return;
-  const brand = document.querySelector('.site-brand-container');
-  const panel = document.querySelector('.diptych');
-  const welcome = title.closest('.home-welcome');
-  if (brand && panel && welcome && window.ResizeObserver) {
-    const align = () => {
-      const height = welcome.offsetHeight - brand.offsetHeight - 1;
-      panel.style.setProperty('--pane-height', height + 'px');
-    };
-    const observer = new ResizeObserver(align);
-    observer.observe(brand);
-    observer.observe(welcome);
-    align();
-  }
   const letters=[...title.querySelectorAll('.welcome-letter')];
   // Artwork changes only with layout or appearance. Existing title interactions
   // continue to move the real text, including its own piece of the shared image.
