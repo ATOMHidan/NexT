@@ -8961,9 +8961,89 @@ body:has(.main-inner.index) .sidebar-blogroll {
   cursor: pointer;
 }
 
-.music-seek {
+.music-rail {
+  position: relative;
   grid-column: 1/-1;
   grid-row: 2;
+  height: 24px;
+}
+
+.rail-strip,
+.rail-strip > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.rail-valley,
+[data-cover-style='landscape'] .rail-blocks {
+  display: none;
+}
+
+[data-cover-style='landscape'] .rail-valley {
+  display: inline;
+}
+
+.rail-route {
+  position: absolute;
+  inset: 0 16px;
+}
+
+.rail-route::before {
+  content: '';
+  position: absolute;
+  left: -16px;
+  top: 20px;
+  width: calc(16px + var(--travel, 0%));
+  height: 2px;
+  background: var(--md-primary);
+}
+
+.rail-train {
+  position: absolute;
+  left: var(--travel, 0%);
+  margin-left: -16px;
+  top: 1px;
+  width: 32px;
+  height: 22px;
+}
+
+[data-theme='dark'] .rail-train path:nth-child(2) {
+  fill: var(--md-tertiary-container);
+}
+
+.music-rail:focus-within {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.music-rail .music-seek,
+.music-rail input.music-seek:disabled {
+  position: relative;
+  opacity: 0;
+}
+
+.music-controls .music-seek::-webkit-slider-thumb {
+  width: 32px;
+}
+
+.music-controls .music-seek::-moz-range-thumb {
+  width: 32px;
+}
+
+@media (forced-colors: active) {
+  .rail-strip {
+    display: none;
+  }
+
+  .music-rail .music-seek,
+  .music-rail input.music-seek:disabled {
+    opacity: 1;
+    appearance: auto;
+  }
 }
 
 .music-controls input::-webkit-slider-runnable-track {
@@ -9134,8 +9214,14 @@ body:has(.main-inner.index) .sidebar-blogroll {
     height: 44px;
   }
 
+  .music-rail,
   .music-controls input[type='range'] {
     height: 32px;
+  }
+
+  .music-rail .rail-strip {
+    top: 4px;
+    height: 24px;
   }
 }
 
@@ -11328,6 +11414,8 @@ body:has(.main-inner.index) .sidebar-blogroll {
 
 
 
+
+
 <nav class="site-nav">
   <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path d="M3 11 12 3l9 8v10H3Z"/><path class="lit" d="M9 21v-6a3 3 0 0 1 6 0v6Z"/></g><g><path d="m1 13 6-9 5 6 4-5 7 10M4 14l8-7 8 7m-14-1v8h12v-8"/><path class="lit" d="M10 15h4v4h-4Z"/></g></svg>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle class="lit" cx="12" cy="7" r="4"/><path d="M3 21a9 8 0 0 1 18 0Z"/></g><g><path d="M4 21V11a8 8 0 0 1 16 0v10ZM2 21h20M4 12h16m-8 0v9"/><circle class="lit" cx="12" cy="8" r="1.5"/></g></svg>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path d="M3 3h9l10 10-9 9L3 12Z"/><circle class="lit" cx="8" cy="8" r="2"/></g><g><path d="M12 2v20M3 5h15l4 3-4 3H3Z"/><path class="lit" d="M20 14H6l-4 3 4 3h14Z"/></g></svg>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path class="lit" d="m12 2 5 8H7Z"/><circle cx="6.5" cy="17" r="4"/><path d="M14 13h8v8h-8Z"/></g><g><path d="m2 12 4-6 3 4 4-7 5 9 2-2 3 6M2 20h20"/><path class="lit" d="M2 17 8 9l6 8Z"/></g></svg>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><g class="nav-disc"><circle cx="12" cy="12" r="10"/><circle class="lit" cx="12" cy="12" r="3"/><path d="M5 12a7 7 0 0 1 7-7m7 7a7 7 0 0 1-7 7"/></g></g><g><path d="M3 21h18m-15 0V9h12v12M4 9l8-7 8 7Z"/><circle class="lit" cx="12" cy="14" r="3"/><path d="M12 12.5V14h1.5"/></g></svg>归档</a></li><li class="menu-item menu-item-工具箱"><a href="/tools/2fa/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><rect x="2" y="7" width="20" height="14" rx="3"/><path d="M8 7V4h8v3M2 13h20"/><path class="lit" d="M10 12h4v4h-4Z"/></g><g><path d="M3 21h18M5 21V9l7-6 7 6v12M3 10l9-8 9 8"/><path class="lit" d="M9 21v-8h6v8Z"/></g></svg>工具箱</a></li>
   </ul>
@@ -11476,7 +11564,27 @@ body:has(.main-inner.index) .sidebar-blogroll {
             <audio class="local-music-audio" preload="none" hidden aria-label="Earthing — Vanbur"></audio>
             <div class="music-controls" role="group" aria-label="音乐播放控制">
               <div class="music-playback-row"><button class="music-toggle" type="button" data-music-url="/assets/708a6ba302c38e6c7d03/music/earthing-vanbur.mp3" aria-label="播放音乐" title="播放音乐"><span class="music-state-icon" aria-hidden="true"></span></button><span class="music-time">0:00 / —</span></div>
-              <input class="music-seek" type="range" min="0" max="100" step="0.1" value="0" disabled aria-label="播放进度">
+              <div class="music-rail">
+  <div class="rail-strip" aria-hidden="true">
+    <svg viewBox="0 0 200 24" preserveAspectRatio="none" focusable="false">
+      <g class="rail-blocks"><path fill="var(--md-tonal)" d="M0 20a16 16 0 0 1 16-16v16ZM40 20a12 12 0 1 1 24 0ZM127 20l16-16v16ZM143 20 159 4v16Z"/><path fill="var(--md-secondary-container)" d="M78 20V7a13 13 0 0 1 13 13ZM167 20a15 15 0 0 1 30 0Z"/></g>
+      <g class="rail-valley"><path fill="var(--md-secondary-container)" d="M0 20 23 3l19 14L54 8l15 12ZM116 20l11-11 7 5 20-13 22 19Z"/><path fill="var(--md-tonal)" d="M0 14Q22 7 58 18Q72 10 113 20Q153 5 166 13Q183 6 200 16v4H0Z"/>
+      <path fill="var(--md-secondary)" d="M91 20V11h13v9ZM88 11l9-6 10 6Z"/><path fill="var(--md-container)" d="M96 20v-6h3v6Z"/></g>
+      <path stroke="var(--md-outline)" stroke-width="2" d="M1 21h198"/>
+    </svg>
+    <span class="rail-route">
+      <svg class="rail-train" viewBox="0 0 32 22" focusable="false">
+        <path fill="var(--md-primary)" stroke="var(--md-container)" d="M1 17V8q0-3 3-3h16q5 0 8 5l3 6q0 1-2 1Z"/>
+        <path fill="var(--md-on-primary)" d="M4 8h4v4H4zm6 0h4v4h-4zm7 0h5q2 0 4 4h-9Z"/>
+        <path fill="none" stroke="var(--md-primary)" d="m11 5 4-4h4l-3 4"/>
+        <g fill="var(--md-text)" stroke="var(--md-container)"><circle cx="7" cy="18" r="2.5"/><circle cx="23" cy="18" r="2.5"/></g>
+        <circle cx="28" cy="15" r="1.45" fill="var(--md-tertiary)"/>
+      </svg>
+    </span>
+  </div>
+  <input class="music-seek" type="range" min="0" max="100" step="0.1" value="0" disabled aria-label="播放进度">
+</div>
+
               <div class="music-volume-row"><button class="music-mute" type="button" aria-label="静音" title="静音" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/><path class="music-volume-waves" d="M16 8c3 2 3 6 0 8m3-11c5 4 5 10 0 14"/><path class="music-volume-slash" d="m16 9 5 6m0-6-5 6"/></svg></button><input class="music-volume" type="range" min="0" max="1" step="0.01" value="1" aria-label="音量" aria-valuetext="100%" title="音量 100%"></div>
             </div>
             <span class="music-status" role="status" aria-live="polite"></span>
@@ -11986,7 +12094,7 @@ setInterval("createtime()",250);
 </svg>
 <template id="content-state-template"><div class="content-state"><svg class="content-state-art" viewBox="0 0 160 112" aria-hidden="true" focusable="false"><use></use></svg><div class="content-state-copy"><p class="content-state-title"></p><p class="content-state-description"></p></div></div></template>
 
-<script src="/assets/5b2de8d491e23ae70a6e/js/deferred-widgets.js" defer></script>
+<script src="/assets/d28e556435e7a90ef4c7/js/deferred-widgets.js" defer></script>
 <script src="/assets/3cc0e2b3bd6f3ec91051/js/site-account.js" defer></script>
 <dialog id="appearance-panel" class="appearance-panel" aria-labelledby="appearance-title">
   <div class="appearance-head"><h2 id="appearance-title">外观与配色</h2><button type="button" data-appearance-close aria-label="关闭配色面板"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>

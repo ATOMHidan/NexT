@@ -113,14 +113,28 @@ document.addEventListener('DOMContentLoaded', () => {
       const value = Math.max(0, Math.floor(seconds));
       return Math.floor(value / 60) + ':' + String(value % 60).padStart(2, '0');
     };
+    const rail = seek.closest('.music-rail');
+    let dragging = false, seekEnd = false;
+    const showTime = seconds => {
+      time.textContent = formatTime(seconds) + ' / ' + (seek.disabled ? '—' : formatTime(audio.duration));
+      seek.setAttribute('aria-valuetext', time.textContent);
+      seek.style.setProperty('--range-progress', seek.value + '%');
+      rail?.style.setProperty('--travel', seek.value + '%');
+    };
     const updateTime = () => {
       const available = Number.isFinite(audio.duration) && audio.duration > 0;
       seek.disabled = !available;
+      if (!available) dragging = seekEnd = false;
+      if (dragging || document.hidden) return;
+      // Some MP3s get a more precise duration only after the last frame loads.
+      if (available && seekEnd && audio.paused && audio.currentTime < audio.duration && !audio.seeking) {
+        seekEnd = false;
+        audio.currentTime = audio.duration;
+      }
       seek.value = available ? Math.min(100, audio.currentTime / audio.duration * 100) : 0;
-      time.textContent = formatTime(audio.currentTime) + ' / ' + (available ? formatTime(audio.duration) : '—');
-      seek.setAttribute('aria-valuetext', time.textContent);
-      seek.style.setProperty('--range-progress', seek.value + '%');
+      showTime(audio.currentTime);
     };
+    document.addEventListener('visibilitychange', updateTime);
     const updatePlayback = () => {
       toggle.classList.toggle('is-playing', !playFailed && !audio.paused && !audio.ended);
       const label = playFailed ? '重新播放音乐' : audio.paused ? '播放音乐' : '暂停音乐';
@@ -150,6 +164,8 @@ document.addEventListener('DOMContentLoaded', () => {
     ['timeupdate', 'loadedmetadata', 'durationchange', 'ended', 'emptied'].forEach(name => audio.addEventListener(name, updateTime));
     ['play', 'pause', 'ended'].forEach(name => audio.addEventListener(name, updatePlayback));
     audio.addEventListener('volumechange', updateVolume);
+    audio.addEventListener('play', () => { seekEnd = false; });
+    audio.addEventListener('seeked', updateTime);
     const play = () => {
       status.textContent = '';
       playFailed = false;
@@ -163,10 +179,28 @@ document.addEventListener('DOMContentLoaded', () => {
       loadVisual();
     };
     toggle.addEventListener('click', () => { if (audio.paused || playFailed) play(); else audio.pause(); });
-    seek.addEventListener('input', () => {
-      if (Number.isFinite(audio.duration) && audio.duration > 0) audio.currentTime = Number(seek.value) / 100 * audio.duration;
+    const seekToValue = () => {
+      seekEnd = !seek.disabled && seek.value === '100';
+      if (!seek.disabled) audio.currentTime = Number(seek.value) / 100 * audio.duration;
       updateTime();
+    };
+    seek.addEventListener('pointerdown', event => {
+      if (seek.disabled || !event.isPrimary || event.button !== 0) return;
+      dragging = true;
+      seek.setPointerCapture(event.pointerId);
     });
+    seek.addEventListener('input', () => {
+      if (dragging) showTime(Number(seek.value) / 100 * audio.duration);
+      else seekToValue();
+    });
+    seek.addEventListener('pointerup', () => {
+      if (!dragging) return;
+      dragging = false;
+      seekToValue();
+    });
+    const cancelPreview = () => { if (dragging) { dragging = false; updateTime(); } };
+    seek.addEventListener('lostpointercapture', cancelPreview);
+    seek.addEventListener('pointercancel', cancelPreview);
     volume.addEventListener('input', () => { audio.volume = Number(volume.value); audio.muted = false; updateVolume(); });
     mute.addEventListener('click', () => {
       if (audio.muted || audio.volume === 0) { audio.muted = false; if (audio.volume === 0) audio.volume = 0.5; }
