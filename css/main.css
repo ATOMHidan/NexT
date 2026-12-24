@@ -9858,41 +9858,6 @@ body:has(.main-inner.index) .sidebar-blogroll {
   animation-duration: 180ms;
 }
 
-::view-transition-group(nav-record),
-::view-transition-group(nav-street),
-::view-transition-group(nav-print) {
-  animation-duration: 360ms;
-  animation-timing-function: cubic-bezier(0.23, 0.1, 0.15, 1);
-  overflow: hidden;
-  border-radius: 22px;
-}
-
-::view-transition-group(nav-record) {
-  border-radius: 50%;
-}
-
-::view-transition-old(nav-record),
-::view-transition-old(nav-street),
-::view-transition-old(nav-print) {
-  height: 100%;
-  object-fit: contain;
-  mix-blend-mode: normal;
-  animation: article-page-out 150ms ease-in both;
-}
-
-::view-transition-new(nav-record),
-::view-transition-new(nav-street),
-::view-transition-new(nav-print) {
-  height: 100%;
-  object-fit: cover;
-  mix-blend-mode: normal;
-  animation: article-page-in 190ms 45ms ease-out both;
-}
-
-::view-transition-new(nav-street) {
-  animation: nav-unfold 340ms ease-out both;
-}
-
 @media (prefers-reduced-motion: reduce) {
   @view-transition {
     navigation: none;
@@ -9914,18 +9879,6 @@ body:has(.main-inner.index) .sidebar-blogroll {
 @keyframes article-page-in {
   from {
     opacity: 0;
-  }
-}
-
-@keyframes nav-unfold {
-  from {
-    opacity: 0;
-    clip-path: inset(0 38% round 24px);
-  }
-
-  to {
-    opacity: 1;
-    clip-path: inset(0 round 24px);
   }
 }
 
