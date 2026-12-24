@@ -77,6 +77,7 @@
     return enginePromise;
   }
   function position() {
+    if (panel.classList.contains("is-trying")) return;
     if (!panel.open) return;
     if (innerWidth<992) {panel.style.removeProperty('left');panel.style.removeProperty('top');return;}
     const rect=trigger.getBoundingClientRect(), width=panel.getBoundingClientRect().width;
@@ -91,7 +92,7 @@
     trigger.setAttribute('aria-expanded','true');sync();position();
     notice('');engineNotice('正在准备自由调色…');
     try {
-      await loadEngine();hue.disabled=false;levels.forEach(b=>b.disabled=false);
+      await loadEngine();hue.disabled=false;slider.disabled=false;levels.forEach(b=>b.disabled=false);
       engineNotice('');sync();position();
     } catch {engineNotice('自由调色暂不可用，请关闭面板后重试。封面、主题配色和恢复默认绿色仍可使用。');}
   }
@@ -104,6 +105,7 @@
   trigger.addEventListener('click',open);
   panel.querySelector('[data-appearance-close]').addEventListener('click',()=>panel.close());
   panel.addEventListener('close',()=>{
+    finish();
     if (frame) {cancelAnimationFrame(frame);frame=0;updatePalette();}
     drag=false;document.documentElement.classList.remove('appearance-open');
     trigger.setAttribute('aria-expanded','false');
@@ -138,7 +140,104 @@
   panel.querySelector('[data-appearance-reset]').addEventListener('click',()=>{
     cancelDrag();appearance.reset();notice('已恢复默认绿色。');sync();
   });
-  document.addEventListener('soyo-appearance-change',sync);
+  // Preview only the displayed roles. The persisted appearance stays the source
+  // of truth, including when another tab or the system changes it mid-preview.
+  const root=document.documentElement, start=panel.querySelector('.trial-start');
+  const bar=panel.querySelector('.trial-bar'), slider=bar.querySelector('input');
+  const hold=bar.querySelector('[data-trial-hold]');
+  const choices=[{name:'默认绿色',colors:null},...presets];
+  let trial=null, baseline, tick=0, holding=false;
+  function paint(original=false) {
+    const {palette,custom}=original ? appearance.get() : trial;
+    root.dataset.palette=palette;
+    appearance.roles.forEach((role,i)=>{
+      if(custom) root.style.setProperty('--md-'+role,custom[root.dataset.theme][i]);
+      else root.style.removeProperty('--md-'+role);
+    });
+    document.dispatchEvent(new CustomEvent('soyo-appearance-change',{detail:{reason:'preview',from:root.dataset.theme,to:root.dataset.theme,coverStyle:root.dataset.coverStyle}}));
+  }
+  function showTrial(){
+    const preset=selectedPreset(trial.custom);
+    swatches.forEach((swatch,i)=>swatch.setAttribute('aria-pressed',String(i===0?trial.palette==='green':choices[i]===preset)));
+    slider.value=trial.custom?.hue ?? baseHues[trial.palette] ?? 164;
+    slider.setAttribute('aria-valuetext',trial.palette==='green'?'默认绿色':preset?.name || slider.value+'°');
+    paint(holding);
+  }
+  const swatches=choices.map(({name,colors})=>{
+    const chip=document.createElement('button');
+    chip.type='button';
+    chip.setAttribute('aria-label',name);
+    chip.style.setProperty('--chip',colors?.light[3] || '#286a50');
+    chip.style.setProperty('--night-chip',colors?.dark[3] || '#9cd5b5');
+    chip.style.setProperty('--night-tick',colors?.dark[4] || '#003823');
+    chip.append(document.createElement('span'));
+    chip.addEventListener('click',()=>{
+      cancelAnimationFrame(tick);
+      trial={palette:colors?'custom':'green',custom:colors};
+      showTrial();
+    });
+    bar.querySelector('.trial-colors').append(chip);
+    return chip;
+  });
+  function tint(){
+    cancelAnimationFrame(tick);
+    if(!trial || !window.SoyoPaletteEngine)return;
+    trial={palette:'custom',custom:window.SoyoPaletteEngine.generate(+slider.value,trial.custom?.level || 'balanced')};
+    showTrial();
+  }
+  slider.addEventListener('input',()=>{cancelAnimationFrame(tick);tick=requestAnimationFrame(tint);});
+  slider.addEventListener('change',tint);
+  function compare(value){
+    if(!trial || holding===value)return;
+    holding=value;
+    hold.setAttribute('aria-pressed',String(value));
+    paint(value);
+  }
+  hold.addEventListener('pointerdown',e=>{
+    if(e.button!==0 || !e.isPrimary)return;
+    hold.setPointerCapture(e.pointerId);compare(true);
+  });
+  for(const event of ['pointerup','pointercancel','lostpointercapture','blur'])hold.addEventListener(event,()=>compare(false));
+  hold.addEventListener('contextmenu',e=>e.preventDefault());
+  for(const event of ['keydown','keyup'])hold.addEventListener(event,e=>{
+    if(e.key===' '||e.key==='Enter'){e.preventDefault();compare(event==='keydown');}
+  });
+  window.addEventListener('blur',()=>compare(false));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)compare(false);});
+  start.addEventListener('click',()=>{
+    cancelDrag();
+    if(document.body.classList.contains('site-nav-on'))document.querySelector('.site-nav-toggle .toggle')?.click();
+    trial=appearance.get();baseline=JSON.stringify([trial.palette,trial.custom]);
+    panel.style.removeProperty('top');panel.style.removeProperty('left');
+    panel.classList.add('is-trying');bar.hidden=false;panel.scrollTop=0;
+    slider.disabled=!window.SoyoPaletteEngine;
+    showTrial();
+    (bar.querySelector('[aria-pressed=true]') || swatches[0]).focus({preventScroll:true});
+  });
+  function finish(save=false,external=false){
+    if(!trial)return;
+    cancelAnimationFrame(tick);
+    const draft=trial;
+    if(baseline===JSON.stringify([draft.palette,draft.custom]))save=false;
+    trial=null;holding=false;hold.setAttribute('aria-pressed','false');
+    bar.hidden=true;panel.classList.remove('is-trying');
+    if(external)return;
+    if(save && draft.custom)appearance.setCustom(draft.custom);
+    else if(save && draft.palette==='green')appearance.reset();
+    else paint(true);
+  }
+  bar.querySelector('[data-trial-save]').addEventListener('click',()=>{finish(true);panel.close();});
+  bar.querySelector('[data-trial-cancel]').addEventListener('click',()=>{finish();panel.close();});
+  window.addEventListener('pagehide',()=>{if(trial){finish();panel.close();}});
+  document.addEventListener('soyo-appearance-change',event=>{
+    if(event.detail?.reason==='preview')return;
+    if(trial){
+      if(baseline!==JSON.stringify([appearance.get().palette,appearance.get().custom])){
+        finish(false,true);panel.close();
+      }else showTrial();
+    }
+    sync();
+  });
   window.addEventListener('resize',position);
   window.visualViewport?.addEventListener('resize',position);
   sync();

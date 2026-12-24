@@ -206,18 +206,56 @@
     })();
     return request;
   }
-  function open() {
+  let flight;
+  function stopFlight(){
+    if(!flight)return;
+    flight.cancel();
+    flight=null;
+  }
+  function enterSearch(from){
+    const lens=dialog.querySelector('.search-field .nav-scene');
+    if(!from || !lens || !lens.animate || !('showPopover' in HTMLElement.prototype) ||
+       matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active)').matches) return;
+    const to=lens.getBoundingClientRect();
+    const onscreen=r=>r.width && r.height && r.left>=0 && r.right<=innerWidth && r.top>=0 && r.bottom<=innerHeight;
+    if(!onscreen(from) || !onscreen(to))return;
+    // The manual top layer lets the glyph travel outside the scrollable dialog
+    // without moving the dialog, focus or the input caret.
+    const copy=document.createElement('span');
+    copy.className='search-flight';
+    copy.setAttribute('popover','manual');
+    copy.setAttribute('aria-hidden','true');
+    copy.append(lens.cloneNode(true));
+    dialog.append(copy);
+    copy.style.left=to.left+'px';copy.style.top=to.top+'px';
+    try{copy.showPopover();}catch{copy.remove();return;}
+    const motion={duration:350,easing:'cubic-bezier(.2,0,.1,1)'};
+    const glide=copy.animate([{transform:'translate('+(from.left-to.left)+'px,'+(from.top-to.top)+'px)'},{transform:'none'}],motion);
+    const unfold=input.animate([{clipPath:'inset(-3px calc(100% - 50px) -3px -3px round 26px)'},{clipPath:'inset(-3px round 16px)'}],{...motion,delay:65,fill:'backwards'});
+    lens.style.visibility='hidden';
+    const cancel=()=>{
+      glide.cancel();unfold.cancel();copy.remove();lens.style.visibility='';
+      flight=null;
+    };
+    flight={cancel};
+    unfold.onfinish=cancel;
+  }
+  window.addEventListener('resize',stopFlight);
+  input.addEventListener('beforeinput',stopFlight);
+  dialog.addEventListener('scroll',stopFlight);
+  function open(event) {
     if (dialog.open) { input.focus(); return; }
     if (document.querySelector('dialog[open]')) return;
     opener = document.activeElement;
+    const from=event?.currentTarget?.querySelector('.nav-scene')?.getBoundingClientRect();
     notice(''); render();
-    dialog.showModal(); document.documentElement.classList.add('search-open'); input.focus();
+    dialog.showModal(); document.documentElement.classList.add('search-open'); input.focus();enterSearch(from);
     if (input.value.trim() && !loadError) load();
   }
   document.querySelectorAll('[data-search-open]').forEach(button => button.addEventListener('click', open));
   dialog.querySelector('[data-search-close]').addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
-    ++randomRun; clearTimeout(timer);
+    stopFlight();++randomRun; clearTimeout(timer);
     document.documentElement.classList.remove('search-open');
     if (!document.querySelector('dialog[open]')) opener?.focus({preventScroll:true});
   });

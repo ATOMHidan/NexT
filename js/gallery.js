@@ -155,6 +155,8 @@
   }
   function dismiss(){
     if(!box.open)return;
+    box.classList.remove('is-inside');
+    box.querySelector('.layers-close').setAttribute('aria-label','关闭拆解');
     cancelSpread();box.close();paper.replaceChildren();planes=[];
     if(box.classList.contains('is-pleated')){
       box.classList.remove('is-pleated');
@@ -249,6 +251,175 @@
     opener=button;
     unfold(50);box.showModal();depth.focus({preventScroll:true});
   }
+  // Keep the original skyline and variant. Frame it from the subject's point
+  // of view, using only public cover SVG, never article text or external art.
+  function vista(source) {
+    const scene=Number(source.dataset.landscape), variant=Number(source.dataset.landscapeVariant);
+    const setting=variant%4, type=Math.floor(variant/4);
+    const ridge=source.querySelector('.scene-far').outerHTML;
+    const path=(fill,d,extra='')=>'<path fill="var(--md-'+fill+')" d="'+d+'" '+extra+'/>';
+    const rect=(fill,x,y,w,h,r=0)=>'<rect fill="var(--md-'+fill+')" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'"/>';
+    const disc=(fill,x,y,r)=>'<circle fill="var(--md-'+fill+')" cx="'+x+'" cy="'+y+'" r="'+r+'"/>';
+    const line=(ink,d,w=3)=>'<path d="'+d+'" fill="none" stroke="var(--md-'+ink+')" stroke-linecap="round" stroke-linejoin="round" stroke-width="'+w+'"/>';
+    const place=(x,y,s,body)=>'<g transform="translate('+x+' '+y+') scale('+s+')">'+body+'</g>';
+    const repeat=(n,make)=>Array.from({length:n},(_,i)=>make(i)).join('');
+    const sunX=(setting<2?1:-1)*([2,3,6].includes(scene)?60:108+type*9)+400;
+    const sunlight=place(sunX,scene===3?144:scene===0?119:105,1,
+      '<g class="scene-day">'+disc('tertiary-container',0,0,46)+disc('tertiary',0,0,32)+'</g>'+
+      '<g class="scene-night">'+path('tertiary','M5-30A31 31 0 1 0 30 13A32 32 0 0 1 5-30Z')+'</g>');
+    const sky=rect('low',0,0,800,440)+
+      '<g class="scene-night">'+repeat(19,i=>disc('tertiary',40+(i*137+variant*21)%720,29+(i*41+variant*13)%126,i%3?1.6:2.6))+'</g>'+
+      '<g class="scene-day" opacity=".82">'+[0,1,2].map(i=>place([120,350,614][i]+setting*10,[115,71,132][i],.7+i*.18,
+        path('container','M-59 0a21 21 0 0 1 27-21 31 31 0 0 1 60 1A26 26 0 0 1 62 0Z'))).join('')+'</g>'+sunlight;
+    const distance=place(0,scene===3?121:94,1,ridge);
+    const land=path('tonal','M0 278Q142 194 300 251T574 242Q695 182 800 221V440H0Z');
+    const near=path('primary','M0 305Q148 214 334 299T622 310Q726 275 800 273V440H0Z');
+    const tree=(x,y,s)=>place(x,y,s,path('primary','M-24-46 0-112 24-46H14L34-15H-34L-14-46Z')+line('on-tonal','M0-62V0',4));
+    const grove=tree(262,271,.54)+tree(218,285,.85)+tree(573,274,.78)+tree(598,280,.45);
+    const water=rect('secondary-container',0,258,800,182)+line('secondary','M90 304h81m-45 32h122m231-47h108m33 22h42m-326 36h57m153 33h80',2)+
+      '<g opacity=".7">'+repeat(5,i=>rect('tertiary',sunX-43+i*4+(i%2)*14,270+i*13,82-i*10,3,1.5))+'</g>';
+    const boat=place(sunX>400?288+type*11:510-type*10,293,.9,
+      path('primary','M-42-1H42L26 16H-28Z')+path('container','M-32-8-1-69V-8Z')+path('tertiary','M6-51 36-8H6Z')+line('on-tonal','M2-71V-5',3));
+    const ink='on-tonal', shade='tonal';
+    const sill=rect(shade,0,363,800,77)+rect(ink,0,356,800,9);
+    const cup=place(542,309,1,line('tertiary','M45 10h10a13 13 0 1 1 0 26H44',7)+path('tertiary','M0 0H51V27Q51 48 31 48H20Q0 48 0 27Z')+rect('container',-12,46,80,6,3));
+    const plant=place(196,356,1, path('primary','M0-52Q-58-52-54-108Q-6-105 0-52M-1-44Q2-105 55-89Q49-38-1-44')+line(ink,'M0-22V-89',4)+path('tertiary','M-32-52H32L24 0H-24Z')+rect('tertiary-container',-36,-53,72,10,4));
+    const lantern=(x,y,s)=>place(x,y,s,'<g class="scene-night"><circle r="53" fill="var(--md-tertiary)" opacity=".14"/></g>'+line(ink,'M-15-31V-42a15 15 0 0 1 30 0V-31',4)+rect('tertiary',-22,-33,44,64,12)+rect(ink,-26,-36,52,10,4)+rect(ink,-26,26,52,10,4)+rect('tertiary-container',-8,-17,16,34,8));
+    const frame=rect(shade,0,0,87,440)+rect(shade,713,0,87,440)+rect(ink,81,0,12,375)+rect(ink,707,0,12,375)+rect(ink,0,0,800,24);
+    let view;
+    switch(scene){
+      case 0: { // Cottage. The two side panes frame a winding path.
+        const jamb=155+type*14;
+        view=land+grove+near+path(shade,'M352 275Q495 267 389 308T480 383H344Q270 339 378 303T352 275')+
+          frame+line(ink,'M'+jamb+' 0V356M'+(800-jamb)+' 0V356M88 66H712',9)+sill+plant+cup;
+        break;
+      }
+      case 1: // Lighthouse lantern room, with the curved balcony below.
+        view=water+boat+path(shade,'M0 249 176 193 290 258H0ZM800 282 661 232 606 245 551 282Z')+
+          repeat(8,i=>rect(ink,46+100*i,306+Math.round(33*Math.sin(i*Math.PI/7)),8,110))+
+          line(ink,'M0 296Q400 384 800 296M0 337Q400 425 800 337',9)+
+          path(shade,'M0 360Q400 471 800 360V440H0ZM0 0H800V67Q400-10 0 67Z')+
+          line(ink,'M0 360Q400 471 800 360M0 67Q400-10 800 67M131 49 86 382M669 49 714 382',14);
+        break;
+      case 2: // Apartment above the skyline.
+        view=rect(shade,0,267,800,100)+repeat(8,i=>{
+          const top=172+(i*71+variant*19)%107;
+          return place(24+i*96,top,1,rect(i%2?'tonal':'secondary-container',0,0,83,214)+
+            rect(ink,0,-5,83,7)+repeat(12,j=>rect((j*7+i+type)%5<2?'tertiary':'container',12+j%3*22,17+Math.floor(j/3)*28,13,17,2)));
+        })+frame+line(ink,'M279 0V356M521 0V356',11)+sill+plant+cup;
+        break;
+      case 3: { // Tent flaps pulled apart at the ties.
+        const gap=157-type*17;
+        const left=[338,360,349,367][type], right=800-left;
+        view=water+path(shade,'M0 258 245 239 320 258ZM800 258 571 241 532 258Z')+tree(275,253,.48)+tree(244,253,.72)+tree(565,249,.57)+path(shade,'M0 340Q205 309 411 350T800 313V440H0Z')+
+          path('tertiary-container','M0 0H400Q'+(315-gap)+' 290 0 365ZM800 0H400Q'+(485+gap)+' 290 800 365Z')+
+          path('primary','M0 0H'+left+'Q255 191 81 288L117 440H0ZM800 0H'+right+'Q545 191 719 288L683 440H800Z')+
+          line(ink,'M383 0Q255 207 81 288M417 0Q545 207 719 288M0 263 81 288M800 263 719 288',8)+
+          path('secondary-container','M0 440V367Q400 445 800 367V440Z')+lantern(type<2?186:615,346,1.13);
+        break;
+      }
+      case 4: // Looking out past a small landing on the island.
+        view=water+boat+path(shade,'M0 268 101 199 226 268ZM800 273 669 211 569 273Z')+
+          path('primary','M0 287Q202 307 251 440H0ZM800 304Q601 319 562 440H800Z')+
+          tree(120,334,1.85)+tree(196,371,1.2)+tree(682,352,2)+
+          path('tertiary-container','M349 327H451L552 440H248Z')+
+          line('tertiary','M339 340H461M322 358H478M300 383H500M272 414H528',5)+
+          line(ink,'M331 322V363M469 322V363M258 361V440M542 361V440',18);
+        break;
+      case 5: // On the bridge. Both rails follow the same vanishing point.
+        view=water+path(shade,'M0 300Q300 184 508 245T800 198V270H0Z')+tree(245,266,.6)+tree(270,265,.39)+tree(563,262,.66)+
+          path('tertiary-container','M355 263H445L621 440H179Z')+
+          line('tertiary','M339 281H461M320 303H480M291 334H509M250 378H550',5)+
+          repeat(4,i=>{const d=[58,88,139,229][i];return line(ink,'M'+(400-d)+' '+(237-d*.21)+'v'+d*1.32+'M'+(400+d)+' '+(237-d*.21)+'v'+d*1.32,5+i*4);})+
+          line(ink,'M0 152 344 225M456 225 800 152M0 377 344 256M456 256 800 377',10)+
+          lantern(171,159,.9)+lantern(629,159,.9);
+        break;
+      case 6: // Windmill loft, viewed through an arched opening.
+        view=land+grove+near+path(shade,'M392 281 543 440H356ZM394 281 94 440H237ZM406 281 681 440H800Z')+
+          path('secondary-container','M0 0H800V440H0ZM147 440V225C147-34 653-34 653 225V440Z','fill-rule="evenodd"')+
+          line(ink,'M147 441V225C147-34 653-34 653 225V441',13)+
+          place(150,99,1,'<g transform="rotate('+(12+type*12)+')">'+repeat(4,i=>'<g transform="rotate('+i*90+')">'+path('primary','M0-22V-171H33V-51Z')+line(ink,'M0 0V-178',6)+'</g>')+'</g>'+disc('tertiary',0,0,19))+
+          rect(shade,0,399,800,41)+rect(ink,0,392,800,10);
+        break;
+      default: // Courtyard veranda, with hanging lamps and stone steps.
+        view=land+grove+path('primary','M0 286Q400 221 800 286V440H0Z')+
+          repeat(4,i=>rect('container',377-i*15+(i%2?19:-19),267+Math.pow(i,1.5)*16,48+i*30,10+i*4,12))+
+          rect(shade,0,361,800,79)+rect(ink,0,360,800,8)+
+          path(ink,'M0 0H800V84L670 46H130L0 84Z')+rect(ink,94,35,26,327)+rect(ink,680,35,26,327)+
+          line(ink,'M190 36V110M610 36V110',4)+lantern(190,137,1)+lantern(610,137,1)+plant;
+    }
+    return sky+distance+view;
+  }
+
+  function aperture(geometry, family){
+    // Keep parent reflections, nested rotations, and the original negative
+    // spaces. Bounds come from the attached SVG, including future variants.
+    const reflected=geometry.children.length===1 && geometry.firstElementChild.matches('g');
+    const base=reflected?geometry.firstElementChild:geometry;
+    const motif=base.querySelector(':scope > g');
+    const b=motif.getBBox(), cx=b.x+b.width/2, cy=b.y+b.height/2;
+    const scale=Math.min(580/(b.width+20),380/(b.height+20));
+    const shape=motif.cloneNode(true);
+    shape.removeAttribute('transform');
+    for(const part of shape.querySelectorAll('[class]')){
+      const role=part.getAttribute('class');
+      if(role==='cover-line' || (role==='cover-warm' && part.matches('circle') && Number(part.getAttribute('r'))<36 && family!==3)){part.remove();continue;}
+      part.removeAttribute('class');
+      if(role.startsWith('cover-band')){
+        part.setAttribute('fill','none');part.setAttribute('stroke','white');
+        part.setAttribute('stroke-linecap','round');
+        part.setAttribute('stroke-width',role==='cover-band'?24:32);
+      }else part.setAttribute('fill',role==='cover-base'?'black':'white');
+    }
+    const mirror=reflected?-1:1;
+    const transform='translate(400 220) scale('+scale*mirror+' '+scale+') translate('+(-cx)+' '+(-cy)+')';
+    const defs='<defs><mask id="view-aperture" maskUnits="userSpaceOnUse" x="0" y="0" width="800" height="440"><g transform="'+transform+'">'+shape.outerHTML+'</g></mask></defs>';
+    // Receding cut paper, with a different vanishing point for each motif.
+    const plane=(color,s,dx,dy)=>'<g transform="translate('+(400*(1-s)+dx)+' '+(220*(1-s)+dy)+') scale('+s+')"><rect width="800" height="440" fill="var(--md-'+color+')" mask="url(#view-aperture)"/></g>';
+    const dx=(family%2?1:-1)*mirror, dy=family%3-1;
+    const disc=(x,y,r,color)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="var(--md-'+color+')"/>';
+    return defs+disc(400,220,630,'low')+disc(52,492,246,'secondary-container')+disc(762,-66,205,'tertiary-container')+
+      plane('tonal',1.48,-dx*34,14)+plane('primary',1.12,0,0)+plane('secondary-container',1,dx*4,dy*5)+
+      '<g mask="url(#view-aperture)">'+disc(400-dx*140,228,153,'secondary')+
+      '<path fill="var(--md-tertiary-container)" d="M0 361 800 93V440H0Z"/>'+
+      '<path fill="var(--md-tertiary)" d="M0 403 800 173V440H0Z"/>'+
+      plane('tonal',.76,dx*24,dy*24)+plane('primary',.60,dx*42,dy*28)+
+      plane('container',.44,dx*51,dy*30)+disc(400+dx*51,220+dy*30,22,'tertiary')+'</g>';
+  }
+
+  function enter(button,article,controller){
+    closeSplit?.();controller?.stop();
+    const landscape=document.documentElement.dataset.coverStyle==='landscape';
+    box.classList.add('is-inside');
+    box.querySelector('.layers-close').setAttribute('aria-label','退出画中视角');
+    box.setAttribute('aria-label','走进画里 · '+article.title);
+    const scene=element('button','inside-view');
+    scene.type='button';
+    scene.innerHTML=article.cover;
+    const cover=scene.firstElementChild, svg=cover.querySelector('svg');
+    const picture=svg.cloneNode(false);
+    picture.setAttribute('viewBox','0 0 800 440');
+    picture.setAttribute('preserveAspectRatio','xMidYMid meet');
+    cover.append(picture);
+    scene.insertAdjacentHTML('beforeend','<span aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h15l-4-4m5 10H5l4 4"/></svg></span>');
+    paper.replaceChildren(scene);
+    opener=button;
+    box.showModal();
+    const group=svg.querySelector(landscape?'.cover-landscape':'.cover-geometry');
+    picture.innerHTML=landscape?vista(group):aperture(group,article.motif);
+    const center=group.querySelector(landscape?'.scene-subject':':scope > g').getBoundingClientRect();
+    const rect=svg.getBoundingClientRect();
+    svg.style.transformOrigin=(center.left+center.width/2-rect.left)+'px '+(center.top+center.height/2-rect.top)+'px';
+    let inPicture=false;
+    function change(){
+      inPicture=!inPicture;
+      scene.setAttribute('aria-label',inPicture?'回看封面':'走进画里');
+      scene.classList.toggle('in-picture',inPicture);
+    }
+    scene.addEventListener('click',change);
+    change();
+  }
+
   function compare(art, article, controller) {
     if (!window.SoyoAppearance || !window.CSS?.supports('clip-path','inset(0)')) return;
     const button=element('button','gallery-compare');
@@ -258,6 +429,13 @@
     button.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path fill="currentColor" d="M12 3a9 9 0 0 1 0 18Z"/></svg>';
     const strip=element('div','gallery-compare-strip');
     if(typeof box.showModal==='function'){
+      const portal=element('button','gallery-portal');
+      portal.type='button';
+      portal.setAttribute('aria-haspopup','dialog');
+      portal.setAttribute('aria-label','走进画里 · '+article.title);
+      portal.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v16H7a2 2 0 0 1-2-2v-3M2 12h11m-4-4 4 4-4 4M18 21h3"/></svg>';
+      portal.addEventListener('click',e=>{e.stopPropagation();enter(portal,article,controller);});
+      strip.append(portal);
       const separate=element('button','gallery-disassemble');
       separate.type='button';
       separate.setAttribute('aria-label','拆解插画 · '+article.title);
@@ -395,7 +573,7 @@
   }, {passive:true});
   stage.addEventListener('touchcancel', () => { touch = null; }, {passive:true});
   document.addEventListener('soyo-appearance-before-change',()=>{dismiss();closeSplit?.();controllers.forEach(c=>c.stop());});
-  document.addEventListener('soyo-appearance-change',()=>controllers.forEach(c=>c.refresh()));
+  document.addEventListener('soyo-appearance-change',event=>{if(event.detail?.reason!=='preview')controllers.forEach(c=>c.refresh());});
   reduced.addEventListener?.('change',()=>controllers.forEach(c=>c.refresh()));
   document.addEventListener('visibilitychange',()=>{if(document.hidden)controllers.forEach(c=>c.stop());});
   window.addEventListener('pagehide',()=>{dismiss();controllers.forEach(c=>c.stop());});

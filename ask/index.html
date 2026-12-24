@@ -6288,7 +6288,7 @@ button.sidebar-toggle {
   box-sizing: border-box;
   border: 1px solid var(--md-outline);
   border-radius: 14px;
-  padding: 14px;
+  padding: 14px 14px 14px 46px;
   background: var(--md-low);
   color: var(--md-text);
   font: inherit;
@@ -6537,6 +6537,33 @@ button.sidebar-toggle {
   .comments {
     transition: background-color 0.18s var(--md-ease), color 0.18s var(--md-ease);
   }
+}
+
+.search-field .nav-scene {
+  position: absolute;
+  top: calc(50% - 10px);
+  left: 14px;
+  color: var(--md-primary);
+  pointer-events: none;
+}
+
+#site-search .search-flight {
+  display: block;
+  position: fixed;
+  inset: auto;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  width: 20px;
+  height: 20px;
+  background: transparent;
+  color: var(--md-primary);
+  pointer-events: none;
+  overflow: visible;
+}
+
+.search-flight .nav-scene {
+  display: block;
 }
 
 .content-state-symbols {
@@ -7591,6 +7618,144 @@ html.appearance-open {
   .appearance-sample,
   .appearance-segments button {
     transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+  }
+}
+
+.appearance-head .trial-start {
+  width: auto;
+  margin-left: auto;
+  margin-right: 0;
+  padding: 6px 14px;
+  font-size: 13px;
+  background: var(--md-tonal);
+  color: var(--md-on-tonal);
+}
+
+.appearance-panel.is-trying > :not(.trial-bar) {
+  display: none;
+}
+
+.appearance-panel.is-trying::backdrop {
+  background: transparent;
+}
+
+.appearance-panel.is-trying {
+  inset: 0 auto 0 16px;
+  margin: auto 0;
+  padding: 12px;
+  width: 248px;
+  border-radius: 26px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.14);
+}
+
+.trial-colors,
+.trial-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.trial-bar button {
+  font-size: 13px;
+  padding: 6px 10px;
+}
+
+.trial-colors button {
+  padding: 4px;
+  display: grid;
+  place-items: center;
+  flex: 1;
+}
+
+.trial-colors span {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--chip);
+  color: #fff;
+}
+
+:root[data-theme='dark'] .trial-colors span {
+  background: var(--night-chip);
+  color: var(--night-tick);
+}
+
+.trial-colors button[aria-pressed=true] span {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 2px;
+}
+
+.trial-colors button[aria-pressed=true] span::after {
+  content: '';
+  width: 5px;
+  height: 10px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: translateY(-1px) rotate(45deg);
+}
+
+.trial-bar .appearance-hue {
+  padding: 0 6px;
+}
+
+.trial-bar [data-trial-hold] {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  background: var(--md-low);
+}
+
+.trial-bar [data-trial-save],
+.trial-bar [data-trial-hold][aria-pressed=true] {
+  color: var(--md-on-primary);
+  background: var(--md-primary);
+}
+
+.trial-bar [data-trial-save] {
+  padding: 6px 16px;
+}
+
+@media (max-width: 991px) {
+  .appearance-panel.is-trying {
+    inset: auto 0 0;
+    margin: 0 auto;
+    width: 460px;
+    padding: 8px 20px calc(10px + env(safe-area-inset-bottom));
+    border-radius: 24px 24px 0 0;
+  }
+
+  .trial-actions {
+    gap: 6px;
+  }
+
+  .trial-actions button {
+    flex: 1;
+  }
+}
+
+@media (max-height: 450px) and (min-width: 560px) {
+  .appearance-panel.is-trying {
+    width: 760px;
+  }
+
+  .trial-bar {
+    display: grid;
+    grid-template-columns: 220px 1fr 220px;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .trial-actions button {
+    flex: auto;
+  }
+}
+
+@media (forced-colors: active) {
+  .appearance-head .trial-start {
+    display: none;
   }
 }
 
@@ -9823,6 +9988,41 @@ body:has(.main-inner.index) .sidebar-blogroll {
   animation-duration: 180ms;
 }
 
+::view-transition-group(nav-record),
+::view-transition-group(nav-street),
+::view-transition-group(nav-print) {
+  animation-duration: 360ms;
+  animation-timing-function: cubic-bezier(0.23, 0.1, 0.15, 1);
+  overflow: hidden;
+  border-radius: 22px;
+}
+
+::view-transition-group(nav-record) {
+  border-radius: 50%;
+}
+
+::view-transition-old(nav-record),
+::view-transition-old(nav-street),
+::view-transition-old(nav-print) {
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: normal;
+  animation: article-page-out 150ms ease-in both;
+}
+
+::view-transition-new(nav-record),
+::view-transition-new(nav-street),
+::view-transition-new(nav-print) {
+  height: 100%;
+  object-fit: cover;
+  mix-blend-mode: normal;
+  animation: article-page-in 190ms 45ms ease-out both;
+}
+
+::view-transition-new(nav-street) {
+  animation: nav-unfold 340ms ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   @view-transition {
     navigation: none;
@@ -9844,6 +10044,18 @@ body:has(.main-inner.index) .sidebar-blogroll {
 @keyframes article-page-in {
   from {
     opacity: 0;
+  }
+}
+
+@keyframes nav-unfold {
+  from {
+    opacity: 0;
+    clip-path: inset(0 38% round 24px);
+  }
+
+  to {
+    opacity: 1;
+    clip-path: inset(0 round 24px);
   }
 }
 
@@ -11162,6 +11374,90 @@ body:has(.main-inner.index) .sidebar-blogroll {
     return rect.width > 0 && rect.height > 0 && rect.right > 0 && rect.left < innerWidth &&
       Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0) >= Math.min(40, rect.height / 2);
   };
+  const scenes = {'/archives/':['record','.record-deck'], '/map/':['street','.atlas-district'], '/gallery/':['print','.gallery-art']};
+  const quiet = matchMedia('(forced-colors: active)');
+  // Capture only the actual anchor. Never pick an icon by URL on back, reload,
+  // shortcut, or normal links in the post body.
+  let origin;
+  document.addEventListener('click', event => {
+    origin = null;
+    if (reduced.matches || quiet.matches || event.button || event.altKey || event.shiftKey || event.ctrlKey || event.metaKey) return;
+    const link = event.target.closest?.('.site-nav a[href]');
+    const target = link && url(link.href);
+    if (target && scenes[target.pathname] && !link.target && !link.hasAttribute('download')) {
+      origin = {icon:link.querySelector('.nav-scene'), href:target.href, time:performance.now()};
+    }
+  }, true);
+  function nameScene(element, scene) {
+    element.style.viewTransitionName = 'nav-' + scene;
+    named.push(element);
+  }
+  function revealScene(transition, to, receipt) {
+    const [scene, selector] = scenes[to.pathname] || [];
+    const available = () => {
+      const target=selector && document.querySelector(selector);
+      if (!target) return null;
+      const content = scene==='print' ? target.nextElementSibling?.querySelector('.gallery-portal') :
+        target.querySelector(scene==='street'?'.atlas-window':'.record-track');
+      return content ? target : null;
+    };
+    function detail(target) {
+      if (quiet.matches || reduced.matches || !visible(target) || !target.animate) return;
+      const options={duration:160,easing:'cubic-bezier(.2,0,0,1)'};
+      if (scene === 'record') {
+        const arm = target.querySelector('.record-arm');
+        arm?.animate([{transform:'rotate(-7deg)'},{transform:getComputedStyle(arm).transform}],options);
+      } else if (scene === 'street') {
+        [...target.querySelectorAll('.atlas-pane')].filter(visible).forEach((pane,i) => {
+          pane.animate([{backgroundColor:'var(--md-tertiary)'},{backgroundColor:getComputedStyle(pane).backgroundColor}],{...options,delay:Math.min(i,6)*16});
+        });
+      }
+    }
+    const target=available();
+    if (quiet.matches || !selector || (target && !visible(target))) { transition.skipTransition(); return; }
+    if (target) {
+      nameScene(target, scene);
+      transition.ready.then(reset, reset);
+      transition.finished.then(()=>detail(target),()=>{});
+      return;
+    }
+    // Streamed pages can reveal before deferred scripts draw the record,
+    // street or gallery. Let the browser navigate, then animate the live
+    // element once it exists. Never wait on the network or hide the page.
+    transition.skipTransition();
+    const {x,y,size}=receipt;
+    if (![x,y,size].every(Number.isFinite) || x<0 || y<0 || x>innerWidth || y>innerHeight || size<=0 || size>96) return;
+    const start=performance.now();
+    function ready(){
+      const el=available();
+      if(!el)return;
+      stop();
+      if(!visible(el) || quiet.matches || reduced.matches || document.hidden || !el.animate || performance.now()-start>900)return;
+      const r=el.getBoundingClientRect(), dx=x-r.left-r.width/2, dy=y-r.top-r.height/2;
+      const motion={duration:350,easing:'cubic-bezier(.2,0,.12,1)'};
+      const shift='translate('+dx+'px,'+dy+'px)';
+      const icon=document.querySelector('.site-nav a[href="'+to.pathname+'"] .nav-scene');
+      if (icon) {
+        const ghost=icon.cloneNode(true);
+        ghost.style.cssText='position:fixed;pointer-events:none;z-index:1100;margin:0;color:var(--md-primary);left:'+(x-size/2)+'px;top:'+(y-size/2)+'px;width:'+size+'px;height:'+size+'px';
+        document.body.append(ghost);
+        const move=ghost.animate([{opacity:1},{transform:'translate('+(-dx)+'px,'+(-dy)+'px) scale(3)',opacity:0}],motion);
+        move.finished.then(()=>ghost.remove(),()=>ghost.remove());
+      }
+      const clip=scene==='street'?'inset(0 38% round 22px)':scene==='record'?'circle(48%)':'inset(0 round 22px)';
+      const move=el.animate([{transform:shift+' scale('+size/Math.max(r.width,r.height)+')',clipPath:clip,opacity:0},
+        {transform:'none',clipPath:scene==='record'?'circle(73%)':'inset(0 round 22px)',opacity:1}],motion);
+      move.finished.then(()=>detail(el),()=>{});
+    }
+    const observer=new MutationObserver(ready);
+    const timer=setTimeout(stop,900);
+    function stop(){
+      observer.disconnect();clearTimeout(timer);
+      window.removeEventListener('pagehide',stop);
+    }
+    window.addEventListener('pagehide',stop);
+    observer.observe(document.body||document.documentElement,{childList:true,subtree:true});
+  }
   const homeCard = target => [...document.querySelectorAll('.index [data-article-url]')]
     .find(element => url(element.dataset.articleUrl)?.pathname === target.pathname);
   const parts = card => ({cover: card?.querySelector('.article-cover'), title: card?.querySelector('.post-title')});
@@ -11180,7 +11476,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
   // Ordinary first visits, hash links and reduced motion never get this gate.
   try {
     const receipt = JSON.parse(sessionStorage.getItem(key)), activation = navigation.activation;
-    if (!reduced.matches && receipt && receipt.to === url(location.href)?.href &&
+    if (!reduced.matches && receipt && receipt.kind !== 'scene' && receipt.to === url(location.href)?.href &&
         receipt.from === url(activation?.from?.url)?.href &&
         (!receipt.fromKey || receipt.fromKey === activation.from.key)) {
       const link = document.createElement('link');
@@ -11203,6 +11499,19 @@ body:has(.main-inner.index) .sidebar-blogroll {
     const from = url(location.href), to = url(activation?.entry?.url);
     if (reduced.matches || !from || !to || !activation || activation.navigationType === 'reload') {
       transition.skipTransition(); return;
+    }
+    const source = origin;
+    origin = null;
+    if (source?.href === to.href && from.pathname !== to.pathname && activation.navigationType === 'push' &&
+        !quiet.matches && performance.now()-source.time < 12000 && visible(source.icon) &&
+        getComputedStyle(source.icon).visibility === 'visible') {
+      const r=source.icon.getBoundingClientRect();
+      const receipt = {kind:'scene',x:r.left+r.width/2,y:r.top+r.height/2,size:r.width, from:from.href, to:to.href, fromKey:activation.from?.key};
+      try { sessionStorage.setItem(key,JSON.stringify(receipt)); }
+      catch { transition.skipTransition(); return; }
+      nameScene(source.icon, scenes[to.pathname][0]);
+      transition.finished.then(reset, reset);
+      return;
     }
     let card, kind;
     if (document.querySelector('.main-inner.index')) {
@@ -11234,10 +11543,15 @@ body:has(.main-inner.index) .sidebar-blogroll {
     if (!transition) return;
     transition.ready.catch(() => {});
     const from = url(activation?.from?.url), to = url(location.href), article = url(receipt?.article);
-    if (reduced.matches || !receipt || !from || !to || !article ||
+    if (reduced.matches || !receipt || !from || !to || (receipt.kind !== 'scene' && !article) ||
         receipt.from !== from.href || receipt.to !== to.href ||
         (receipt.fromKey && receipt.fromKey !== activation.from.key) || activation.navigationType === 'reload') {
       transition.skipTransition(); return;
+    }
+    if (receipt.kind === 'scene') {
+      if (activation.navigationType === 'push') revealScene(transition, to, receipt);
+      else transition.skipTransition();
+      return;
     }
     let card;
     if (receipt.kind === 'open' && document.querySelector('.main-inner.post') && article.pathname === to.pathname) {
@@ -11944,7 +12258,7 @@ setInterval("createtime()",250);
 <script src="/assets/d28e556435e7a90ef4c7/js/deferred-widgets.js" defer></script>
 <script src="/assets/3cc0e2b3bd6f3ec91051/js/site-account.js" defer></script>
 <dialog id="appearance-panel" class="appearance-panel" aria-labelledby="appearance-title">
-  <div class="appearance-head"><h2 id="appearance-title">外观与配色</h2><button type="button" data-appearance-close aria-label="关闭配色面板"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+  <div class="appearance-head"><h2 id="appearance-title">外观与配色</h2><button type="button" class="trial-start">实景试色</button><button type="button" data-appearance-close aria-label="关闭配色面板"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
   <fieldset class="appearance-field"><legend>外观</legend><div class="appearance-segments" data-mode-group>
     <button type="button" data-mode="system" aria-pressed="true">跟随系统</button><button type="button" data-mode="light" aria-pressed="false">浅色</button><button type="button" data-mode="dark" aria-pressed="false">深色</button>
   </div></fieldset>
@@ -12068,12 +12382,21 @@ setInterval("createtime()",250);
   </details>
   <div class="appearance-foot"><button type="button" class="appearance-reset" data-appearance-reset><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 8M4 4v6h6"/></svg>恢复默认绿色</button><span data-appearance-saved>自动保存</span></div>
   <p class="appearance-status" data-appearance-status role="status" aria-live="polite" hidden></p>
+  <section class="trial-bar" hidden aria-label="实景试色">
+    <div class="trial-colors" role="group" aria-label="主题配色"></div>
+    <div class="appearance-hue"><input id="trial-hue" aria-label="预览色相" type="range" min="0" max="359" disabled></div>
+    <div class="trial-actions">
+      <button type="button" data-trial-cancel>取消</button>
+      <button type="button" data-trial-hold aria-pressed="false">按住对照</button>
+      <button type="button" data-trial-save>确认</button>
+    </div>
+  </section>
 </dialog>
 
-<script src="/assets/2d2a4ef854ae914e0f26/js/appearance-panel.js" defer></script>
+<script src="/assets/beaa5d700162de359472/js/appearance-panel.js" defer></script>
 <dialog id="site-search" aria-labelledby="search-title" data-index-url="/assets/823a167626c62377026a/search.json" data-random-index="/assets/363c3e46c37e1deae82a/footer-garden.json">
   <header class="search-heading"><h2 id="search-title">搜索博客</h2><button type="button" data-search-close aria-label="关闭搜索">关闭</button></header>
-  <div class="search-field"><input id="search-query" type="search" maxlength="120" autocomplete="off" placeholder="搜索文章，或输入画廊、深色、随机…" aria-label="搜索文章或快捷操作" aria-describedby="search-status search-keyboard-hint"><button type="button" data-search-clear>清空</button></div>
+  <div class="search-field"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle cx="10" cy="10" r="7.5"/><path d="M15.3 15.3 21 21"/></g><g><path d="m2 10 16-8 3 8-17 5Zm10 3-5 8m5-8 5 8M7 8l2 6M15 4l3 7"/></g></svg><input id="search-query" type="search" maxlength="120" autocomplete="off" placeholder="搜索文章，或输入画廊、深色、随机…" aria-label="搜索文章或快捷操作" aria-describedby="search-status search-keyboard-hint"><button type="button" data-search-clear>清空</button></div>
   <section id="search-actions" aria-labelledby="search-actions-title" hidden>
     <div class="search-actions-heading"><h3 id="search-actions-title">快捷操作</h3><span id="search-keyboard-hint">↑ ↓ 选择 · Enter 执行</span></div>
     <div id="search-action-list">
@@ -12102,7 +12425,7 @@ setInterval("createtime()",250);
   <nav class="search-shortcuts" aria-label="继续浏览"><a href="/categories/">浏览分类</a><a href="/archives/">查看归档</a></nav>
 </dialog>
 
-<script src="/assets/58fb135a0d2bdcf06ce1/js/site-search.js" defer></script>
+<script src="/assets/b9bdc8bb8417f881c734/js/site-search.js" defer></script>
 <script class="next-config" data-name="waline" type="application/json">{"lang":"zh-cn","enable":true,"serverURL":"https://sign.262860.xyz/","cssUrl":"/assets/420f92db6af698dab82b/lib/waline/waline.css","commentCount":false,"pageview":false,"dark":"html[data-theme=\"dark\"]","locale":{"placeholder":"写下你的想法……"},"avatar":"mm","meta":["nick","mail","link"],"pageSize":6,"visitor":false,"requiredFields":[],"libUrl":"/assets/bcf9920043256148fbff/js/waline-note.js","copyright":false,"el":"#waline","comment":false,"avatarLibUrl":"/assets/bf8995a1ff8e893e13f1/js/comment-avatars.js","path":"/ask/"}</script>
 
 </body>
