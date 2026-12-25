@@ -2,10 +2,26 @@
 .visual-index [hidden] { display:none!important; }
 .index-heading, .index-toolbar, .index-status, .stamp-caption { display:flex; align-items:center; justify-content:space-between; gap:8px; }
 .index-heading { margin-bottom:26px; }
+.index-toolbar { flex-wrap:wrap }
+.index-draw { margin-top:16px; border:1px solid var(--md-outline); border-radius:22px; overflow:hidden }
+.index-draw summary { display:flex; align-items:center; padding:12px 17px; gap:10px; font-weight:600; font-size:15px; color:var(--md-primary); cursor:pointer; list-style:none }
+.index-draw summary::-webkit-details-marker { display:none }
+.index-draw summary::after { content:""; width:8px; height:8px; border-right:2px solid; border-bottom:2px solid; margin:-3px 5px 0 auto; transform:rotate(45deg) }
+.index-draw[open] summary::after { transform:rotate(225deg); margin-top:4px }
+.index-draw summary:focus-visible { outline:2px solid; outline-offset:-4px }
+.draw-body { display:grid; grid-template-columns:1fr 1fr; gap:16px; padding:4px 16px 16px; font-size:14px }
+.draw-body canvas { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; display:block; box-sizing:border-box; width:100%; height:auto; background:radial-gradient(var(--md-outline) 1px,transparent 1px) 0 0/19px 19px var(--md-low); border-radius:16px; cursor:crosshair; touch-action:none }
+.draw-actions { display:flex; gap:8px; margin-top:10px }
+.draw-actions button:disabled { opacity:.45; cursor:default }
+.draw-matches { min-width:0; display:flex; flex-direction:column; justify-content:center; gap:9px; color:var(--md-muted); overflow-wrap:anywhere }
+.draw-matches a { display:flex; align-items:center; gap:10px; color:var(--md-text); border:0; border-radius:12px; font-weight:550; line-height:1.5 }
+.draw-matches a:hover { color:var(--md-primary) }
+.draw-matches .article-cover { flex:none; width:43%; aspect-ratio:800/240; min-height:44px; background:var(--md-low); overflow:hidden; border-radius:12px }
+@container(max-width:580px) { .draw-body { grid-template-columns:1fr; gap:10px; padding:4px 12px 12px } .draw-body canvas { max-width:360px; margin:auto } }
 .visual-index h1 { margin:4px 0 0; font-size:clamp(24px,5cqi,36px); letter-spacing:-.035em; }
 .index-eyebrow { color:var(--md-primary); font-size:11px; letter-spacing:.14em; font-weight:700; }
 .visual-index h2 { margin:0; font-size:16px; letter-spacing:0; }
-.visual-index button { color:var(--md-text); background:var(--md-low); font:inherit; font-size:14px; border:none; min-height:44px; padding:0 15px; cursor:pointer; border-radius:24px; }
+.visual-index button { touch-action:manipulation; color:var(--md-text); background:var(--md-low); font:inherit; font-size:14px; border:none; min-height:44px; padding:0 15px; cursor:pointer; border-radius:24px; }
 .visual-index button:is(:hover,:focus-visible) { background:var(--md-tonal); color:var(--md-on-tonal); }
 .visual-index button:focus-visible,.index-row:focus-visible { outline:3px solid var(--md-primary); outline-offset:2px; }
 .index-modes { display:flex; background:var(--md-low); padding:3px; border-radius:28px; }

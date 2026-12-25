@@ -14,7 +14,7 @@
     const welcome=document.querySelector('.welcome-scene');
     let inView=false;
     const mobile=matchMedia('(max-width:600px)');
-    const scene=()=>document.documentElement.dataset.coverStyle==='landscape'?'lake':mobile.matches?'mobile':'orbit';
+    const scene=()=>document.documentElement.dataset.coverStyle==='bloom'?'bloom':document.documentElement.dataset.coverStyle==='landscape'?'lake':mobile.matches?'mobile':'orbit';
     const motifs=welcome?[...welcome.querySelectorAll('[data-beat]')]:[];
     let targets=[];
     function resetWelcome(){
@@ -32,6 +32,8 @@
       const n=x=>x.toFixed(3);
       for(const part of targets){
         switch(part.dataset.beat){
+          case 'leaf':part.style.transform='rotate('+n(5*mid)+'deg)';break;
+          case 'petals':part.style.transform='rotate('+n(8*high)+'deg) scale('+n(1+bass*.12)+')';break;
           case 'water':part.style.transform='scale('+n(1+bass*.22)+','+n(1+bass*.32)+')';break;
           case 'ripple':part.style.transform='scaleX('+n(1+high*.15)+')';part.style.opacity=n(.46+high*.54);break;
           case 'glint':part.style.opacity=n(Math.min(1,Math.max(0,high-.12)*1.9));break;

@@ -36,7 +36,7 @@
   };
   let custom = null;
   const coverKey = 'soyo-cover-style';
-  const validCover = value => ['geometry', 'landscape'].includes(value) ? value : 'geometry';
+  const validCover = value => ['geometry', 'landscape', 'bloom'].includes(value) ? value : 'geometry';
   let coverStyle = 'geometry';
   const seasonKey = 'soyo-season';
   const validSeason = value => ['auto','spring','summer','autumn','winter','off'].includes(value) ? value : 'auto';

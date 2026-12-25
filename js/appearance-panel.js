@@ -262,7 +262,7 @@
   function prepare(event) {
     cancel();const change=event.detail;
     if(change?.reason!=='mode' || !['light','dark'].includes(change.from) || change.from===change.to || document.hidden || reduced.matches || forced.matches || print.matches) return;
-    const style=change.coverStyle==='landscape'?'landscape':'geometry',run={items:[],animations:[],change,style};current=run;
+    const style=change.coverStyle||'geometry',run={items:[],animations:[],change,style};current=run;
     try {
       const candidates=[...document.querySelectorAll('.article-cover:not([data-cover-preview]), .article-entry-cover > .article-cover[data-cover-preview]:not(.bookmark-reveal)')].map(cover=>{
         const rect=cover.getBoundingClientRect(),width=Math.max(0,Math.min(innerWidth,rect.right)-Math.max(0,rect.left)),height=Math.max(0,Math.min(innerHeight,rect.bottom)-Math.max(0,rect.top));
@@ -272,7 +272,15 @@
       for(const {cover} of candidates){
         const svg=cover.querySelector('svg:not([data-cover-interlude])'),group=svg?.querySelector('.cover-'+(cover.dataset.coverPreview || style));
         if(!group || getComputedStyle(group).display==='none')continue;
-        const ghost=svg.cloneNode(true),originals=[svg,...svg.querySelectorAll('*')],copies=[ghost,...ghost.querySelectorAll('*')];
+        const ghost=svg.cloneNode(false);
+        // Clone only the visible illustration and its enclosing crop transforms.
+        let layer=group.cloneNode(true);
+        for(let parent=group.parentElement;parent!==svg;parent=parent.parentElement){
+          const container=parent.cloneNode(false);container.append(layer);layer=container;
+        }
+        ghost.append(layer);
+        const originals=[svg,group,...group.querySelectorAll('*')],active=ghost.querySelector('.cover-'+(cover.dataset.coverPreview || style));
+        const copies=[ghost,active,...active.querySelectorAll('*')];
         // Resolve the OLD palette now, before root tokens change. Freeze only
         // paint, retaining SVG transforms, cropping and cutouts verbatim.
         originals.forEach((node,i)=>{const css=getComputedStyle(node);paint.forEach(name=>copies[i].style.setProperty(name,css.getPropertyValue(name)));copies[i].removeAttribute('id');});
@@ -302,6 +310,10 @@
           item.group.querySelectorAll(incoming).forEach(node=>animate(run,node,[{opacity:0,transform:'translateY(18px)'},{opacity:0,transform:'translateY(18px)',offset:.25},{opacity:1,transform:'translateY(0)'}],{easing:'ease-in-out'}));
           item.lights.forEach(({node,fill})=>animate(run,node,[{fill},{fill:getComputedStyle(node).fill}],{delay:260,duration:260,fill:'backwards'}));
           item.glows.forEach(({node,opacity})=>animate(run,node,[{opacity},{opacity:getComputedStyle(node).opacity}],{delay:260,duration:260,fill:'backwards'}));
+        }else if(item.group.matches('.cover-bloom')){
+          const open=run.change.to==='light';
+          item.group.querySelectorAll('.fl-head').forEach(node=>animate(run,node,
+            [{transform:open?'scale(.84) rotate(-9deg)':'scale(1.12) rotate(8deg)'},{transform:'none'}]));
         }else{
           const old=item.ghost.querySelector('.cover-geometry');
           animate(run,old,[{transform:'translateY(0)'},{transform:'translateY(-7px)'}]);

@@ -33,6 +33,9 @@
         const far=mode==='dark'?primary:secondary, near=mode==='dark'?secondary:warm;
         const sun=mode==='dark'?`<g transform="translate(664 28) scale(${aspect} 1)"><path d="M5-12a13 13 0 1 0 9 22 15 15 0 0 1-9-22Z"/></g>`:`<ellipse cx="664" cy="28" rx="${12*aspect}" ry="12"/>`;
         art=`<path fill="${sky}" d="M0 0h800v100H0z"/><path fill="${far}" d="M0 89 123 26 263 83 425 21 582 86 724 39 800 78v22H0z"/><path fill="${near}" d="M0 95 182 55 334 89 513 47 667 91 800 62v38H0z"/><g fill="${warm}">${sun}${mode==='dark'&&!simple?'<circle cx="286" cy="22" r="2"/><circle cx="572" cy="17" r="1.6"/>':''}</g>`;
+      } else if(style==='bloom'){
+          art='<path fill="'+primary+'" d="M0 0h800v100H0z"/><path fill="'+secondary+'" d="M0 0Q140 0 151 100Q15 104 0 0M210 100Q237-2 395 0Q329 96 210 100M427 0Q556-3 600 100Q464 94 427 0M690 100Q708 22 800 0V100Z"/>'+
+            [175,415,651].map(x=>'<g transform="translate('+x+' 50) scale('+aspect+' 1)" fill="'+warm+'"><path d="M0 0Q-76-65-6-66Q40-52 0 0Q68-66 66-4Q58 38 0 0Q68 66 4 66Q-46 59 0 0Q-59 66-66 6Q-63-45 0 0"/><circle fill="'+primary+'" r="17"/></g>').join('');
       } else {
         const ring=simple?49:57;
         art=`<path fill="${primary}" d="M0 0h800v100H0z"/><path fill="${secondary}" d="M0 0h116v100H0zM448 0h162L448 100z"/><ellipse fill="${warm}" cx="225" cy="50" rx="${91*aspect}" ry="91"/><ellipse fill="${primary}" cx="225" cy="50" rx="${ring*aspect}" ry="${ring}"/><path fill="${warm}" d="M335 100V0h104zM674 0h126v100A126 100 0 0 1 674 0z"/>`;

@@ -34,6 +34,10 @@
     }
     // Keep cutouts and nested SVG transforms together. Tiles, petals and paper
     // pieces can move individually; rings/portals move as coherent motifs.
+    for(const head of art.querySelectorAll('.fl-head')){
+      motion.push(head);
+      control('bloom','petals',[head],[head],'轻拨花叶');
+    }
     let base=geometry;
     if(base.children.length===1 && base.firstElementChild.tagName.toLowerCase()==='g')base=base.firstElementChild;
     const forms=[...base.children].filter(e=>e.tagName.toLowerCase()==='g');
@@ -84,7 +88,10 @@
       // One finite response per activation, never an idle loop or queued spins.
       animations=item.parts.map((part,i)=>{
         let frames,duration;
-        if(item.kind==='wind'){part.style.transformOrigin='0px 0px';frames=[{transform:'rotate(0deg)'},{transform:'rotate(90deg)'}];duration=1100;}
+        if(item.kind==='petals'){
+          frames=[{transform:'none'},{transform:'rotate(-9deg) scale(1.07)',offset:.38},{transform:'rotate(3deg)',offset:.76},{transform:'none'}];duration=930;
+        }
+        else if(item.kind==='wind'){part.style.transformOrigin='0px 0px';frames=[{transform:'rotate(0deg)'},{transform:'rotate(90deg)'}];duration=1100;}
         else if(item.kind==='water'){frames=[{transform:'translateX(0)'},{transform:'translateX(9px)',offset:.45},{transform:'translateX(0)'}];duration=1000;}
         else {const box=part.getBBox();part.style.transformOrigin=`${box.x+box.width/2}px ${box.y+box.height/2}px`;const sign=i%2?-1:1;frames=[{transform:'translate(0,0) rotate(0deg)'},{transform:`translate(${sign*7}px,${(i%3-1)*5}px) rotate(${sign*(item.parts.length>1?7:13)}deg)`,offset:.44},{transform:'translate(0,0) rotate(0deg)'}];duration=800;}
         return part.animate(frames,{duration,easing:'cubic-bezier(.22,.7,.2,1)'});
@@ -92,7 +99,7 @@
       Promise.allSettled(animations.map(a=>a.finished)).then(()=>{if(ticket!==revision)return;animations.forEach(a=>a.cancel());animations=[];item.button.removeAttribute('aria-disabled');});
     }
     function refresh(){
-      stop();const style=document.documentElement.dataset.coverStyle==='landscape'?'landscape':'geometry';
+      stop();const style=document.documentElement.dataset.coverStyle||'geometry';
       controls.forEach(item=>{
         item.button.hidden=item.style!==style;
         item.button.removeAttribute('aria-pressed');
@@ -138,8 +145,8 @@
       handle.value=depth.value;
       frame.style.setProperty('--ridge',(4*(1-t))+'%');
       frame.style.setProperty('--shade',4*t*(1-t));
-      frame.dataset.flat=t===0?'geometry':t===1?'landscape':'';
-      const description='形色 '+(100-depth.valueAsNumber)+'%，山海 '+depth.value+'%';
+      frame.dataset.flat=t===0?frame.dataset.left:t===1?frame.dataset.right:'';
+      const description=names[frame.dataset.left]+' '+(100-depth.valueAsNumber)+'%，'+names[frame.dataset.right]+' '+depth.value+'%';
       for(const range of [handle,depth])range.setAttribute('aria-valuetext',description);
       return;
     }
@@ -179,7 +186,7 @@
   document.addEventListener('visibilitychange',cancelSpread);
   function layers(button,article,controller){
     closeSplit?.();controller?.stop();
-    const style=document.documentElement.dataset.coverStyle==='landscape'?'landscape':'geometry';
+    const style=document.documentElement.dataset.coverStyle||'geometry';
     paper.innerHTML=article.cover;
     const cover=paper.firstElementChild, svg=cover.querySelector('svg');
     cover.dataset.coverPreview=style;
@@ -196,6 +203,9 @@
       const ground=[...setting.children],front=children.slice(children.indexOf(subject)+1);
       // Keep doors/windows, sails and trees in their original coordinate systems.
       slices=[sky,[ground[0]],ground.slice(1),[subject,...front]];
+    }else if(style==='bloom'){
+      const field=art.querySelector('.fl-field');
+      slices=[[...field.querySelectorAll(':scope > path')],[field.lastElementChild],[art.querySelector('.fl-stalk')],[art.querySelector('.fl-bouquet')]];
     }else{
       // Distribute the motif's paths in paint order. Retain parent transforms on
       // each slice, including mirrored layouts and rotations of individual tiles.
@@ -226,26 +236,41 @@
   }
   // Both faces use the same local, undistorted 800×240 view box. Vary
   // the visible fraction of every vertical pleat with one shared mask.
+  const names={geometry:'形色',landscape:'山海',bloom:'花信'};
   function lenticular(button,article,controller){
     closeSplit?.();controller?.stop();
     const frame=element('div','pleated-cover');
-    for(const style of ['geometry','landscape']){
-      const layer=element('div','pleat-'+style);
-      layer.innerHTML=article.cover;
-      const cover=layer.firstElementChild;
-      cover.dataset.coverPreview=style;
-      cover.querySelector(style==='geometry'?'.cover-landscape':'.cover-geometry').remove();
-      frame.append(layer);
+    const faces=Object.keys(names);
+    let start=document.documentElement.dataset.coverStyle==='bloom'?2:0;
+    function pair(){
+      const left=faces[start],right=faces[(start+1)%3];
+      frame.dataset.left=left;frame.dataset.right=right;
+      frame.replaceChildren();
+      for(const style of [left,right]){
+        const layer=element('div','pleat-'+style);
+        layer.innerHTML=article.cover;
+        const cover=layer.firstElementChild;
+        cover.dataset.coverPreview=style;
+        const svg=cover.querySelector('svg');
+        svg.replaceChildren(svg.querySelector('.cover-'+style));
+        frame.append(layer);
+      }
+      handle.setAttribute('aria-label','左右滑动切换'+names[left]+'和'+names[right]);
+      frame.append(handle);
+      box.querySelector('.layers-fold').setAttribute('aria-label','显示'+names[left]);
+      box.querySelector('.layers-expand').setAttribute('aria-label','显示'+names[right]);
+      swap.setAttribute('aria-label','换一组，'+names[right]+'和'+names[faces[(start+2)%3]]);
     }
     const handle=element('input','pleat-drag');
     handle.type='range';handle.min=0;handle.max=100;handle.value=50;
-    handle.setAttribute('aria-label','左右滑动切换形色和山海');
-    frame.append(handle);paper.replaceChildren(frame);
+    const swap=element('button','lens-swap');
+    swap.type='button';
+    swap.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"><path d="M3 9h17l-5-5M21 15H4l5 5"/></svg>';
+    swap.onclick=()=>{cancelSpread();start=(start+1)%3;pair();unfold(50);};
+    pair();paper.replaceChildren(frame,swap);
     box.classList.add('is-pleated');
     box.setAttribute('aria-label','双面光栅画 · '+article.title);
-    for(const [icon,label] of [['fold','显示形色'],['expand','显示山海']]){
-      box.querySelector('.layers-'+icon).setAttribute('aria-label',label);
-    }
+
     depth.setAttribute('aria-label','光栅视角');
     handle.oninput=()=>{cancelSpread();unfold(handle.value);};
     opener=button;
@@ -387,9 +412,20 @@
       plane('container',.44,dx*51,dy*30)+disc(400+dx*51,220+dy*30,22,'tertiary')+'</g>';
   }
 
+  // A visitor at stem height looks up through the same botanical species.
+  function canopy(source){
+    const head=source.querySelector('.fl-head').outerHTML;
+    const petal=(x,y,a,k)=>'<g transform="translate('+x+' '+y+') rotate('+a+') scale('+k+')">'+head+'</g>';
+    return '<path class="fl-fade" d="M0 440V93Q155 94 351 440Q551 235 800 206V440Z"/>'+
+      '<circle class="fl-sun scene-day" cx="449" cy="138" r="59"/><path class="fl-sun scene-night" d="M474 73a63 63 0 1 0 36 108 68 68 0 0 1-36-108Z"/>'+
+      '<path class="fl-stem" style="stroke-width:13" d="M160 111Q301 362 249 448M687 162Q572 293 610 468M472 447Q321 426 340 285"/>'+
+      '<path class="fl-leaf" d="M296 477Q-14 427 4 233Q263 236 296 477M603 421Q688 253 822 280L812 441Z"/>'+
+      petal(139,81,-30,2.4)+petal(706,168,22,1.84)+petal(346,352,-12,1.22)+
+      '<path class="fl-petal" d="M511 264Q430 244 466 217Q486 206 511 264Q515 196 546 204Q573 225 511 264Q554 256 545 276Q531 301 511 264Q502 303 480 286Q463 269 511 264Z"/>';
+  }
   function enter(button,article,controller){
     closeSplit?.();controller?.stop();
-    const landscape=document.documentElement.dataset.coverStyle==='landscape';
+    const style=document.documentElement.dataset.coverStyle||'geometry',landscape=style==='landscape';
     box.classList.add('is-inside');
     box.querySelector('.layers-close').setAttribute('aria-label','退出画中视角');
     box.setAttribute('aria-label','走进画里 · '+article.title);
@@ -405,9 +441,9 @@
     paper.replaceChildren(scene);
     opener=button;
     box.showModal();
-    const group=svg.querySelector(landscape?'.cover-landscape':'.cover-geometry');
-    picture.innerHTML=landscape?vista(group):aperture(group,article.motif);
-    const center=group.querySelector(landscape?'.scene-subject':':scope > g').getBoundingClientRect();
+    const group=svg.querySelector('.cover-'+style);
+    picture.innerHTML=style==='bloom'?canopy(group):landscape?vista(group):aperture(group,article.motif);
+    const center=group.querySelector(style==='bloom'?'.fl-bouquet':landscape?'.scene-subject':':scope > g').getBoundingClientRect();
     const rect=svg.getBoundingClientRect();
     svg.style.transformOrigin=(center.left+center.width/2-rect.left)+'px '+(center.top+center.height/2-rect.top)+'px';
     let inPicture=false;

@@ -39,7 +39,7 @@
   };
   let custom = null;
   const coverKey = 'soyo-cover-style';
-  const validCover = value => ['geometry', 'landscape'].includes(value) ? value : 'geometry';
+  const validCover = value => ['geometry', 'landscape', 'bloom'].includes(value) ? value : 'geometry';
   let coverStyle = 'geometry';
   const seasonKey = 'soyo-season';
   const validSeason = value => ['auto','spring','summer','autumn','winter','off'].includes(value) ? value : 'auto';
@@ -4396,12 +4396,14 @@ header.header {
   vertical-align: -5px;
 }
 
-.nav-scene > g:last-child,
+.nav-scene > g:not(:first-child),
+:root[data-cover-style='bloom'] .nav-scene > g:first-child,
 :root[data-cover-style='landscape'] .nav-scene > g:first-child {
   display: none;
 }
 
-:root[data-cover-style='landscape'] .nav-scene > g:last-child {
+:root[data-cover-style='landscape'] .nav-scene > g:nth-child(2),
+:root[data-cover-style='bloom'] .nav-scene > g:last-child {
   display: inline;
 }
 
@@ -6175,6 +6177,105 @@ button.sidebar-toggle {
   }
 }
 
+.post-body > [data-heading-merged] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  padding: 0;
+  border: 0;
+  margin: 0;
+  scroll-margin-block-start: 210px;
+}
+
+.post-body > [data-heading-merged] .headerlink {
+  display: none;
+}
+
+.post .post-header-bookmarked .post-title {
+  font-size: clamp(26px, 3.1vw, 40px);
+  font-weight: 740;
+  letter-spacing: -0.025em;
+  line-height: 1.31;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  margin: 0;
+}
+
+.post .post-header-bookmarked .post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 18px;
+  margin-top: 10px;
+  justify-content: flex-start;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--md-text);
+}
+
+.post .post-header-bookmarked .post-meta-item {
+  margin: 0;
+  display: inline-flex;
+  gap: 5px;
+  align-items: baseline;
+  flex-wrap: wrap;
+}
+
+.post .post-header-bookmarked .post-meta-item[hidden],
+.post .post-header-bookmarked .post-meta-item::before,
+.post .post-header-bookmarked .post-meta-item::after {
+  display: none;
+}
+
+.post .post-header-bookmarked .post-meta-item-icon {
+  margin: 0;
+  color: var(--md-primary);
+}
+
+.post .post-header-bookmarked .post-meta-item-text {
+  color: var(--md-muted);
+}
+
+.post .post-header-bookmarked .post-meta-break {
+  display: block;
+  flex-basis: 100%;
+  order: 1;
+  height: 0;
+}
+
+.post .post-header-bookmarked .post-meta-item:has([itemprop="dateModified"],.fa-file-word),
+.post .post-header-bookmarked [data-statistic] {
+  order: 2;
+  color: var(--md-muted);
+  font-size: 12px;
+}
+
+.post .post-header-bookmarked .post-meta-item:has([itemprop="dateModified"],.fa-file-word) .post-meta-item-icon,
+.post .post-header-bookmarked [data-statistic] .post-meta-item-icon {
+  color: inherit;
+}
+
+@media (max-width:600px) {
+  .post .post-header-bookmarked .post-meta-item:has([itemprop="dateModified"]) .post-meta-item-text {
+    display: inline;
+  }
+
+  .post .post-header-bookmarked .post-meta {
+    font-size: 13px;
+    column-gap: 12px;
+  }
+
+  .post .post-header-bookmarked .post-meta-item:has([itemprop="dateCreated"],[itemprop="about"]) .post-meta-item-text {
+    display: none;
+  }
+
+  .post .post-header-bookmarked .post-title {
+    font-size: clamp(23px,6.6vw,29px);
+  }
+}
+
 .theme-control {
   display: flex;
   align-items: center;
@@ -7328,8 +7429,24 @@ html.appearance-open {
 
 .cover-style-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+@media (max-width: 400px) {
+  .appearance-panel .cover-style-grid .cover-style-choice {
+    padding: 5px;
+    border-radius: 14px;
+  }
+
+  .cover-style-grid .cover-style-name {
+    padding: 6px 1px 0;
+    gap: 0;
+  }
+
+  .cover-style-grid .cover-style-description {
+    padding: 2px 1px;
+  }
 }
 
 .appearance-panel .cover-style-choice {
@@ -9476,6 +9593,79 @@ body:has(.main-inner.index) .sidebar-blogroll {
   opacity: 1;
 }
 
+.cover-bloom,
+.decor-bloom,
+.signature-bloom,
+.label-bloom,
+.pass-bloom,
+.rail-bloom,
+.diptych-bloom,
+.gp-bloom,
+.welcome-scene .welcome-bloom {
+  display: none;
+}
+
+:root[data-cover-style='bloom'] .article-cover:not([data-cover-preview]) .cover-geometry,
+.article-cover[data-cover-preview='bloom'] .cover-geometry,
+:root[data-cover-style='bloom'] :is(.decor-geometry,.signature-geometry,.label-geometry,.pass-forms,.rail-blocks,.diptych-paper,.gp-forms,.welcome-orbit,.welcome-mobile) {
+  display: none;
+}
+
+:root[data-cover-style='bloom'] .article-cover:not([data-cover-preview]) .cover-bloom,
+.article-cover[data-cover-preview='bloom'] .cover-bloom,
+:root[data-cover-style='bloom'] :is(.decor-bloom,.signature-bloom,.label-bloom,.pass-bloom,.rail-bloom,.diptych-bloom,.gp-bloom,.welcome-bloom) {
+  display: inline;
+}
+
+.fl-leaf {
+  fill: color-mix(in srgb,var(--md-primary) 54%,var(--md-tonal));
+}
+
+.fl-water {
+  fill: var(--md-secondary-container);
+}
+
+.fl-fade {
+  fill: var(--md-tonal);
+}
+
+.fl-stem,
+.fl-vein {
+  stroke: var(--md-primary);
+  stroke-width: 4;
+  fill: none;
+}
+
+.fl-vein {
+  stroke: var(--md-low);
+  stroke-width: 2;
+}
+
+.fl-petal {
+  fill: var(--cover-ink,var(--md-secondary));
+}
+
+.fl-bud {
+  fill: color-mix(in srgb,var(--cover-ink,var(--md-secondary)) 50%,var(--md-container));
+}
+
+.fl-heart {
+  fill: var(--md-tertiary);
+}
+
+.fl-seed {
+  fill: var(--md-container);
+}
+
+.fl-sun {
+  fill: var(--md-tertiary);
+  opacity: .78;
+}
+
+.fl-head {
+  transform-origin: 0 0;
+}
+
 .article-cover .cover-landscape,
 .article-cover .scene-night {
   display: none;
@@ -11548,7 +11738,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
 
   <div class="site-nav-right">
     <button type="button" class="toggle" data-search-open="" aria-label="搜索博客">
-        <svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle cx="10" cy="10" r="7.5"></circle><path d="M15.3 15.3 21 21"></path></g><g><path d="m2 10 16-8 3 8-17 5Zm10 3-5 8m5-8 5 8M7 8l2 6M15 4l3 7"></path></g></svg>
+        <svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle cx="10" cy="10" r="7.5"></circle><path d="M15.3 15.3 21 21"></path></g><g><path d="m2 10 16-8 3 8-17 5Zm10 3-5 8m5-8 5 8M7 8l2 6M15 4l3 7"></path></g><g><path d="M10 2.5a7.5 7.5 0 1 0 .01 0M15.5 15.5 21 21"></path><path class="lit" d="M7 13q0-6 6-6 0 6-6 6Z"></path></g></svg>
     </button>
   </div>
 </div>
@@ -11558,9 +11748,9 @@ body:has(.main-inner.index) .sidebar-blogroll {
 
 
 <nav class="site-nav">
-  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path d="M3 11 12 3l9 8v10H3Z"></path><path class="lit" d="M9 21v-6a3 3 0 0 1 6 0v6Z"></path></g><g><path d="m1 13 6-9 5 6 4-5 7 10M4 14l8-7 8 7m-14-1v8h12v-8"></path><path class="lit" d="M10 15h4v4h-4Z"></path></g></svg>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle class="lit" cx="12" cy="7" r="4"></circle><path d="M3 21a9 8 0 0 1 18 0Z"></path></g><g><path d="M4 21V11a8 8 0 0 1 16 0v10ZM2 21h20M4 12h16m-8 0v9"></path><circle class="lit" cx="12" cy="8" r="1.5"></circle></g></svg>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path d="M3 3h9l10 10-9 9L3 12Z"></path><circle class="lit" cx="8" cy="8" r="2"></circle></g><g><path d="M12 2v20M3 5h15l4 3-4 3H3Z"></path><path class="lit" d="M20 14H6l-4 3 4 3h14Z"></path></g></svg>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path class="lit" d="m12 2 5 8H7Z"></path><circle cx="6.5" cy="17" r="4"></circle><path d="M14 13h8v8h-8Z"></path></g><g><path d="m2 12 4-6 3 4 4-7 5 9 2-2 3 6M2 20h20"></path><path class="lit" d="M2 17 8 9l6 8Z"></path></g></svg>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6.25"></circle><circle class="lit" cx="12" cy="12" r="2" fill="currentColor" stroke="none"></circle></g><g><path d="M3 21h18m-15 0V9h12v12M4 9l8-7 8 7Z"></path><circle class="lit" cx="12" cy="14" r="3"></circle><path d="M12 12.5V14h1.5"></path></g></svg>归档</a></li><li class="menu-item menu-item-工具箱"><a href="/tools/2fa/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><rect x="2" y="7" width="20" height="14" rx="3"></rect><path d="M8 7V4h8v3M2 13h20"></path><path class="lit" d="M10 12h4v4h-4Z"></path></g><g><path d="M3 21h18M5 21V9l7-6 7 6v12M3 10l9-8 9 8"></path><path class="lit" d="M9 21v-8h6v8Z"></path></g></svg>工具箱</a></li>
+  <ul class="main-menu menu"><li class="menu-item menu-item-home"><a href="/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path d="M3 11 12 3l9 8v10H3Z"></path><path class="lit" d="M9 21v-6a3 3 0 0 1 6 0v6Z"></path></g><g><path d="m1 13 6-9 5 6 4-5 7 10M4 14l8-7 8 7m-14-1v8h12v-8"></path><path class="lit" d="M10 15h4v4h-4Z"></path></g><g><path d="M3 12 12 3l9 9M5 10v11h14V10"></path><path class="lit" d="M12 21q-7-1-5-7 5 0 5 7 0-8 5-9 1 7-5 9Z"></path></g></svg>首页</a></li><li class="menu-item menu-item-about"><a href="/about/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle class="lit" cx="12" cy="7" r="4"></circle><path d="M3 21a9 8 0 0 1 18 0Z"></path></g><g><path d="M4 21V11a8 8 0 0 1 16 0v10ZM2 21h20M4 12h16m-8 0v9"></path><circle class="lit" cx="12" cy="8" r="1.5"></circle></g><g><path d="M12 3a4 4 0 1 0 .01 0M3 21q0-7 9-7"></path><path class="lit" d="M12 21q0-8 9-8 0 8-9 8Z"></path></g></svg>关于</a></li><li class="menu-item menu-item-tags"><a href="/tags/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path d="M3 3h9l10 10-9 9L3 12Z"></path><circle class="lit" cx="8" cy="8" r="2"></circle></g><g><path d="M12 2v20M3 5h15l4 3-4 3H3Z"></path><path class="lit" d="M20 14H6l-4 3 4 3h14Z"></path></g><g><path d="M3 4h10l8 9-8 8L3 12Z"></path><path class="lit" d="M7 8q6-1 6 6-6 0-6-6Z"></path></g></svg>标签</a></li><li class="menu-item menu-item-categories"><a href="/categories/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path class="lit" d="m12 2 5 8H7Z"></path><circle cx="6.5" cy="17" r="4"></circle><path d="M14 13h8v8h-8Z"></path></g><g><path d="m2 12 4-6 3 4 4-7 5 9 2-2 3 6M2 20h20"></path><path class="lit" d="M2 17 8 9l6 8Z"></path></g><g><path d="M12 22V10M12 17Q2 17 2 9q10 0 10 8Zm0 0q10 0 10-8-10 0-10 8Z"></path><path class="lit" d="M12 11Q6 6 12 1q6 5 0 10Z"></path></g></svg>分类</a></li><li class="menu-item menu-item-archives"><a href="/archives/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6.25"></circle><circle class="lit" cx="12" cy="12" r="2" fill="currentColor" stroke="none"></circle></g><g><path d="M3 21h18m-15 0V9h12v12M4 9l8-7 8 7Z"></path><circle class="lit" cx="12" cy="14" r="3"></circle><path d="M12 12.5V14h1.5"></path></g><g><path d="M3 5h18v5H3ZM5 10v11h14V10"></path><path class="lit" d="M9 13q6 0 6 5-6 0-6-5Z"></path></g></svg>归档</a></li><li class="menu-item menu-item-工具箱"><a href="/tools/2fa/" rel="section"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><rect x="2" y="7" width="20" height="14" rx="3"></rect><path d="M8 7V4h8v3M2 13h20"></path><path class="lit" d="M10 12h4v4h-4Z"></path></g><g><path d="M3 21h18M5 21V9l7-6 7 6v12M3 10l9-8 9 8"></path><path class="lit" d="M9 21v-8h6v8Z"></path></g><g><path d="M3 10h18l-2 11H5ZM12 10V6"></path><path class="lit" d="M12 9Q5 9 5 3q7 0 7 6 0-7 7-7 0 7-7 7Z"></path></g></svg>工具箱</a></li>
   </ul>
-  <button type="button" class="site-search-open" data-search-open=""><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle cx="10" cy="10" r="7.5"></circle><path d="M15.3 15.3 21 21"></path></g><g><path d="m2 10 16-8 3 8-17 5Zm10 3-5 8m5-8 5 8M7 8l2 6M15 4l3 7"></path></g></svg> 搜索</button>
+  <button type="button" class="site-search-open" data-search-open=""><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle cx="10" cy="10" r="7.5"></circle><path d="M15.3 15.3 21 21"></path></g><g><path d="m2 10 16-8 3 8-17 5Zm10 3-5 8m5-8 5 8M7 8l2 6M15 4l3 7"></path></g><g><path d="M10 2.5a7.5 7.5 0 1 0 .01 0M15.5 15.5 21 21"></path><path class="lit" d="M7 13q0-6 6-6 0 6-6 6Z"></path></g></svg> 搜索</button>
   <div class="nav-utilities">
   <div class="site-account" data-waline-account="" data-server="https://sign.262860.xyz/">
     <a class="account-login" data-account-login="" aria-label="登录" target="_blank" rel="noopener" href="https://sign.262860.xyz/ui/login?lng=zh-CN">
@@ -11582,11 +11772,11 @@ body:has(.main-inner.index) .sidebar-blogroll {
   <details class="nav-extras">
     <summary><svg class="nav-extra-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="19" cy="12" r="1.5"></circle></svg><span>更多</span><svg class="nav-extra-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"></path></svg></summary>
     <div class="nav-extra-links">
-      <a class="home-layout-entry" href="/#customize-home"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><rect x="2" y="3" width="20" height="18" rx="3"></rect><path d="M2 10h20M10 10v11M14 16h4m-2-2v4"></path></g><g><path d="m2 11 10-9 10 9M5 9v12h14V9M5 14h14M11 14v7"></path><circle cx="12" cy="9" r="1"></circle></g></svg><span>布置首页</span></a>
-      <a href="/gallery/"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><rect x="2" y="4" width="20" height="16" rx="2"></rect><circle class="lit" cx="9" cy="11" r="3"></circle><path d="m10 20 12-12"></path></g><g><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m2 17 6-6 5 5 4-3 5 5"></path><circle class="lit" cx="16" cy="9" r="1.5"></circle></g></svg><span>文章画廊</span></a>
-      <a href="/book/"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path d="M20 17H6a2.5 2.5 0 0 0 0 5h14M3.5 19.5v-14A2.5 2.5 0 0 1 6 3h14v14m-2 0v5"></path><path class="lit" d="M10 3v9l3-2 3 2V3Z"></path></g><g><path d="M2 9q5-1 10 2 5-3 10-2v11q-5-1-10 2-5-3-10-2ZM12 11v11"></path><path d="m5 6 4-4 4 4 2-2 2 2"></path><circle class="lit" cx="20" cy="3" r="1"></circle></g></svg><span>数字文集</span></a>
-      <a href="/map/"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3ZM9 3v15m6-12v3.5m0 5V21"></path><circle class="lit" cx="15" cy="12" r="2.5"></circle></g><g><path d="M18 8c0 4-6 10-6 10S6 12 6 8a6 6 0 1 1 12 0ZM6 16c-8 3-2 6 6 6s14-3 6-6"></path><circle class="lit" cx="12" cy="8" r="2"></circle></g></svg><span>文章地图</span></a>
-      <a href="/ask/"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path d="M5 3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-6 4v-4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z"></path><path d="M9.5 8a2.5 2.5 0 1 1 4 2q-1.5 1-1.5 1.7"></path><circle class="lit" cx="12" cy="14.6" r=".45"></circle></g><g><path d="M20 16q2 3 2 5l-6-2Q2 22 2 11a10 9 0 1 1 18 5Z"></path><path d="m5 14 5-6 4 5 2-2 3 3"></path><circle class="lit" cx="15.5" cy="7" r="1"></circle></g></svg><span>留一个问题</span></a>
+      <a class="home-layout-entry" href="/#customize-home"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><rect x="2" y="3" width="20" height="18" rx="3"></rect><path d="M2 10h20M10 10v11M14 16h4m-2-2v4"></path></g><g><path d="m2 11 10-9 10 9M5 9v12h14V9M5 14h14M11 14v7"></path><circle cx="12" cy="9" r="1"></circle></g><g><path d="M3 3h18v18H3ZM3 10h18M10 10v11"></path><path class="lit" d="M13 18q0-5 5-5 0 5-5 5Z"></path></g></svg><span>布置首页</span></a>
+      <a href="/gallery/"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><rect x="2" y="4" width="20" height="16" rx="2"></rect><circle class="lit" cx="9" cy="11" r="3"></circle><path d="m10 20 12-12"></path></g><g><rect x="2" y="4" width="20" height="16" rx="2"></rect><path d="m2 17 6-6 5 5 4-3 5 5"></path><circle class="lit" cx="16" cy="9" r="1.5"></circle></g><g><path d="M2 4h20v16H2ZM12 20v-5"></path><path class="lit" d="M12 15Q6 15 7 8l5 3 5-3q1 7-5 7Z"></path></g></svg><span>文章画廊</span></a>
+      <a href="/book/"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path d="M20 17H6a2.5 2.5 0 0 0 0 5h14M3.5 19.5v-14A2.5 2.5 0 0 1 6 3h14v14m-2 0v5"></path><path class="lit" d="M10 3v9l3-2 3 2V3Z"></path></g><g><path d="M2 9q5-1 10 2 5-3 10-2v11q-5-1-10 2-5-3-10-2ZM12 11v11"></path><path d="m5 6 4-4 4 4 2-2 2 2"></path><circle class="lit" cx="20" cy="3" r="1"></circle></g><g><path d="M12 21Q8 18 2 19V6q5-1 10 3v12q4-3 10-2V9"></path><path class="lit" d="M12 12q0-9 9-10 0 9-9 10Z"></path></g></svg><span>数字文集</span></a>
+      <a href="/map/"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3ZM9 3v15m6-12v3.5m0 5V21"></path><circle class="lit" cx="15" cy="12" r="2.5"></circle></g><g><path d="M18 8c0 4-6 10-6 10S6 12 6 8a6 6 0 1 1 12 0ZM6 16c-8 3-2 6 6 6s14-3 6-6"></path><circle class="lit" cx="12" cy="8" r="2"></circle></g><g><path d="M12 22Q3 13 4 9a8 8 0 0 1 16 0q0 5-8 13Z"></path><path class="lit" d="M9 12q0-6 6-6 0 6-6 6Z"></path></g></svg><span>文章地图</span></a>
+      <a href="/ask/"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><path d="M5 3h14a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-8l-6 4v-4a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z"></path><path d="M9.5 8a2.5 2.5 0 1 1 4 2q-1.5 1-1.5 1.7"></path><circle class="lit" cx="12" cy="14.6" r=".45"></circle></g><g><path d="M20 16q2 3 2 5l-6-2Q2 22 2 11a10 9 0 1 1 18 5Z"></path><path d="m5 14 5-6 4 5 2-2 3 3"></path><circle class="lit" cx="15.5" cy="7" r="1"></circle></g><g><path d="M3 4h18v14H11l-5 4v-4H3Z"></path><path class="lit" d="M9 14q0-7 7-7 0 7-7 7Z"></path></g></svg><span>留一个问题</span></a>
     </div>
   </details>
 </nav>
@@ -11666,7 +11856,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
 
     
     <div class="sidebar-inner sidebar-music-player" aria-label="音乐">
-          <div class="music-player-mount"><div class="music-player-slot" data-visual-engine="/assets/6424f0bd081a64486fb6/js/music-visual.js">
+          <div class="music-player-mount"><div class="music-player-slot" data-visual-engine="/assets/4afd071cc0af22599584/js/music-visual.js">
             <div class="music-visual" aria-hidden="true">
   <svg viewBox="0 0 360 280" focusable="false">
     <circle class="music-art-guide" cx="180" cy="139" r="91"></circle>
@@ -11708,7 +11898,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
               <div class="music-rail">
   <div class="rail-strip" aria-hidden="true">
     <svg viewBox="0 0 200 24" preserveAspectRatio="none" focusable="false">
-      <g class="rail-blocks"><path fill="var(--md-tonal)" d="M0 20a16 16 0 0 1 16-16v16ZM40 20a12 12 0 1 1 24 0ZM127 20l16-16v16ZM143 20 159 4v16Z"></path><path fill="var(--md-secondary-container)" d="M78 20V7a13 13 0 0 1 13 13ZM167 20a15 15 0 0 1 30 0Z"></path></g>
+      <g class="rail-bloom"><g transform="translate(15 20) scale(0.22)"><path fill="var(--md-primary)" d="M0 0Q-9-35-52-32Q-46 2 0 0Q47 5 53-40Q6-40 0 0"></path><g transform="translate(0 -45)"><path fill="var(--md-secondary)" d="M0-9C-17-39 17-39 0-9C23-37 43-4 10-3C44 8 16 39 4 9C2 41-28 27-8 5C-39 21-35-19-6-6Z"></path><circle r="9" fill="var(--md-tertiary)"></circle></g></g><g transform="translate(39 20) scale(0.15)"><path fill="var(--md-primary)" d="M0 0Q-9-35-52-32Q-46 2 0 0Q47 5 53-40Q6-40 0 0"></path><g transform="translate(0 -45)"><path fill="var(--md-secondary)" d="M0-9C-17-39 17-39 0-9C23-37 43-4 10-3C44 8 16 39 4 9C2 41-28 27-8 5C-39 21-35-19-6-6Z"></path><circle r="9" fill="var(--md-tertiary)"></circle></g></g><g transform="translate(100 20) scale(0.21)"><path fill="var(--md-primary)" d="M0 0Q-9-35-52-32Q-46 2 0 0Q47 5 53-40Q6-40 0 0"></path><g transform="translate(0 -45)"><path fill="var(--md-secondary)" d="M0-9C-17-39 17-39 0-9C23-37 43-4 10-3C44 8 16 39 4 9C2 41-28 27-8 5C-39 21-35-19-6-6Z"></path><circle r="9" fill="var(--md-tertiary)"></circle></g></g><g transform="translate(129 20) scale(0.16)"><path fill="var(--md-primary)" d="M0 0Q-9-35-52-32Q-46 2 0 0Q47 5 53-40Q6-40 0 0"></path><g transform="translate(0 -45)"><path fill="var(--md-secondary)" d="M0-9C-17-39 17-39 0-9C23-37 43-4 10-3C44 8 16 39 4 9C2 41-28 27-8 5C-39 21-35-19-6-6Z"></path><circle r="9" fill="var(--md-tertiary)"></circle></g></g><g transform="translate(180 20) scale(0.24)"><path fill="var(--md-primary)" d="M0 0Q-9-35-52-32Q-46 2 0 0Q47 5 53-40Q6-40 0 0"></path><g transform="translate(0 -45)"><path fill="var(--md-secondary)" d="M0-9C-17-39 17-39 0-9C23-37 43-4 10-3C44 8 16 39 4 9C2 41-28 27-8 5C-39 21-35-19-6-6Z"></path><circle r="9" fill="var(--md-tertiary)"></circle></g></g></g><g class="rail-blocks"><path fill="var(--md-tonal)" d="M0 20a16 16 0 0 1 16-16v16ZM40 20a12 12 0 1 1 24 0ZM127 20l16-16v16ZM143 20 159 4v16Z"></path><path fill="var(--md-secondary-container)" d="M78 20V7a13 13 0 0 1 13 13ZM167 20a15 15 0 0 1 30 0Z"></path></g>
       <g class="rail-valley"><path fill="var(--md-secondary-container)" d="M0 20 23 3l19 14L54 8l15 12ZM116 20l11-11 7 5 20-13 22 19Z"></path><path fill="var(--md-tonal)" d="M0 14Q22 7 58 18Q72 10 113 20Q153 5 166 13Q183 6 200 16v4H0Z"></path>
       <path fill="var(--md-secondary)" d="M91 20V11h13v9ZM88 11l9-6 10 6Z"></path><path fill="var(--md-container)" d="M96 20v-6h3v6Z"></path></g>
       <path stroke="var(--md-outline)" stroke-width="2" d="M1 21h198"></path>
@@ -11738,7 +11928,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
     </div>
 
     <div class="main-inner post posts-expand">
-      <svg class="seasonal-ornament seasonal-margin" viewBox="0 0 40 180" aria-hidden="true" focusable="false"><g transform="translate(40 0) rotate(90)"><g class="season-art season-art-spring"><g class="decor-landscape"><path class="decor-line" d="M35 34V11m62 23V15m40 19V20"></path><path class="decor-ink" d="M35 25C11 25 13 9 17 5c15 1 21 10 18 20Z"></path><path class="decor-tone" d="M35 19C31 2 45 0 54 3c0 13-8 19-19 16ZM97 28C81 29 81 15 85 11c12 0 16 9 12 17Zm0-8c-1-15 9-18 18-15 0 11-6 17-18 15Z"></path><path class="decor-warm" d="M137 30c-13-2-16-13-10-17 9 2 13 8 10 17Z"></path></g><g class="decor-geometry"><path class="decor-tone" d="M7 6h26v26A26 26 0 0 1 7 6Z"></path><path class="decor-ink" d="M40 32V6h26A26 26 0 0 1 40 32Z"></path><circle class="decor-warm" cx="94" cy="19" r="12"></circle><path class="decor-line" d="M120 30h40m-23-9h23"></path></g></g><g class="season-art season-art-summer"><g class="decor-landscape"><circle class="decor-warm" cx="132" cy="9" r="7"></circle><path class="decor-soft" d="M5 24q20-16 41 0t42 0 42 0 42 0v15H5Z"></path><path class="decor-line" d="M7 25q20-12 40 0t40 0 40 0M23 35q17-9 34 0t34 0 34 0"></path></g><g class="decor-geometry"><circle class="decor-warm" cx="23" cy="17" r="13"></circle><path class="decor-tone" d="M49 32V7a25 25 0 0 1 50 0v25H87V7a13 13 0 0 0-26 0v25Z"></path><path class="decor-ink" d="M113 32V7a25 25 0 0 1 50 0v25h-12V7a13 13 0 0 0-26 0v25Z"></path></g></g><g class="season-art season-art-autumn"><g class="decor-landscape"><path class="decor-warm" d="M27 33C4 24 9 7 30 3c19 12 18 29-3 30Z"></path><path class="decor-cut-line" d="m26 34 6-22m-3 13-8-7"></path><path class="decor-tone" d="M83 32C67 21 73 8 90 6c12 13 8 25-7 26Z"></path><path class="decor-line" d="m82 34 8-20M116 33h43"></path><ellipse class="decor-warm" cx="134" cy="23" rx="8" ry="5" transform="rotate(-25 134 23)"></ellipse><circle class="decor-ink" cx="155" cy="27" r="3"></circle></g><g class="decor-geometry"><path class="decor-warm" d="M8 4h30v30H8Z"></path><path class="decor-cut" d="M8 4a30 30 0 0 1 30 30H8Z"></path><circle class="decor-ink" cx="69" cy="19" r="15"></circle><path class="decor-tone" d="M69 4a15 15 0 0 1 0 30Z"></path><path class="decor-warm" d="m99 19 18-16 18 16-18 16Z"></path><path class="decor-line" d="M148 9v20m-8-10h16"></path></g></g><g class="season-art season-art-winter"><g class="decor-landscape"><path class="decor-line" d="M34 35V3m0 14L17 7m17 18L54 9m-20 23L18 22M98 35V11m0 13L84 15m14 15 15-13M131 34h33"></path><circle class="decor-tone" cx="142" cy="10" r="7"></circle><circle class="decor-warm" cx="61" cy="29" r="2"></circle></g><g class="decor-geometry"><path class="decor-line" d="M9 32V5h25v27m15 0V5h25v27m15 0V5h25v27M2 19h119"></path><circle class="decor-tone" cx="145" cy="19" r="15"></circle><circle class="decor-cut" cx="145" cy="19" r="10"></circle><path class="decor-warm" d="m145 12 7 7-7 7-7-7Z"></path></g></g></g></svg>
+      <svg class="seasonal-ornament seasonal-margin" viewBox="0 0 40 180" aria-hidden="true" focusable="false"><g transform="translate(40 0) rotate(90)"><g class="season-art season-art-spring"><g class="decor-landscape"><path class="decor-line" d="M35 34V11m62 23V15m40 19V20"></path><path class="decor-ink" d="M35 25C11 25 13 9 17 5c15 1 21 10 18 20Z"></path><path class="decor-tone" d="M35 19C31 2 45 0 54 3c0 13-8 19-19 16ZM97 28C81 29 81 15 85 11c12 0 16 9 12 17Zm0-8c-1-15 9-18 18-15 0 11-6 17-18 15Z"></path><path class="decor-warm" d="M137 30c-13-2-16-13-10-17 9 2 13 8 10 17Z"></path></g><g class="decor-geometry"><path class="decor-tone" d="M7 6h26v26A26 26 0 0 1 7 6Z"></path><path class="decor-ink" d="M40 32V6h26A26 26 0 0 1 40 32Z"></path><circle class="decor-warm" cx="94" cy="19" r="12"></circle><path class="decor-line" d="M120 30h40m-23-9h23"></path></g><g class="decor-bloom"><path class="decor-line" d="M5 35Q53 20 104 28T176 19"></path><path class="decor-ink" d="M41 30Q9 33 7 12Q34 10 41 30M97 28Q76 7 110 3Q114 18 97 28M146 27Q172 23 175 38Q154 41 146 27"></path><g transform="translate(56 16) scale(0.61)"><path class="decor-warm" d="M-12 4Q-32-17-13-19L0-11 14-19Q36-15 12 4Q0 22-12 4Z"></path><circle class="decor-soft" r="5"></circle></g><g transform="translate(133 16) scale(0.48)"><path class="decor-warm" d="M-12 4Q-32-17-13-19L0-11 14-19Q36-15 12 4Q0 22-12 4Z"></path><circle class="decor-soft" r="5"></circle></g></g></g><g class="season-art season-art-summer"><g class="decor-landscape"><circle class="decor-warm" cx="132" cy="9" r="7"></circle><path class="decor-soft" d="M5 24q20-16 41 0t42 0 42 0 42 0v15H5Z"></path><path class="decor-line" d="M7 25q20-12 40 0t40 0 40 0M23 35q17-9 34 0t34 0 34 0"></path></g><g class="decor-geometry"><circle class="decor-warm" cx="23" cy="17" r="13"></circle><path class="decor-tone" d="M49 32V7a25 25 0 0 1 50 0v25H87V7a13 13 0 0 0-26 0v25Z"></path><path class="decor-ink" d="M113 32V7a25 25 0 0 1 50 0v25h-12V7a13 13 0 0 0-26 0v25Z"></path></g><g class="decor-bloom"><path class="decor-line" d="M5 35Q53 20 104 28T176 19"></path><path class="decor-ink" d="M41 30Q9 33 7 12Q34 10 41 30M97 28Q76 7 110 3Q114 18 97 28M146 27Q172 23 175 38Q154 41 146 27"></path><g transform="translate(56 16) scale(0.61)"><path class="decor-warm" d="M-30 10Q-39-16-14-5L0-24 14-5Q39-16 30 10Q0 26-30 10Z"></path><circle class="decor-soft" r="5"></circle></g><g transform="translate(133 16) scale(0.48)"><path class="decor-warm" d="M-30 10Q-39-16-14-5L0-24 14-5Q39-16 30 10Q0 26-30 10Z"></path><circle class="decor-soft" r="5"></circle></g></g></g><g class="season-art season-art-autumn"><g class="decor-landscape"><path class="decor-warm" d="M27 33C4 24 9 7 30 3c19 12 18 29-3 30Z"></path><path class="decor-cut-line" d="m26 34 6-22m-3 13-8-7"></path><path class="decor-tone" d="M83 32C67 21 73 8 90 6c12 13 8 25-7 26Z"></path><path class="decor-line" d="m82 34 8-20M116 33h43"></path><ellipse class="decor-warm" cx="134" cy="23" rx="8" ry="5" transform="rotate(-25 134 23)"></ellipse><circle class="decor-ink" cx="155" cy="27" r="3"></circle></g><g class="decor-geometry"><path class="decor-warm" d="M8 4h30v30H8Z"></path><path class="decor-cut" d="M8 4a30 30 0 0 1 30 30H8Z"></path><circle class="decor-ink" cx="69" cy="19" r="15"></circle><path class="decor-tone" d="M69 4a15 15 0 0 1 0 30Z"></path><path class="decor-warm" d="m99 19 18-16 18 16-18 16Z"></path><path class="decor-line" d="M148 9v20m-8-10h16"></path></g><g class="decor-bloom"><path class="decor-line" d="M5 35Q53 20 104 28T176 19"></path><path class="decor-ink" d="M41 30Q9 33 7 12Q34 10 41 30M97 28Q76 7 110 3Q114 18 97 28M146 27Q172 23 175 38Q154 41 146 27"></path><g transform="translate(56 16) scale(0.61)"><path class="decor-warm" d="M0 15Q-14-3-31-7Q-20-26-5-20L0-9 5-20Q21-27 31-7Q13-3 0 15Z"></path><circle class="decor-soft" r="5"></circle></g><g transform="translate(133 16) scale(0.48)"><path class="decor-warm" d="M0 15Q-14-3-31-7Q-20-26-5-20L0-9 5-20Q21-27 31-7Q13-3 0 15Z"></path><circle class="decor-soft" r="5"></circle></g></g></g><g class="season-art season-art-winter"><g class="decor-landscape"><path class="decor-line" d="M34 35V3m0 14L17 7m17 18L54 9m-20 23L18 22M98 35V11m0 13L84 15m14 15 15-13M131 34h33"></path><circle class="decor-tone" cx="142" cy="10" r="7"></circle><circle class="decor-warm" cx="61" cy="29" r="2"></circle></g><g class="decor-geometry"><path class="decor-line" d="M9 32V5h25v27m15 0V5h25v27m15 0V5h25v27M2 19h119"></path><circle class="decor-tone" cx="145" cy="19" r="15"></circle><circle class="decor-cut" cx="145" cy="19" r="10"></circle><path class="decor-warm" d="m145 12 7 7-7 7-7-7Z"></path></g><g class="decor-bloom"><path class="decor-line" d="M5 35Q53 20 104 28T176 19"></path><path class="decor-ink" d="M41 30Q9 33 7 12Q34 10 41 30M97 28Q76 7 110 3Q114 18 97 28M146 27Q172 23 175 38Q154 41 146 27"></path><g transform="translate(56 16) scale(0.61)"><path class="decor-warm" d="M0-13C18-33 26-9 15 0C39 15 9 28 0 12C-22 33-23 7-14 0Q-35-26 0-13Z"></path><circle class="decor-soft" r="5"></circle></g><g transform="translate(133 16) scale(0.48)"><path class="decor-warm" d="M0-13C18-33 26-9 15 0C39 15 9 28 0 12C-22 33-23 7-14 0Q-35-26 0-13Z"></path><circle class="decor-soft" r="5"></circle></g></g></g></g></svg>
 
 
   
@@ -11746,7 +11936,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
 
 <div class="post-block" data-article-url="/2025/06/21/post2/">
   
-    <div class="article-entry-cover"><div class="article-cover cover-ink-0" aria-hidden="true"><svg viewBox="0 0 800 240" preserveAspectRatio="xMidYMid slice" focusable="false" xmlns="http://www.w3.org/2000/svg"><g class="cover-geometry"><g transform="translate(467 130) scale(0.82)"><g transform="rotate(24)"><rect class="cover-tone" x="-145" y="-92" width="177" height="180" rx="64"></rect><rect class="cover-base" x="-117" y="-65" width="121" height="125" rx="42"></rect><rect class="cover-accent" x="-8" y="-45" width="150" height="150" rx="48"></rect><rect class="cover-base" x="19" y="-18" width="96" height="96" rx="26"></rect></g><circle class="cover-warm" cx="102" cy="-89" r="23"></circle></g><g transform="translate(230 159) scale(.28)"><g transform="rotate(24)"><rect class="cover-tone" x="-145" y="-92" width="177" height="180" rx="64"></rect><rect class="cover-base" x="-117" y="-65" width="121" height="125" rx="42"></rect><rect class="cover-accent" x="-8" y="-45" width="150" height="150" rx="48"></rect><rect class="cover-base" x="19" y="-18" width="96" height="96" rx="26"></rect></g><circle class="cover-warm" cx="102" cy="-89" r="23"></circle></g></g><g class="cover-landscape" data-landscape="4" data-landscape-variant="6"><rect class="scene-sky" x="0" y="0" width="800" height="240" rx="0"></rect><g class="scene-day"><circle class="scene-sun-halo" cx="170" cy="52" r="34"></circle><circle class="scene-sun" cx="170" cy="52" r="24"></circle></g><g class="scene-night"><g transform="translate(147 29)"><path class="scene-moon" d="M27 0a23 23 0 1 0 19 34A25 25 0 0 1 27 0Z"></path></g><path class="scene-stars" d="M92 43v8m-4-4h8m282-20v8m-4-4h8m333 35v6m-3-3h6"></path><circle class="scene-star" cx="306" cy="64" r="1.6"></circle><circle class="scene-star" cx="487" cy="34" r="1.6"></circle><circle class="scene-star" cx="736" cy="30" r="1.5"></circle></g><g class="scene-setting"><path class="scene-far" d="M0 151Q110 178 265 123T511 156 800 111V240H0Z"></path><rect class="scene-water" x="0" y="151" width="800" height="89" rx="0"></rect></g><g class="scene-subject"><g transform="translate(415 177)"><path class="scene-island" d="M-137 13q58-35 108-15t163 15Z"></path><path class="scene-detail" d="M-65-3v-15m110 15v-15"></path><g transform="translate(0 -15) scale(.65)"><rect class="scene-wall" x="-68" y="-47" width="136" height="47" rx="3"></rect><path class="scene-roof" d="M-80-45-60-69H59l22 24Z"></path><rect class="scene-door" x="17" y="-30" width="15" height="30" rx="2"></rect><rect class="scene-window" x="-51" y="-34" width="12" height="16" rx="2"></rect><rect class="scene-window" x="-27" y="-34" width="12" height="16" rx="2"></rect><path class="scene-detail" d="M-65-18H10"></path><rect class="scene-wall" x="48" y="-30" width="37" height="30" rx="2"></rect><rect class="scene-roof" x="42" y="-34" width="48" height="6" rx="2"></rect></g><g transform="translate(-99 0) scale(0.48)"><path class="scene-trunk" d="M0 0v-67"></path><path class="scene-tree" d="M0-103-28-60h13l-23 34h20L-43-5h86L18-26h20L15-60h13Z"></path></g><g transform="translate(103 3) scale(0.37)"><path class="scene-trunk" d="M0 0v-67"></path><path class="scene-tree" d="M-30-19Q-51-35-27-55q-5-29 25-31 29 0 27 29 27 18 7 36-13 13-32 4-17 11-30-2Z"></path></g></g></g><path class="scene-reflection" d="M356 205h118m-96 12h74m-58 12h42"></path><path class="scene-wave" d="M71 182h80m443 13h108"></path><path class="scene-edge" d="M24 239h752"></path></g></svg></div></div>
+    <div class="article-entry-cover"><div class="article-cover cover-ink-0" aria-hidden="true"><svg viewBox="0 0 800 240" preserveAspectRatio="xMidYMid slice" focusable="false" xmlns="http://www.w3.org/2000/svg"><g class="cover-geometry"><g transform="translate(467 130) scale(0.82)"><g transform="rotate(24)"><rect class="cover-tone" x="-145" y="-92" width="177" height="180" rx="64"></rect><rect class="cover-base" x="-117" y="-65" width="121" height="125" rx="42"></rect><rect class="cover-accent" x="-8" y="-45" width="150" height="150" rx="48"></rect><rect class="cover-base" x="19" y="-18" width="96" height="96" rx="26"></rect></g><circle class="cover-warm" cx="102" cy="-89" r="23"></circle></g><g transform="translate(230 159) scale(.28)"><g transform="rotate(24)"><rect class="cover-tone" x="-145" y="-92" width="177" height="180" rx="64"></rect><rect class="cover-base" x="-117" y="-65" width="121" height="125" rx="42"></rect><rect class="cover-accent" x="-8" y="-45" width="150" height="150" rx="48"></rect><rect class="cover-base" x="19" y="-18" width="96" height="96" rx="26"></rect></g><circle class="cover-warm" cx="102" cy="-89" r="23"></circle></g></g><g class="cover-landscape" data-landscape="4" data-landscape-variant="6"><rect class="scene-sky" x="0" y="0" width="800" height="240" rx="0"></rect><g class="scene-day"><circle class="scene-sun-halo" cx="170" cy="52" r="34"></circle><circle class="scene-sun" cx="170" cy="52" r="24"></circle></g><g class="scene-night"><g transform="translate(147 29)"><path class="scene-moon" d="M27 0a23 23 0 1 0 19 34A25 25 0 0 1 27 0Z"></path></g><path class="scene-stars" d="M92 43v8m-4-4h8m282-20v8m-4-4h8m333 35v6m-3-3h6"></path><circle class="scene-star" cx="306" cy="64" r="1.6"></circle><circle class="scene-star" cx="487" cy="34" r="1.6"></circle><circle class="scene-star" cx="736" cy="30" r="1.5"></circle></g><g class="scene-setting"><path class="scene-far" d="M0 151Q110 178 265 123T511 156 800 111V240H0Z"></path><rect class="scene-water" x="0" y="151" width="800" height="89" rx="0"></rect></g><g class="scene-subject"><g transform="translate(415 177)"><path class="scene-island" d="M-137 13q58-35 108-15t163 15Z"></path><path class="scene-detail" d="M-65-3v-15m110 15v-15"></path><g transform="translate(0 -15) scale(.65)"><rect class="scene-wall" x="-68" y="-47" width="136" height="47" rx="3"></rect><path class="scene-roof" d="M-80-45-60-69H59l22 24Z"></path><rect class="scene-door" x="17" y="-30" width="15" height="30" rx="2"></rect><rect class="scene-window" x="-51" y="-34" width="12" height="16" rx="2"></rect><rect class="scene-window" x="-27" y="-34" width="12" height="16" rx="2"></rect><path class="scene-detail" d="M-65-18H10"></path><rect class="scene-wall" x="48" y="-30" width="37" height="30" rx="2"></rect><rect class="scene-roof" x="42" y="-34" width="48" height="6" rx="2"></rect></g><g transform="translate(-99 0) scale(0.48)"><path class="scene-trunk" d="M0 0v-67"></path><path class="scene-tree" d="M0-103-28-60h13l-23 34h20L-43-5h86L18-26h20L15-60h13Z"></path></g><g transform="translate(103 3) scale(0.37)"><path class="scene-trunk" d="M0 0v-67"></path><path class="scene-tree" d="M-30-19Q-51-35-27-55q-5-29 25-31 29 0 27 29 27 18 7 36-13 13-32 4-17 11-30-2Z"></path></g></g></g><path class="scene-reflection" d="M356 205h118m-96 12h74m-58 12h42"></path><path class="scene-wave" d="M71 182h80m443 13h108"></path><path class="scene-edge" d="M24 239h752"></path></g><g class="cover-bloom" data-bloom="3" data-bloom-variant="14"><g class="fl-field"><path class="fl-fade" d="M-30 249Q38 117 132 122Q132 170 102 205Q211 112 285 174Q225 250 151 261M821 237Q702 84 508 147Q602 257 821 237"></path><path class="fl-leaf" d="M-16 150Q140 162 255 250H-16ZM679 245Q637 95 763 31Q789 185 679 245"></path><g transform="translate(417 -18) scale(.64)"><g class="scene-day"><path class="fl-sun" d="M118 66a26 26 0 1 0 52 0 26 26 0 1 0-52 0"></path></g><g class="scene-night"><path class="fl-sun" d="M159 37a29 29 0 1 0 18 43 30 30 0 0 1-18-43M228 31a3 3 0 1 0 6 0 3 3 0 1 0-6 0M661 41a4 4 0 1 0 8 0 4 4 0 1 0-8 0"></path></g></g></g><g class="fl-stalk"><path class="fl-stem" d="M150 105Q160 136 194 252"></path><path class="fl-stem" d="M654 142Q645 172 611 252"></path><path class="fl-stem" d="M365 101Q375 147 399 252"></path><path class="fl-stem" d="M507 155Q500 179 468 252"></path><path class="fl-leaf" d="M317 260Q195 236 166 91Q293 135 317 260M523 260Q662 187 613 95Q512 115 523 260"></path></g><g class="fl-bouquet"><g transform="translate(150 105) rotate(-17) scale(0.68)"><g class="fl-head"><path class="fl-bud" d="M-57-65Q-28-63 0-32Q22-64 62-68V-2A60 60 0 0 1-58-2Z"></path><path class="fl-heart" d="M0 49Q-68 0 0-79Q68 0 0 49Z"></path><path class="fl-petal" d="M-61-64Q-6-51 14 7Q29-40 62-59V-2C62 78-61 76-61-2Z"></path></g></g><g transform="translate(654 142) rotate(17) scale(0.65)"><g class="fl-head"><path class="fl-bud" d="M-57-65Q-28-63 0-32Q22-64 62-68V-2A60 60 0 0 1-58-2Z"></path><path class="fl-heart" d="M0 49Q-68 0 0-79Q68 0 0 49Z"></path><path class="fl-petal" d="M-61-64Q-6-51 14 7Q29-40 62-59V-2C62 78-61 76-61-2Z"></path></g></g><g transform="translate(365 101) rotate(-12) scale(0.99)"><g class="fl-head"><path class="fl-bud" d="M-57-65Q-28-63 0-32Q22-64 62-68V-2A60 60 0 0 1-58-2Z"></path><path class="fl-heart" d="M0 49Q-68 0 0-79Q68 0 0 49Z"></path><path class="fl-petal" d="M-61-64Q-6-51 14 7Q29-40 62-59V-2C62 78-61 76-61-2Z"></path></g></g><g transform="translate(507 155) rotate(16) scale(0.53)"><g class="fl-head"><path class="fl-bud" d="M-57-65Q-28-63 0-32Q22-64 62-68V-2A60 60 0 0 1-58-2Z"></path><path class="fl-heart" d="M0 49Q-68 0 0-79Q68 0 0 49Z"></path><path class="fl-petal" d="M-61-64Q-6-51 14 7Q29-40 62-59V-2C62 78-61 76-61-2Z"></path></g></g></g></g></svg></div></div>
   
   
 
@@ -11844,7 +12034,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
     <div class="post-body" itemprop="articleBody"><!-- 首页仅显示文章标题，保留非空摘要以显示阅读全文按钮。 -->
 <span id="more"></span>
 
-<h1 id="《葬送的芙莉莲》"><a href="#《葬送的芙莉莲》" class="headerlink" title="《葬送的芙莉莲》"></a>《葬送的芙莉莲》</h1><ul>
+<h1 id="《葬送的芙莉莲》" data-heading-merged="" aria-hidden="true"><a href="#《葬送的芙莉莲》" class="headerlink" title="《葬送的芙莉莲》"></a>《葬送的芙莉莲》</h1><ul>
 <li id="search-passage-aee45a8cbb5676" data-search-passage="">个人评分：9 / 10</li>
 <li id="search-passage-f37966dc6cedfd" data-search-passage="">尽管这部动画呈现的是一个矛盾单一，善恶分明的世界，但丝毫不影响这部作品的深度。** 动画的立场是坚定的：坚实地与我们一同扎根于现实这片土壤，温和地站在一起，将矛头指向人类所共同面临的困境。** 比如第十二集，在芙莉莲的回忆里，每当有人过生日，艾泽就会给所有人烤制超大的汉堡肉，他解释说，这是为犒劳努力的战士而烤制的奖励。当其他人疑惑自己并不是一个战士时，艾泽又温柔地补充道：“努力的人都是战士”</li>
 </ul>
@@ -11880,7 +12070,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
 
   
     <link rel="stylesheet" href="/assets/43fd69897afd4f0b522e/css/article-desk.css">
-    <script src="/assets/8b038ae72c54da67756a/js/article-desk.js" defer=""></script>
+    <script src="/assets/8cd338648f9af4595ee3/js/article-desk.js" defer=""></script>
   
   <details class="article-feedback" id="article-feedback" data-email="ilahyvz@gmail.com">
   <summary>发现错字、失效链接或内容有误？ <span>告诉我 ↗</span></summary>
@@ -11945,7 +12135,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
   </div>
   <div class="garden-scene" data-scene="1">
     <svg class="garden-backdrop" viewBox="0 0 900 210" preserveAspectRatio="none" aria-hidden="true">
-      <g class="gp-far"><g class="gp-ridge" transform="translate(-10 0)"><g class="gp-forms"><path class="gp-dusk" d="M-25 170V88H88a96 96 0 0 1 96 96H-25ZM526 169a108 108 0 0 1 216 0ZM706 169a175 175 0 0 1 175-150h53v150Z"></path><path class="gp-shade" d="M526 169a108 108 0 0 1 108-108v108ZM706 169a175 175 0 0 1 175-150v150Z"></path><path class="gp-rays" d="M21 74h74m-42-9h77M665 43h49m-30-8h53"></path><path class="gp-line" d="M-10 146Q89 38 218 146M753 169Q758 59 933 37"></path></g><g class="gp-hills"><path class="gp-dusk" d="M-30 110 67 27 206 122 283 71 385 139 591 81 649 104 788 23 936 122V186H-30Z"></path><path class="gp-shade" d="M67 27v109L-30 110ZM788 23l148 99H788Z"></path><path class="gp-frost" d="M11 75 67 27 133 72 87 61 71 68 54 54ZM734 55 788 23 848 63 802 51 787 57 772 47Z"></path><path class="gp-tone" d="M-30 147 139 75 274 148 666 131 846 73 940 120V188H-30Z"></path><g class="gp-house" transform="translate(728 115) scale(.72)"><path class="gp-wall" d="M-21 0v-27h42V0Z"></path><path class="gp-ink" d="M-29-27 0-46 29-27Z"></path><path class="gp-lit" d="M-14-19h9v10h-9ZM3 0v-19h10V0Z"></path><path class="gp-frost" d="M-29-27 0-46 29-27 0-39Z"></path></g><path class="gp-line" d="M143 40q8-4 15 4 7-10 16-8m0 18q5-3 9 3 4-8 11-6"></path></g></g></g><g class="gp-mid"><path class="gp-bank" d="M-15 126Q80 93 204 137T459 145Q667 80 790 139Q852 166 918 92V220H-15Z"></path><g class="gp-forms"><path class="gp-tone" d="M133 138a58 58 0 0 1 116 0ZM709 139a51 51 0 0 1 102 0Z"></path><path class="gp-shadow" d="M191 80v58h58a58 58 0 0 0-58-58M760 88v51h51a51 51 0 0 0-51-51"></path></g><g class="gp-grove" transform="translate(185 149) scale(.79)"><g class="gp-hills"><path class="gp-wood" d="M-3 0v-48h6V0Z"></path><path class="gp-leaf" d="M0-87l-25 41h10l-17 26h64L15-46h10Z"></path><path class="gp-shadow" d="M0-87v67h32L15-46h10Z"></path><path class="gp-frost" d="M-20-53 0-87 20-53 1-65Z"></path></g></g><g class="gp-grove" transform="translate(787 148) scale(.98)"><g class="gp-hills"><path class="gp-wood" d="M-3 0v-48h6V0Z"></path><path class="gp-leaf" d="M0-87l-25 41h10l-17 26h64L15-46h10Z"></path><path class="gp-shadow" d="M0-87v67h32L15-46h10Z"></path><path class="gp-frost" d="M-20-53 0-87 20-53 1-65Z"></path></g></g><g class="gp-grove" transform="translate(831 157) scale(.56)"><g class="gp-hills"><path class="gp-wood" d="M-3 0v-48h6V0Z"></path><path class="gp-leaf" d="M0-87l-25 41h10l-17 26h64L15-46h10Z"></path><path class="gp-shadow" d="M0-87v67h32L15-46h10Z"></path><path class="gp-frost" d="M-20-53 0-87 20-53 1-65Z"></path></g></g><path class="gp-tone" d="M-10 167Q60 122 178 154Q330 194 464 162Q653 123 729 149Q816 175 921 122V220H-10Z"></path><path class="gp-frost" d="M-10 167Q60 122 178 154Q63 132-10 175M749 155Q830 174 918 122V134Q804 175 749 155"></path></g><g class="gp-near"><path class="gp-shore" d="M-11 158Q133 203 278 174T589 176Q800 195 921 156V221H-11Z"></path><path class="gp-line" d="M42 184h70m-24 6h56M539 185h49m-28 6h12M778 177h64"></path><g class="gp-cluster" transform="translate(39 178) scale(0.68)"><g class="gp-grass"><path class="gp-leaf" d="M0 0Q-31-2-27-28Q-1-27 0 0M1-18Q0-44 27-45Q29-20 1-18"></path><path class="gp-line" d="M0 5v-35"></path></g></g><g class="gp-cluster" transform="translate(204 169) scale(0.44)"><g class="gp-grass"><path class="gp-leaf" d="M0 0Q-31-2-27-28Q-1-27 0 0M1-18Q0-44 27-45Q29-20 1-18"></path><path class="gp-line" d="M0 5v-35"></path></g></g><g class="gp-cluster" transform="translate(705 170) scale(0.54)"><g class="gp-grass"><path class="gp-leaf" d="M0 0Q-31-2-27-28Q-1-27 0 0M1-18Q0-44 27-45Q29-20 1-18"></path><path class="gp-line" d="M0 5v-35"></path></g></g><g class="gp-cluster" transform="translate(863 154) scale(0.8)"><g class="gp-grass"><path class="gp-leaf" d="M0 0Q-31-2-27-28Q-1-27 0 0M1-18Q0-44 27-45Q29-20 1-18"></path><path class="gp-line" d="M0 5v-35"></path></g></g><g class="gp-spring"><circle class="gp-gold" cx="189" cy="144" r="5"></circle><circle class="gp-gold" cx="207" cy="149" r="3"></circle><circle class="gp-gold" cx="849" cy="129" r="6"></circle><circle class="gp-gold" cx="866" cy="120" r="4"></circle></g><g class="gp-summer"><path class="gp-line" d="M8 191q14 9 28 0t28 0M730 188q18-9 36 0t36 0"></path><circle class="gp-gold" cx="65" cy="128" r="4"></circle></g><g class="gp-autumn"><path class="gp-gold" d="M122 182q-28 4-33-12 25-4 33 12M670 183q15-20 34-15-11 23-34 15M170 82q33 3 22 22-21-3-22-22"></path></g><g class="gp-winter"><path class="gp-frost" d="M-10 158Q94 191 210 181Q87 198-10 167M798 181Q873 174 917 158V166Q882 180 798 181"></path></g></g>
+      <g class="gp-far"><g class="gp-ridge" transform="translate(-10 0)"><g class="gp-bloom"><path class="gp-dusk" d="M-12 153Q12 33 225 18Q192 121-12 153M526 163Q600 29 759 63Q709 116 526 163M766 169Q820 45 924 20L904 187Z"></path></g><g class="gp-forms"><path class="gp-dusk" d="M-25 170V88H88a96 96 0 0 1 96 96H-25ZM526 169a108 108 0 0 1 216 0ZM706 169a175 175 0 0 1 175-150h53v150Z"></path><path class="gp-shade" d="M526 169a108 108 0 0 1 108-108v108ZM706 169a175 175 0 0 1 175-150v150Z"></path><path class="gp-rays" d="M21 74h74m-42-9h77M665 43h49m-30-8h53"></path><path class="gp-line" d="M-10 146Q89 38 218 146M753 169Q758 59 933 37"></path></g><g class="gp-hills"><path class="gp-dusk" d="M-30 110 67 27 206 122 283 71 385 139 591 81 649 104 788 23 936 122V186H-30Z"></path><path class="gp-shade" d="M67 27v109L-30 110ZM788 23l148 99H788Z"></path><path class="gp-frost" d="M11 75 67 27 133 72 87 61 71 68 54 54ZM734 55 788 23 848 63 802 51 787 57 772 47Z"></path><path class="gp-tone" d="M-30 147 139 75 274 148 666 131 846 73 940 120V188H-30Z"></path><g class="gp-house" transform="translate(728 115) scale(.72)"><path class="gp-wall" d="M-21 0v-27h42V0Z"></path><path class="gp-ink" d="M-29-27 0-46 29-27Z"></path><path class="gp-lit" d="M-14-19h9v10h-9ZM3 0v-19h10V0Z"></path><path class="gp-frost" d="M-29-27 0-46 29-27 0-39Z"></path></g><path class="gp-line" d="M143 40q8-4 15 4 7-10 16-8m0 18q5-3 9 3 4-8 11-6"></path></g></g></g><g class="gp-mid"><path class="gp-bank" d="M-15 126Q80 93 204 137T459 145Q667 80 790 139Q852 166 918 92V220H-15Z"></path><g class="gp-forms"><path class="gp-tone" d="M133 138a58 58 0 0 1 116 0ZM709 139a51 51 0 0 1 102 0Z"></path><path class="gp-shadow" d="M191 80v58h58a58 58 0 0 0-58-58M760 88v51h51a51 51 0 0 0-51-51"></path></g><g class="gp-grove" transform="translate(185 149) scale(.79)"><g class="gp-bloom" transform="translate(0 0) scale(1.32)"><path fill="var(--md-primary)" d="M0 0Q-9-35-52-32Q-46 2 0 0Q47 5 53-40Q6-40 0 0"></path><g transform="translate(0 -45)"><path fill="var(--md-secondary)" d="M0-9C-17-39 17-39 0-9C23-37 43-4 10-3C44 8 16 39 4 9C2 41-28 27-8 5C-39 21-35-19-6-6Z"></path><circle r="9" fill="var(--md-tertiary)"></circle></g></g><g class="gp-hills"><path class="gp-wood" d="M-3 0v-48h6V0Z"></path><path class="gp-leaf" d="M0-87l-25 41h10l-17 26h64L15-46h10Z"></path><path class="gp-shadow" d="M0-87v67h32L15-46h10Z"></path><path class="gp-frost" d="M-20-53 0-87 20-53 1-65Z"></path></g></g><g class="gp-grove" transform="translate(787 148) scale(.98)"><g class="gp-bloom" transform="translate(0 0) scale(1.32)"><path fill="var(--md-primary)" d="M0 0Q-9-35-52-32Q-46 2 0 0Q47 5 53-40Q6-40 0 0"></path><g transform="translate(0 -45)"><path fill="var(--md-secondary)" d="M0-9C-17-39 17-39 0-9C23-37 43-4 10-3C44 8 16 39 4 9C2 41-28 27-8 5C-39 21-35-19-6-6Z"></path><circle r="9" fill="var(--md-tertiary)"></circle></g></g><g class="gp-hills"><path class="gp-wood" d="M-3 0v-48h6V0Z"></path><path class="gp-leaf" d="M0-87l-25 41h10l-17 26h64L15-46h10Z"></path><path class="gp-shadow" d="M0-87v67h32L15-46h10Z"></path><path class="gp-frost" d="M-20-53 0-87 20-53 1-65Z"></path></g></g><g class="gp-grove" transform="translate(831 157) scale(.56)"><g class="gp-bloom" transform="translate(0 0) scale(1.32)"><path fill="var(--md-primary)" d="M0 0Q-9-35-52-32Q-46 2 0 0Q47 5 53-40Q6-40 0 0"></path><g transform="translate(0 -45)"><path fill="var(--md-secondary)" d="M0-9C-17-39 17-39 0-9C23-37 43-4 10-3C44 8 16 39 4 9C2 41-28 27-8 5C-39 21-35-19-6-6Z"></path><circle r="9" fill="var(--md-tertiary)"></circle></g></g><g class="gp-hills"><path class="gp-wood" d="M-3 0v-48h6V0Z"></path><path class="gp-leaf" d="M0-87l-25 41h10l-17 26h64L15-46h10Z"></path><path class="gp-shadow" d="M0-87v67h32L15-46h10Z"></path><path class="gp-frost" d="M-20-53 0-87 20-53 1-65Z"></path></g></g><path class="gp-tone" d="M-10 167Q60 122 178 154Q330 194 464 162Q653 123 729 149Q816 175 921 122V220H-10Z"></path><path class="gp-frost" d="M-10 167Q60 122 178 154Q63 132-10 175M749 155Q830 174 918 122V134Q804 175 749 155"></path></g><g class="gp-near"><path class="gp-shore" d="M-11 158Q133 203 278 174T589 176Q800 195 921 156V221H-11Z"></path><path class="gp-line" d="M42 184h70m-24 6h56M539 185h49m-28 6h12M778 177h64"></path><g class="gp-cluster" transform="translate(39 178) scale(0.68)"><g class="gp-grass"><path class="gp-leaf" d="M0 0Q-31-2-27-28Q-1-27 0 0M1-18Q0-44 27-45Q29-20 1-18"></path><path class="gp-line" d="M0 5v-35"></path></g></g><g class="gp-cluster" transform="translate(204 169) scale(0.44)"><g class="gp-grass"><path class="gp-leaf" d="M0 0Q-31-2-27-28Q-1-27 0 0M1-18Q0-44 27-45Q29-20 1-18"></path><path class="gp-line" d="M0 5v-35"></path></g></g><g class="gp-cluster" transform="translate(705 170) scale(0.54)"><g class="gp-grass"><path class="gp-leaf" d="M0 0Q-31-2-27-28Q-1-27 0 0M1-18Q0-44 27-45Q29-20 1-18"></path><path class="gp-line" d="M0 5v-35"></path></g></g><g class="gp-cluster" transform="translate(863 154) scale(0.8)"><g class="gp-grass"><path class="gp-leaf" d="M0 0Q-31-2-27-28Q-1-27 0 0M1-18Q0-44 27-45Q29-20 1-18"></path><path class="gp-line" d="M0 5v-35"></path></g></g><g class="gp-spring"><circle class="gp-gold" cx="189" cy="144" r="5"></circle><circle class="gp-gold" cx="207" cy="149" r="3"></circle><circle class="gp-gold" cx="849" cy="129" r="6"></circle><circle class="gp-gold" cx="866" cy="120" r="4"></circle></g><g class="gp-summer"><path class="gp-line" d="M8 191q14 9 28 0t28 0M730 188q18-9 36 0t36 0"></path><circle class="gp-gold" cx="65" cy="128" r="4"></circle></g><g class="gp-autumn"><path class="gp-gold" d="M122 182q-28 4-33-12 25-4 33 12M670 183q15-20 34-15-11 23-34 15M170 82q33 3 22 22-21-3-22-22"></path></g><g class="gp-winter"><path class="gp-frost" d="M-10 158Q94 191 210 181Q87 198-10 167M798 181Q873 174 917 158V166Q882 180 798 181"></path></g></g>
       <circle class="gp-stone" cx="146" cy="179" r="5"></circle><circle class="gp-stone" cx="260" cy="184" r="3"></circle><circle class="gp-stone" cx="358" cy="188" r="5"></circle><circle class="gp-stone" cx="439" cy="185" r="5"></circle><circle class="gp-stone" cx="549" cy="180" r="5"></circle><circle class="gp-stone" cx="663" cy="183" r="5"></circle>
     </svg>
     <button class="garden-sky" type="button" aria-label="月下花开">
@@ -11963,7 +12153,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
     <button class="garden-feature" type="button" aria-label="移动山峰">
       <svg viewBox="0 0 320 180" aria-hidden="true">
         <ellipse class="gp-shadow" cx="160" cy="152" rx="126" ry="10"></ellipse>
-        <g class="gp-rise"><g class="gp-orb"><circle class="gp-gold" cx="162" cy="90" r="34"></circle><path class="gp-shadow" d="M162 56a34 34 0 0 0 0 68Z"></path></g></g><g class="gp-range" transform="translate(108 150)"><g class="gp-peak"><g class="gp-forms"><path class="gp-blue" d="M-93 0Q-15 -126 0 -126Q15 -126 93 0Z"></path></g><g class="gp-hills"><path class="gp-blue" d="M-93 0L0 -126 93 0Z"></path></g><path class="gp-shadow" d="M0 -126V0h93Z"></path><path class="gp-frost" d="M-24 -94L0 -126 24 -94 5 -103 -4 -109Z"></path></g></g><g class="gp-range" transform="translate(211 150)"><g class="gp-peak"><g class="gp-forms"><path class="gp-leaf" d="M-94 0Q-15 -108 0 -108Q15 -108 94 0Z"></path></g><g class="gp-hills"><path class="gp-leaf" d="M-94 0L0 -108 94 0Z"></path></g><path class="gp-shadow" d="M0 -108V0h94Z"></path><path class="gp-frost" d="M-24 -76L0 -108 24 -76 5 -85 -4 -91Z"></path></g></g><path class="gp-tone" d="M18 150Q80 115 152 137T302 150Z"></path><path class="gp-line" d="M72 151h186m-162 7h33"></path>
+        <g class="gp-rise"><g class="gp-orb"><circle class="gp-gold" cx="162" cy="90" r="34"></circle><path class="gp-shadow" d="M162 56a34 34 0 0 0 0 68Z"></path></g></g><g class="gp-range" transform="translate(108 150)"><g class="gp-peak"><g class="gp-bloom"><path class="gp-blue" d="M-93 0Q-93 -95.76 0 -126Q93 -95.76 93 0Z"></path><path class="gp-line" d="M0 0V-126M0-30l-38-32M0-58l32-24"></path></g><g class="gp-forms"><path class="gp-blue" d="M-93 0Q-15 -126 0 -126Q15 -126 93 0Z"></path></g><g class="gp-hills"><path class="gp-blue" d="M-93 0L0 -126 93 0Z"></path></g><path class="gp-shadow" d="M0 -126V0h93Z"></path><path class="gp-frost" d="M-24 -94L0 -126 24 -94 5 -103 -4 -109Z"></path></g></g><g class="gp-range" transform="translate(211 150)"><g class="gp-peak"><g class="gp-bloom"><path class="gp-leaf" d="M-94 0Q-94 -82.08 0 -108Q94 -82.08 94 0Z"></path><path class="gp-line" d="M0 0V-108M0-30l-38-32M0-58l32-24"></path></g><g class="gp-forms"><path class="gp-leaf" d="M-94 0Q-15 -108 0 -108Q15 -108 94 0Z"></path></g><g class="gp-hills"><path class="gp-leaf" d="M-94 0L0 -108 94 0Z"></path></g><path class="gp-shadow" d="M0 -108V0h94Z"></path><path class="gp-frost" d="M-24 -76L0 -108 24 -76 5 -85 -4 -91Z"></path></g></g><path class="gp-tone" d="M18 150Q80 115 152 137T302 150Z"></path><path class="gp-line" d="M72 151h186m-162 7h33"></path>
       </svg>
     </button>
     <button class="garden-object garden-flower garden-flower-shape-3 slot-20" type="button" data-garden-flower="" aria-label="展开纸花" aria-pressed="false">
@@ -12076,6 +12266,14 @@ body:has(.main-inner.index) .sidebar-blogroll {
     <path class="scenery-path" d="M399 139q-39 6-15 12t-8 13"></path>
     <path class="decor-line" d="M309 143v-21m181 19v-25"></path><path class="decor-tone" d="M309 131c-24 0-23-28-8-33 21-5 32 24 8 33Zm181-3c-27 0-24-34-7-38 23-4 32 31 7 38Z"></path>
   </g>
+  <g class="decor-bloom">
+    <path class="decor-tone" d="M6 144Q117 68 297 125T680 96Q752 65 800 73V164H0Z"></path>
+    <path class="decor-ink" d="M235 149V77h4v72Q255 97 305 107Q295 159 235 149Q151 160 151 96Q210 98 235 149M569 148V79h4v69Q598 81 664 98Q652 157 569 148Q501 153 501 107Q543 103 569 148"></path>
+    <g transform="translate(237 71) scale(1.77)"><g class="scenery-rotor" transform="rotate(9)"><path fill="var(--md-secondary)" d="M0-9C-17-39 17-39 0-9C23-37 43-4 10-3C44 8 16 39 4 9C2 41-28 27-8 5C-39 21-35-19-6-6Z"></path><circle r="9" fill="var(--md-tertiary)"></circle></g></g>
+    <g class="scenery-ball"><path class="decor-warm" d="M400 86Q334 5 361 87Q372 104 400 86Q469 11 440 91Q424 110 400 86"></path><path class="decor-ink" d="M400 86Q363 92 380 109Q403 113 400 86Q442 92 421 109Q399 114 400 86"></path></g>
+    <g transform="translate(571 78)"><g class="scenery-dial"><path fill="var(--md-secondary)" d="M0 0Q-92-12-52-45Q-27-51 0 0Q13-78 48-43Q69-15 0 0Q75 11 42 42Q11 61 0 0Q-11 76-47 43Q-68 13 0 0Z"></path><circle class="decor-warm" cy="-13" r="17"></circle><circle class="decor-cut" cy="12" r="14"></circle></g></g>
+    <path class="decor-ink" d="M399 145Q342 152 325 115Q379 106 399 145Q406 110 464 112Q461 144 399 145"></path>
+  </g>
   <g class="decor-geometry">
     <path class="scenery-distant" d="M105 143V92a51 51 0 0 1 102 0v51Z"></path>
     <path class="decor-tone" d="M120 143V92a36 36 0 0 1 72 0v51Z"></path>
@@ -12156,7 +12354,7 @@ body:has(.main-inner.index) .sidebar-blogroll {
   </dialog>
 </div>
 
-<script src="/assets/02bd77c6a9359ea62147/js/blog-easter-eggs.js" defer=""></script>
+<script src="/assets/160939b1b8189436aa7e/js/blog-easter-eggs.js" defer=""></script>
 <script>
     var now = new Date(); 
     function createtime() { 
@@ -12242,15 +12440,21 @@ setInterval("createtime()",250);
     <div class="cover-style-grid">
       
       <button type="button" class="cover-style-choice" data-cover-choice="geometry" aria-pressed="true">
-        <div class="article-cover cover-ink-1" data-cover-preview="geometry" aria-hidden="true"><svg viewBox="0 0 800 240" preserveAspectRatio="xMidYMid slice" focusable="false" xmlns="http://www.w3.org/2000/svg"><g class="cover-geometry"><rect class="cover-tone" x="0" y="0" width="800" height="240" rx="NaN"></rect><rect class="cover-warm" x="0" y="0" width="200" height="240" rx="NaN"></rect><path class="cover-accent" d="M0 240V40a200 200 0 0 1 200 200Z"></path><circle class="cover-accent" cx="300" cy="120" r="96"></circle><circle class="cover-base" cx="300" cy="120" r="48"></circle><rect class="cover-warm" x="400" y="0" width="200" height="240" rx="NaN"></rect><path class="cover-accent" d="M400 240V0h200Z"></path><path class="cover-accent" d="M600 0h200v200A200 200 0 0 1 600 0Z"></path><path class="cover-warm" d="M600 240V120a120 120 0 0 1 120 120Z"></path></g><g class="cover-landscape" data-landscape="5" data-landscape-variant="14"><rect class="scene-sky" x="0" y="0" width="800" height="240" rx="0"></rect><g class="scene-day"><circle class="scene-sun-halo" cx="170" cy="50" r="34"></circle><circle class="scene-sun" cx="170" cy="50" r="24"></circle></g><g class="scene-night"><g transform="translate(147 27)"><path class="scene-moon" d="M27 0a23 23 0 1 0 19 34A25 25 0 0 1 27 0Z"></path></g><path class="scene-stars" d="M92 43v8m-4-4h8m282-20v8m-4-4h8m333 35v6m-3-3h6"></path><circle class="scene-star" cx="306" cy="64" r="1.6"></circle><circle class="scene-star" cx="487" cy="34" r="1.6"></circle><circle class="scene-star" cx="736" cy="30" r="1.5"></circle></g><g class="scene-setting"><path class="scene-far" d="M0 151Q110 178 265 123T511 156 800 111V240H0Z"></path><path class="scene-mid" d="M0 216Q153 198 304 207T511 177 800 218V240H0Z"></path><rect class="scene-water" x="0" y="204" width="800" height="36" rx="0"></rect></g><g class="scene-subject"><g transform="translate(408 193) scale(.82)"><path class="scene-bridge" d="M-137-16Q0-103 137-16l-5 13Q0-88-132-3Z"></path><path class="scene-detail" d="M-133-29Q0-116 133-29m-114-11v17m36-35v17m39-29v17m39-24v17m39-10v17m36 1v17"></path></g><g transform="translate(238 212) scale(0.6)"><path class="scene-trunk" d="M0 0v-67"></path><path class="scene-tree" d="M0-103-28-60h13l-23 34h20L-43-5h86L18-26h20L15-60h13Z"></path></g><g transform="translate(575 211) scale(0.45)"><path class="scene-trunk" d="M0 0v-67"></path><path class="scene-tree" d="M0-103-28-60h13l-23 34h20L-43-5h86L18-26h20L15-60h13Z"></path></g></g><path class="scene-wave" d="M320 226h80m27 8h63M85 217h49"></path><path class="scene-edge" d="M24 239h752"></path></g></svg></div>
+        <div class="article-cover cover-ink-1" data-cover-preview="geometry" aria-hidden="true"><svg viewBox="0 0 800 240" preserveAspectRatio="xMidYMid slice" focusable="false" xmlns="http://www.w3.org/2000/svg"><g class="cover-geometry"><rect class="cover-tone" x="0" y="0" width="800" height="240" rx="NaN"></rect><rect class="cover-warm" x="0" y="0" width="200" height="240" rx="NaN"></rect><path class="cover-accent" d="M0 240V40a200 200 0 0 1 200 200Z"></path><circle class="cover-accent" cx="300" cy="120" r="96"></circle><circle class="cover-base" cx="300" cy="120" r="48"></circle><rect class="cover-warm" x="400" y="0" width="200" height="240" rx="NaN"></rect><path class="cover-accent" d="M400 240V0h200Z"></path><path class="cover-accent" d="M600 0h200v200A200 200 0 0 1 600 0Z"></path><path class="cover-warm" d="M600 240V120a120 120 0 0 1 120 120Z"></path></g></svg></div>
         <span class="cover-style-name"><strong>形色</strong><svg class="cover-style-check" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m5 10 3 3 7-7"></path></svg></span>
         <span class="cover-style-description">几何构成</span>
       </button>
       
       <button type="button" class="cover-style-choice" data-cover-choice="landscape" aria-pressed="false">
-        <div class="article-cover cover-ink-1" data-cover-preview="landscape" aria-hidden="true"><svg viewBox="0 0 800 240" preserveAspectRatio="xMidYMid slice" focusable="false" xmlns="http://www.w3.org/2000/svg"><g class="cover-geometry"><g transform="translate(800 0) scale(-1 1)"><g transform="translate(404 125) scale(1.05)"><path class="cover-tone" d="M-134 140V15a134 134 0 0 1 268 0v125Z"></path><path class="cover-base" d="M-88 140V15a88 88 0 0 1 176 0v125Z"></path><path class="cover-accent" d="M-42 140V15a42 42 0 0 1 84 0v125Z"></path><circle class="cover-warm" cx="135" cy="-65" r="25"></circle></g><path class="cover-line" d="M141 168h64m-64 12h38"></path></g></g><g class="cover-landscape" data-landscape="0" data-landscape-variant="0"><rect class="scene-sky" x="0" y="0" width="800" height="240" rx="0"></rect><g class="scene-day"><circle class="scene-sun-halo" cx="628" cy="50" r="34"></circle><circle class="scene-sun" cx="628" cy="50" r="24"></circle></g><g class="scene-night"><g transform="translate(605 27)"><path class="scene-moon" d="M27 0a23 23 0 1 0 19 34A25 25 0 0 1 27 0Z"></path></g><path class="scene-stars" d="M92 43v8m-4-4h8m282-20v8m-4-4h8m333 35v6m-3-3h6"></path><circle class="scene-star" cx="306" cy="64" r="1.6"></circle><circle class="scene-star" cx="487" cy="34" r="1.6"></circle><circle class="scene-star" cx="736" cy="30" r="1.5"></circle></g><g class="scene-setting"><path class="scene-far" d="M0 165 120 48 250 165 387 77 565 170 716 93 800 146V240H0Z"></path><path class="scene-mid" d="M0 224Q182 173 323 203T572 182 800 216V240H0Z"></path><path class="scene-near" d="M0 219Q103 147 271 203T555 193 800 209V240H0Z"></path></g><g class="scene-subject"><g transform="translate(345 193)"><rect class="scene-wall" x="-47" y="-59" width="94" height="59" rx="3"></rect><path class="scene-roof" d="M-60-57 0-100 60-57Z"></path><rect class="scene-door" x="17" y="-30" width="15" height="30" rx="2"></rect><rect class="scene-window" x="-31" y="-37" width="12" height="16" rx="2"></rect><rect class="scene-roof" x="27" y="-94" width="8" height="23" rx="1"></rect></g><g transform="translate(235 193) scale(0.68)"><path class="scene-trunk" d="M0 0v-67"></path><path class="scene-tree" d="M0-103-28-60h13l-23 34h20L-43-5h86L18-26h20L15-60h13Z"></path></g><g transform="translate(456 193) scale(0.52)"><path class="scene-trunk" d="M0 0v-67"></path><path class="scene-tree" d="M-30-19Q-51-35-27-55q-5-29 25-31 29 0 27 29 27 18 7 36-13 13-32 4-17 11-30-2Z"></path></g></g><path class="scene-path" d="M369 194q55 13 29 30"></path><path class="scene-edge" d="M24 239h752"></path></g></svg></div>
+        <div class="article-cover cover-ink-1" data-cover-preview="landscape" aria-hidden="true"><svg viewBox="0 0 800 240" preserveAspectRatio="xMidYMid slice" focusable="false" xmlns="http://www.w3.org/2000/svg"><g class="cover-landscape" data-landscape="0" data-landscape-variant="0"><rect class="scene-sky" x="0" y="0" width="800" height="240" rx="0"></rect><g class="scene-day"><circle class="scene-sun-halo" cx="628" cy="50" r="34"></circle><circle class="scene-sun" cx="628" cy="50" r="24"></circle></g><g class="scene-night"><g transform="translate(605 27)"><path class="scene-moon" d="M27 0a23 23 0 1 0 19 34A25 25 0 0 1 27 0Z"></path></g><path class="scene-stars" d="M92 43v8m-4-4h8m282-20v8m-4-4h8m333 35v6m-3-3h6"></path><circle class="scene-star" cx="306" cy="64" r="1.6"></circle><circle class="scene-star" cx="487" cy="34" r="1.6"></circle><circle class="scene-star" cx="736" cy="30" r="1.5"></circle></g><g class="scene-setting"><path class="scene-far" d="M0 165 120 48 250 165 387 77 565 170 716 93 800 146V240H0Z"></path><path class="scene-mid" d="M0 224Q182 173 323 203T572 182 800 216V240H0Z"></path><path class="scene-near" d="M0 219Q103 147 271 203T555 193 800 209V240H0Z"></path></g><g class="scene-subject"><g transform="translate(345 193)"><rect class="scene-wall" x="-47" y="-59" width="94" height="59" rx="3"></rect><path class="scene-roof" d="M-60-57 0-100 60-57Z"></path><rect class="scene-door" x="17" y="-30" width="15" height="30" rx="2"></rect><rect class="scene-window" x="-31" y="-37" width="12" height="16" rx="2"></rect><rect class="scene-roof" x="27" y="-94" width="8" height="23" rx="1"></rect></g><g transform="translate(235 193) scale(0.68)"><path class="scene-trunk" d="M0 0v-67"></path><path class="scene-tree" d="M0-103-28-60h13l-23 34h20L-43-5h86L18-26h20L15-60h13Z"></path></g><g transform="translate(456 193) scale(0.52)"><path class="scene-trunk" d="M0 0v-67"></path><path class="scene-tree" d="M-30-19Q-51-35-27-55q-5-29 25-31 29 0 27 29 27 18 7 36-13 13-32 4-17 11-30-2Z"></path></g></g><path class="scene-path" d="M369 194q55 13 29 30"></path><path class="scene-edge" d="M24 239h752"></path></g></svg></div>
         <span class="cover-style-name"><strong>山海</strong><svg class="cover-style-check" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m5 10 3 3 7-7"></path></svg></span>
         <span class="cover-style-description">风景插画</span>
+      </button>
+      
+      <button type="button" class="cover-style-choice" data-cover-choice="bloom" aria-pressed="false">
+        <div class="article-cover cover-ink-1" data-cover-preview="bloom" aria-hidden="true"><svg viewBox="0 0 800 240" preserveAspectRatio="xMidYMid slice" focusable="false" xmlns="http://www.w3.org/2000/svg"><g class="cover-bloom" data-bloom="0" data-bloom-variant="13"><g class="fl-field"><path class="fl-fade" d="M0 10Q207 14 253 260Q46 276 0 10M800-24Q642 18 584 245Q780 203 800-24M612 280Q717 125 856 173L819 260Z"></path><path class="fl-leaf" d="M57 257Q123 130 315 143Q254 254 57 257M460 264Q560 134 698 181Q580 261 460 264"></path><g transform="translate(417 -18) scale(.64)"><g class="scene-day"><path class="fl-sun" d="M118 66a26 26 0 1 0 52 0 26 26 0 1 0-52 0"></path></g><g class="scene-night"><path class="fl-sun" d="M159 37a29 29 0 1 0 18 43 30 30 0 0 1-18-43M228 31a3 3 0 1 0 6 0 3 3 0 1 0-6 0M661 41a4 4 0 1 0 8 0 4 4 0 1 0-8 0"></path></g></g></g><g class="fl-stalk"><path class="fl-stem" d="M150 105Q160 136 194 252"></path><path class="fl-stem" d="M654 142Q645 172 611 252"></path><path class="fl-stem" d="M365 101Q375 147 399 252"></path><path class="fl-stem" d="M507 155Q500 179 468 252"></path><path class="fl-leaf" d="M409 263Q364 173 221 179Q270 265 409 263M460 252Q503 132 616 151Q596 247 460 252"></path></g><g class="fl-bouquet"><g transform="translate(150 105) rotate(-17) scale(0.68)"><g class="fl-head"><path class="fl-bud" d="M0 0Q-51 -54 -28 -73Q0 -97 28 -73Q51 -54 0 0ZM0 0Q11 -74 40 -67Q76 -60 74 -24Q74 6 0 0ZM0 0Q64 -38 77 -11Q94 22 65 43Q41 62 0 0ZM0 0Q69 27 56 54Q42 87 7 78Q-22 71 0 0ZM0 0Q22 71 -7 78Q-42 87 -56 54Q-69 27 0 0ZM0 0Q-41 62 -65 43Q-94 22 -77 -11Q-64 -38 0 0ZM0 0Q-74 6 -74 -24Q-76 -60 -40 -67Q-11 -74 0 0Z"></path><path class="fl-petal" d="M0 0Q-13 -50 7 -55Q31 -63 40 -39Q48 -20 0 0ZM0 0Q31 -42 47 -29Q68 -15 55 6Q45 25 0 0ZM0 0Q52 -2 52 19Q54 44 29 47Q9 51 0 0ZM0 0Q34 39 18 53Q0 70 -19 52Q-34 39 0 0ZM0 0Q-9 51 -30 47Q-55 43 -53 18Q-52 -3 0 0ZM0 0Q-46 24 -55 6Q-68 -16 -47 -30Q-30 -42 0 0ZM0 0Q-47 -21 -39 -40Q-30 -63 -6 -55Q14 -50 0 0Z"></path><circle class="fl-heart" r="26"></circle><circle class="fl-seed" r="13"></circle></g></g><g transform="translate(654 142) rotate(17) scale(0.65)"><g class="fl-head"><path class="fl-bud" d="M0 0Q-51 -54 -28 -73Q0 -97 28 -73Q51 -54 0 0ZM0 0Q11 -74 40 -67Q76 -60 74 -24Q74 6 0 0ZM0 0Q64 -38 77 -11Q94 22 65 43Q41 62 0 0ZM0 0Q69 27 56 54Q42 87 7 78Q-22 71 0 0ZM0 0Q22 71 -7 78Q-42 87 -56 54Q-69 27 0 0ZM0 0Q-41 62 -65 43Q-94 22 -77 -11Q-64 -38 0 0ZM0 0Q-74 6 -74 -24Q-76 -60 -40 -67Q-11 -74 0 0Z"></path><path class="fl-petal" d="M0 0Q-13 -50 7 -55Q31 -63 40 -39Q48 -20 0 0ZM0 0Q31 -42 47 -29Q68 -15 55 6Q45 25 0 0ZM0 0Q52 -2 52 19Q54 44 29 47Q9 51 0 0ZM0 0Q34 39 18 53Q0 70 -19 52Q-34 39 0 0ZM0 0Q-9 51 -30 47Q-55 43 -53 18Q-52 -3 0 0ZM0 0Q-46 24 -55 6Q-68 -16 -47 -30Q-30 -42 0 0ZM0 0Q-47 -21 -39 -40Q-30 -63 -6 -55Q14 -50 0 0Z"></path><circle class="fl-heart" r="26"></circle><circle class="fl-seed" r="13"></circle></g></g><g transform="translate(365 101) rotate(-12) scale(0.99)"><g class="fl-head"><path class="fl-bud" d="M0 0Q-51 -54 -28 -73Q0 -97 28 -73Q51 -54 0 0ZM0 0Q11 -74 40 -67Q76 -60 74 -24Q74 6 0 0ZM0 0Q64 -38 77 -11Q94 22 65 43Q41 62 0 0ZM0 0Q69 27 56 54Q42 87 7 78Q-22 71 0 0ZM0 0Q22 71 -7 78Q-42 87 -56 54Q-69 27 0 0ZM0 0Q-41 62 -65 43Q-94 22 -77 -11Q-64 -38 0 0ZM0 0Q-74 6 -74 -24Q-76 -60 -40 -67Q-11 -74 0 0Z"></path><path class="fl-petal" d="M0 0Q-13 -50 7 -55Q31 -63 40 -39Q48 -20 0 0ZM0 0Q31 -42 47 -29Q68 -15 55 6Q45 25 0 0ZM0 0Q52 -2 52 19Q54 44 29 47Q9 51 0 0ZM0 0Q34 39 18 53Q0 70 -19 52Q-34 39 0 0ZM0 0Q-9 51 -30 47Q-55 43 -53 18Q-52 -3 0 0ZM0 0Q-46 24 -55 6Q-68 -16 -47 -30Q-30 -42 0 0ZM0 0Q-47 -21 -39 -40Q-30 -63 -6 -55Q14 -50 0 0Z"></path><circle class="fl-heart" r="26"></circle><circle class="fl-seed" r="13"></circle></g></g><g transform="translate(507 155) rotate(16) scale(0.53)"><g class="fl-head"><path class="fl-bud" d="M0 0Q-51 -54 -28 -73Q0 -97 28 -73Q51 -54 0 0ZM0 0Q11 -74 40 -67Q76 -60 74 -24Q74 6 0 0ZM0 0Q64 -38 77 -11Q94 22 65 43Q41 62 0 0ZM0 0Q69 27 56 54Q42 87 7 78Q-22 71 0 0ZM0 0Q22 71 -7 78Q-42 87 -56 54Q-69 27 0 0ZM0 0Q-41 62 -65 43Q-94 22 -77 -11Q-64 -38 0 0ZM0 0Q-74 6 -74 -24Q-76 -60 -40 -67Q-11 -74 0 0Z"></path><path class="fl-petal" d="M0 0Q-13 -50 7 -55Q31 -63 40 -39Q48 -20 0 0ZM0 0Q31 -42 47 -29Q68 -15 55 6Q45 25 0 0ZM0 0Q52 -2 52 19Q54 44 29 47Q9 51 0 0ZM0 0Q34 39 18 53Q0 70 -19 52Q-34 39 0 0ZM0 0Q-9 51 -30 47Q-55 43 -53 18Q-52 -3 0 0ZM0 0Q-46 24 -55 6Q-68 -16 -47 -30Q-30 -42 0 0ZM0 0Q-47 -21 -39 -40Q-30 -63 -6 -55Q14 -50 0 0Z"></path><circle class="fl-heart" r="26"></circle><circle class="fl-seed" r="13"></circle></g></g></g></g></svg></div>
+        <span class="cover-style-name"><strong>花信</strong><svg class="cover-style-check" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="m5 10 3 3 7-7"></path></svg></span>
+        <span class="cover-style-description">花叶图案</span>
       </button>
       
     </div>
@@ -12369,10 +12573,10 @@ setInterval("createtime()",250);
   </section>
 </dialog>
 
-<script src="/assets/beaa5d700162de359472/js/appearance-panel.js" defer=""></script>
+<script src="/assets/8777d90b919e357fd470/js/appearance-panel.js" defer=""></script>
 <dialog id="site-search" aria-labelledby="search-title" data-index-url="/assets/823a167626c62377026a/search.json" data-random-index="/assets/363c3e46c37e1deae82a/footer-garden.json">
   <header class="search-heading"><h2 id="search-title">搜索博客</h2><button type="button" data-search-close="" aria-label="关闭搜索">关闭</button></header>
-  <div class="search-field"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle cx="10" cy="10" r="7.5"></circle><path d="M15.3 15.3 21 21"></path></g><g><path d="m2 10 16-8 3 8-17 5Zm10 3-5 8m5-8 5 8M7 8l2 6M15 4l3 7"></path></g></svg><input id="search-query" type="search" maxlength="120" autocomplete="off" placeholder="搜索文章，或输入画廊、深色、随机…" aria-label="搜索文章或快捷操作" aria-describedby="search-status search-keyboard-hint"><button type="button" data-search-clear="">清空</button></div>
+  <div class="search-field"><svg class="nav-scene" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><g><circle cx="10" cy="10" r="7.5"></circle><path d="M15.3 15.3 21 21"></path></g><g><path d="m2 10 16-8 3 8-17 5Zm10 3-5 8m5-8 5 8M7 8l2 6M15 4l3 7"></path></g><g><path d="M10 2.5a7.5 7.5 0 1 0 .01 0M15.5 15.5 21 21"></path><path class="lit" d="M7 13q0-6 6-6 0 6-6 6Z"></path></g></svg><input id="search-query" type="search" maxlength="120" autocomplete="off" placeholder="搜索文章，或输入画廊、深色、随机…" aria-label="搜索文章或快捷操作" aria-describedby="search-status search-keyboard-hint"><button type="button" data-search-clear="">清空</button></div>
   <section id="search-actions" aria-labelledby="search-actions-title" hidden="">
     <div class="search-actions-heading"><h3 id="search-actions-title">快捷操作</h3><span id="search-keyboard-hint">↑ ↓ 选择 · Enter 执行</span></div>
     <div id="search-action-list">

@@ -31,6 +31,9 @@
     const parts = [];
     const heading = 'h1,h2,h3,h4,h5,h6';
     for (const child of article.children) {
+      // The title is already visible above the outline. Keep any introductory
+      // prose visible and do not insert a focusable control in its hidden anchor.
+      if (child.hasAttribute('data-heading-merged')) continue;
       if (child.matches(heading)) {
         parts.push({heading:child, depth:Number(child.tagName[1]), nodes:[], open:false});
       } else if (parts.length && !child.matches('script,style,noscript,[hidden],#more')) {

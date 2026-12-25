@@ -36,7 +36,7 @@
   // SVG use shadow trees do not reliably match selectors rooted in :root.
   function palette(){
     const {coverStyle,theme}=document.documentElement.dataset;
-    for(const [id,on] of Object.entries({view:coverStyle==='landscape',tiles:coverStyle!=='landscape',day:theme!=='dark',night:theme==='dark'})){
+    for(const [id,on] of Object.entries({view:coverStyle==='landscape',bloom:coverStyle==='bloom',tiles:coverStyle==='geometry',day:theme!=='dark',night:theme==='dark'})){
       byId(id).setAttribute('display',on?'inline':'none');
     }
   }
@@ -51,6 +51,7 @@
     }
     byId('peaks').setAttribute('d',peaks+'V130H0Z');
     byId('hills').setAttribute('d',hills+'V130H0Z');
+    byId('bloom').setAttribute('transform',seed%2?'translate(360 0) scale(-1 1)':'translate(0 0)');
     const tiles=byId('tiles'); tiles.replaceChildren();
     const colors=['primary','secondary','tertiary','tonal','secondary-container','tertiary-container'];
     for(let i=0;i<8;i++){

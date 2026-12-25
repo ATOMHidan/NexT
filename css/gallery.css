@@ -70,6 +70,7 @@
 .gallery-art [data-original-beam] { display:none; }
 .gallery-art .gallery-light-ray { fill:var(--md-tertiary); opacity:0; pointer-events:none; }
 .gallery-art .gallery-light-ray[data-lit="true"] { opacity:.16; }
+.gallery-art .fl-head.gallery-still :is(.fl-petal,.fl-heart) { fill:var(--md-tertiary-container); }
 .gallery-art .gallery-still :is(.cover-accent,.scene-sail) { fill:var(--cover-warm); }
 .gallery-art .gallery-still .scene-wave { stroke:var(--md-tertiary); stroke-width:3; }
 @media (prefers-reduced-motion:no-preference) { .gallery-art.is-light-change .gallery-halo,.gallery-art.is-light-change .gallery-light-ray { transition:opacity .22s ease; } }
@@ -131,9 +132,14 @@ html:has(.art-layers[open]) { overflow:hidden; }
 .pleated-cover > div, .pleat-drag, .pleated-cover::after { position:absolute; inset:0; }
 .pleated-cover .article-cover { width:100%; height:100%; aspect-ratio:800/240; background:var(--cover-bg); }
 .pleated-cover .article-cover svg { width:100%; height:100%; display:block; }
-.pleat-landscape { mask-image:repeating-linear-gradient(90deg,transparent 0 var(--ridge),#000 var(--ridge) var(--period)); }
+.pleated-cover > div:nth-child(2) { mask-image:repeating-linear-gradient(90deg,transparent 0 var(--ridge),#000 var(--ridge) var(--period)); }
 .pleated-cover::after { content:''; pointer-events:none; opacity:var(--shade); background:repeating-linear-gradient(90deg,#0003 0,#fff2 var(--ridge),#0001 var(--ridge),#0004 var(--period)); }
-.pleated-cover[data-flat="geometry"] .pleat-landscape, .pleated-cover[data-flat="landscape"] .pleat-geometry { display:none; }
+.pleated-cover:not([data-flat=""]) > div:nth-child(2) { mask-image:none; }
+.pleated-cover[data-flat=geometry] > div:not(.pleat-geometry),.pleated-cover[data-flat=landscape] > div:not(.pleat-landscape),.pleated-cover[data-flat=bloom] > div:not(.pleat-bloom) { display:none; }
+.gallery .art-layers .lens-swap { margin:-10px auto 0; display:grid; }
+.is-pleated .layers-paper:has([data-left=bloom]) + .layers-track .layers-fold::before,.is-pleated .layers-paper:has([data-right=bloom]) + .layers-track .layers-expand::before { border-radius:100% 0; clip-path:none }
+.is-pleated .layers-paper:has([data-right=geometry]) + .layers-track .layers-expand::before { border-radius:50% 50% 0 50%; clip-path:none }
+.is-pleated .layers-paper:has([data-left=landscape]) + .layers-track .layers-fold::before { border-radius:0; clip-path:polygon(0 88%,32% 26%,51% 55%,67% 12%,100% 88%) }
 .pleated-cover[data-flat="landscape"] .pleat-landscape { mask-image:none; }
 .pleat-drag { appearance:none; direction:ltr; width:100%; height:100%; margin:0; padding:0; border:none; opacity:0; cursor:ew-resize; touch-action:pan-y; }
 .pleat-drag::-webkit-slider-thumb { appearance:none; width:1px; height:44px; }

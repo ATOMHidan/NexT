@@ -28,6 +28,7 @@
 .article-atlas button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;padding:0}
 .atlas-district{position:relative;isolation:isolate;border-radius:24px;overflow:hidden;background:var(--md-low);margin:8px 0 24px}
 .atlas-sky{position:absolute;inset:0;z-index:-1;background:radial-gradient(circle at 14% 26%,var(--md-tertiary) 22px,transparent 23px),radial-gradient(circle at 5% 100%,var(--md-secondary-container) 170px,transparent 171px),radial-gradient(circle at 90% 108%,var(--md-tonal) 218px,transparent 219px)}
+[data-cover-style=bloom] .atlas-sky{background:var(--md-low);opacity:.48}
 [data-cover-style=landscape] .atlas-sky{background:radial-gradient(circle at 14% 19%,var(--md-tertiary) 21px,transparent 22px)}
 [data-cover-style=landscape][data-theme=dark] .atlas-sky{background:radial-gradient(circle at calc(14% + 10px) calc(19% - 8px),var(--md-low) 20px,transparent 21px),radial-gradient(circle at 14% 19%,var(--md-tertiary) 21px,transparent 22px)}
 [data-cover-style=landscape] .atlas-sky:before,[data-cover-style=landscape] .atlas-sky:after{content:"";position:absolute;inset:0;background:var(--md-secondary-container);clip-path:polygon(0 46%,23% 15%,42% 44%,61% 6%,84% 33%,94% 24%,100% 35%,100% 100%,0 100%)}

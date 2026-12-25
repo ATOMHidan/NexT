@@ -473,11 +473,11 @@
     return frame;
   }
   function miniature(){
-    next=(source.dataset.coverPreview||globalStyle)==='landscape'?'geometry':'landscape';
+    next=({geometry:'landscape',landscape:'bloom',bloom:'geometry'})[source.dataset.coverPreview||globalStyle];
     const art=copy(next), image=art.firstElementChild;
     // Centre the small arch on the subject, even in a mirrored layout.
     const land=next==='landscape';
-    const subject=land?image.querySelector('.scene-subject > g'):image.querySelector('g[transform*=" scale("]:not([transform*="scale(-1"])');
+    const subject=next==='bloom'?[...image.querySelectorAll('.fl-bouquet > g')].sort((a,b)=>Number(b.transform.baseVal.getItem(2).matrix.a)-Number(a.transform.baseVal.getItem(2).matrix.a))[0]:land?image.querySelector('.scene-subject > g'):image.querySelector('g[transform*=" scale("]:not([transform*="scale(-1"])');
     const shift=subject?.transform?.baseVal.getItem(0).matrix;
     let x=shift?.e||400;
     if(subject?.parentElement.getAttribute('transform')?.includes('scale(-1'))x=800-x;
@@ -488,7 +488,7 @@
       for(const sky of image.querySelectorAll('.scene-day,.scene-night'))sky.setAttribute('transform','translate('+dx+' 0)');
     }
     picture.replaceChildren(art);
-    button.setAttribute('aria-label','预览或切换本篇封面至'+(land?'山海':'形色'));
+    button.setAttribute('aria-label','预览或切换本篇封面至'+(land?'山海':next==='bloom'?'花信':'形色'));
   }
   function remove(){
     motion?.cancel();motion=null;
@@ -634,18 +634,22 @@
     play('smoke',[{opacity:0,transform:'translateY(9px)'},{opacity:1,transform:'translateY(0)'}],1050);
   }
   function sync(){
-    const next=root.dataset.coverStyle==='landscape'?'landscape':'geometry';
+    const next=root.dataset.coverStyle||'geometry';
     const time=root.dataset.theme==='dark'?'night':'day';
     if(style===next&&time===theme)return;
     cancel();style=next;theme=time;
     delete scene.dataset.sky;delete scene.dataset.light;delete scene.dataset.cabin;
     const land=style==='landscape';
-    const labels=land?['拨动风车','中央小屋窗灯','夜景','右侧小屋窗灯']:['转动花瓣','升起圆球','转动色盘'];
+    const labels=style==='bloom'?['转动左侧花朵','让蝴蝶飞起','转动右侧花朵']:land?['拨动风车','中央小屋窗灯','夜景','右侧小屋窗灯']:['转动花瓣','升起圆球','转动色盘'];
     buttons.forEach((b,i)=>{
       b.hidden=!labels[i];if(b.hidden)return;
       b.setAttribute('aria-label',labels[i]);
       if(i)b.setAttribute('aria-pressed',String(land?theme==='night':i===1?raised:dial===180));
     });
+    if(!land){
+      node('ball').style.transform=raised?'translateY(-35px)':'';
+      node('dial').style.transform='rotate('+dial+'deg)';
+    }
     angle=Number(node('rotor').getAttribute('transform')?.match(/\d+/)?.[0]||0);
     node('rotor').style.transform='rotate('+angle+'deg)';
     breeze();
@@ -705,6 +709,7 @@
   const key = 'soyo-click-art', active = new Set();
   const quiet = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active), print');
   const shapes = {
+    bloom:['M8 8Q-5 6 3 1Q8 0 8 8Q8-3 14 2Q18 8 8 8Q19 8 13 14Q8 17 8 8Q8 16 2 14Q-3 8 8 8','M2 14Q0 2 14 2 16 14 2 14'],
     geometry:['M3 3h10v10H3Z','M8 1l7 13H1Z','M2 14V2h12A12 12 0 0 1 2 14Z'],
     leaf:['M2 14Q0 2 14 2 16 14 2 14M2 14l8-8'],
     star:['M8 0Q9 7 16 8 9 9 8 16 7 9 0 8 7 7 8 0'],
@@ -728,12 +733,12 @@
   window.addEventListener('pagehide',stop);
   document.addEventListener('visibilitychange',stop);
   document.addEventListener('soyo-appearance-before-change',stop);
-  const skip='a,button,input,select,textarea,label,summary,dialog,video,audio,iframe,pre,code,img,[role="button"],[contenteditable],.gallery,.home-editing,.book-edge,.footer-garden,.footer-scenery,.article-bookmark,.blog-star,.article-card,.music-player-slot,.site-nav,.live2d-widget-container,.layout-tools,.comments,#waline,.sidebar-toggle,.back-to-top,.medium-zoom-overlay';
+  const skip='a,button,canvas,input,select,textarea,label,summary,dialog,video,audio,iframe,pre,code,img,[role="button"],[contenteditable],.gallery,.home-editing,.book-edge,.footer-garden,.footer-scenery,.article-bookmark,.blog-star,.article-card,.music-player-slot,.site-nav,.live2d-widget-container,.layout-tools,.comments,#waline,.sidebar-toggle,.back-to-top,.medium-zoom-overlay';
   document.addEventListener('click',event=>{
     if(mode==='off'||quiet.matches||!Element.prototype.animate||document.hidden||event.defaultPrevented||
        event.detail!==1||event.button!==0||event.target.closest(skip)||!getSelection()?.isCollapsed)return;
     const root=document.documentElement.dataset;
-    const type=mode==='heart'?'heart':root.coverStyle!=='landscape'?'geometry':root.theme==='dark'?'star':'leaf';
+    const type=mode==='heart'?'heart':root.coverStyle==='bloom'?'bloom':root.coverStyle!=='landscape'?'geometry':root.theme==='dark'?'star':'leaf';
     const heart=type==='heart', leaf=type==='leaf';
     const ns='http://www.w3.org/2000/svg';
     for(let i=0;i<(heart?1:3);i++){
