@@ -421,7 +421,7 @@
       '<path class="fl-stem" style="stroke-width:13" d="M160 111Q301 362 249 448M687 162Q572 293 610 468M472 447Q321 426 340 285"/>'+
       '<path class="fl-leaf" d="M296 477Q-14 427 4 233Q263 236 296 477M603 421Q688 253 822 280L812 441Z"/>'+
       petal(139,81,-30,2.4)+petal(706,168,22,1.84)+petal(346,352,-12,1.22)+
-      '<path class="fl-petal" d="M511 264Q430 244 466 217Q486 206 511 264Q515 196 546 204Q573 225 511 264Q554 256 545 276Q531 301 511 264Q502 303 480 286Q463 269 511 264Z"/>';
+      '<path class="fl-petal" d="M477 245Q496 229 523 245Q535 258 516 268Q493 272 477 245Z"/>';
   }
   function enter(button,article,controller){
     closeSplit?.();controller?.stop();

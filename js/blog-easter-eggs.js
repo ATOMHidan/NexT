@@ -709,7 +709,7 @@
   const key = 'soyo-click-art', active = new Set();
   const quiet = matchMedia('(prefers-reduced-motion: reduce), (forced-colors: active), print');
   const shapes = {
-    bloom:['M8 8Q-5 6 3 1Q8 0 8 8Q8-3 14 2Q18 8 8 8Q19 8 13 14Q8 17 8 8Q8 16 2 14Q-3 8 8 8','M2 14Q0 2 14 2 16 14 2 14'],
+    bloom:['M8 15C7 12-1 8 2 3Q5-1 8 3Q11-1 14 3C17 8 9 12 8 15Z','M2 14Q0 2 14 2 16 14 2 14'],
     geometry:['M3 3h10v10H3Z','M8 1l7 13H1Z','M2 14V2h12A12 12 0 0 1 2 14Z'],
     leaf:['M2 14Q0 2 14 2 16 14 2 14M2 14l8-8'],
     star:['M8 0Q9 7 16 8 9 9 8 16 7 9 0 8 7 7 8 0'],

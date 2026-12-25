@@ -70,7 +70,7 @@
 .gallery-art [data-original-beam] { display:none; }
 .gallery-art .gallery-light-ray { fill:var(--md-tertiary); opacity:0; pointer-events:none; }
 .gallery-art .gallery-light-ray[data-lit="true"] { opacity:.16; }
-.gallery-art .fl-head.gallery-still :is(.fl-petal,.fl-heart) { fill:var(--md-tertiary-container); }
+.gallery-art .fl-head.gallery-still .fl-petal { fill:var(--md-tertiary-container); }
 .gallery-art .gallery-still :is(.cover-accent,.scene-sail) { fill:var(--cover-warm); }
 .gallery-art .gallery-still .scene-wave { stroke:var(--md-tertiary); stroke-width:3; }
 @media (prefers-reduced-motion:no-preference) { .gallery-art.is-light-change .gallery-halo,.gallery-art.is-light-change .gallery-light-ray { transition:opacity .22s ease; } }

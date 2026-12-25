@@ -9525,8 +9525,12 @@ body:has(.main-inner.index) .sidebar-blogroll {
   fill: var(--md-tertiary);
 }
 
-.fl-seed {
-  fill: var(--md-container);
+:root[data-theme='light'] :is(.bloom-center,.fl-head > circle.fl-heart) {
+  fill: var(--md-tertiary-container);
+}
+
+:root[data-theme='dark'] :is(.article-cover.cover-ink-2,.gallery[data-room-tone='2'],.category-palette[data-tone='2']) .fl-head > circle.fl-heart {
+  fill: color-mix(in srgb,var(--md-tertiary) 20%,white);
 }
 
 .fl-sun {
@@ -10515,6 +10519,10 @@ body:has(.main-inner.index) .sidebar-blogroll {
   fill: var(--md-tertiary);
   stroke: var(--md-tertiary-container);
   stroke-width: 4;
+}
+
+:root[data-cover-style="bloom"] .garden-flower-heart {
+  stroke: none;
 }
 
 .garden-wheel-disc {
