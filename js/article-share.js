@@ -22,6 +22,7 @@
       }
     }
     $('article-share-section').hidden = !select.options.length;
+    window.SoyoSelect?.mount(select);
     dialog.showModal(); document.documentElement.classList.add('article-share-open');
   });
   $('article-share-close').addEventListener('click', close);

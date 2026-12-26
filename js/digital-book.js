@@ -79,6 +79,8 @@
     if(count)paint(seed);
   }
   slider.addEventListener('input',spread);
+  window.SoyoSelect?.mount(year);
+  window.SoyoSelect?.mount(category);
   year.addEventListener('change',filter);category.addEventListener('change',filter);
   document.querySelector('.book-filters').hidden=false;
   palette();spread();filter();

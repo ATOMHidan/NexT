@@ -9028,71 +9028,47 @@ body:has(.main-inner.index) .sidebar-blogroll {
   height: 100%;
 }
 
-.music-art-guide {
-  fill: none;
-  stroke: var(--md-outline);
-  stroke-width: 1;
-  opacity: 0.55;
+button.music-visual {
+  position: relative;
+  padding: 0;
+  border: none;
+  color: var(--md-text);
+  cursor: zoom-in;
 }
 
-.music-art-orbit {
-  fill: none;
-  stroke: var(--md-primary);
-  stroke-width: 1.4;
-  opacity: 0.5;
+.music-visual .listen-expand {
+  position: absolute;
+  width: 19px;
+  height: 19px;
+  bottom: 2px;
+  right: 2px;
+  border-radius: 50%;
+  color: var(--md-text);
+  background: var(--md-container);
 }
 
-.music-art-tonal {
-  fill: var(--md-tonal);
+.music-visual:focus-visible {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 3px;
 }
 
-.music-art-ink {
-  fill: var(--md-primary);
+.listen-night,
+[data-theme='dark'] .listen-day {
+  display: none;
 }
 
-.music-art-core-light {
-  fill: var(--md-on-primary);
-  opacity: 0.2;
+[data-theme='dark'] .listen-night {
+  display: inline;
 }
 
-.music-art-center {
-  fill: var(--md-container);
+.music-visual [data-beat='water'] {
+  transform-box: fill-box;
+  transform-origin: center top;
 }
 
-.music-art-secondary {
-  fill: var(--md-secondary-container);
-}
-
-.music-art-secondary-line {
-  fill: none;
-  stroke: var(--md-on-secondary-container);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  opacity: 0.55;
-}
-
-.music-art-secondary-dot {
-  fill: var(--md-secondary);
-}
-
-.music-art-warm {
-  fill: var(--md-tertiary-container);
-}
-
-.music-art-warm-ink {
-  fill: var(--md-tertiary);
-  opacity: 0.55;
-}
-
-.music-art-mark {
-  fill: var(--md-primary);
-}
-
-.music-art-mark-line {
-  fill: none;
-  stroke: var(--md-primary);
-  stroke-width: 2;
-  stroke-linecap: round;
+.music-visual [data-beat='ripple'] {
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
 [data-music-motion] {
@@ -12170,7 +12146,7 @@ setInterval("createtime()",250);
 </svg>
 <template id="content-state-template"><div class="content-state"><svg class="content-state-art" viewBox="0 0 160 112" aria-hidden="true" focusable="false"><use></use></svg><div class="content-state-copy"><p class="content-state-title"></p><p class="content-state-description"></p></div></div></template>
 
-<script src="/assets/d28e556435e7a90ef4c7/js/deferred-widgets.js" defer></script>
+<script src="/assets/d776b1ccef1d46630c64/js/deferred-widgets.js" defer></script>
 <script src="/assets/3cc0e2b3bd6f3ec91051/js/site-account.js" defer></script>
 <dialog id="appearance-panel" class="appearance-panel" aria-labelledby="appearance-title">
   <div class="appearance-head"><h2 id="appearance-title">外观与配色</h2><button type="button" class="trial-start">实景试色</button><button type="button" data-appearance-close aria-label="关闭配色面板"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>

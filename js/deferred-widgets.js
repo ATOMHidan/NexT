@@ -100,14 +100,47 @@ document.addEventListener('DOMContentLoaded', () => {
         script.onerror = () => reject(new Error('Visual module unavailable'));
         document.head.appendChild(script);
       }).then(module => {
-        module.mount({ slot, audio, getGraph: () => graph });
+        const visual = module.mount({ slot, audio, getGraph: () => graph });
         if (status.textContent === visualUnavailable) status.textContent = '';
+        return visual;
       }).catch(() => {
         script.remove(); visualRequest = null;
         if (!audio.error && !status.textContent) status.textContent = visualUnavailable;
       });
       return visualRequest;
     };
+    const opener = slot.querySelector('.music-visual');
+    let sheet;
+    function loadSheet() {
+      if (sheet) return sheet;
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = slot.dataset.listeningCss;
+      sheet = new Promise((resolve, reject) => {
+        link.onload = resolve;
+        link.onerror = () => { link.remove(); sheet = null; reject(); };
+        document.head.appendChild(link);
+      });
+      return sheet;
+    }
+    opener?.addEventListener('click', async () => {
+      if (opener.hasAttribute('aria-busy')) return;
+      opener.setAttribute('aria-busy','true');
+      try {
+        const [visual, scene] = await Promise.all([loadVisual(), import(slot.dataset.listening), loadSheet()]);
+        // A first open can take a moment on a slow connection. Respect a sidebar
+        // dismissal or another dialog opened while those requests were in flight.
+        const dismissed = sidebar && innerWidth < 992 && !document.body.classList.contains('sidebar-active');
+        if (visual && !dismissed && !document.hidden && opener.offsetWidth && !document.querySelector('dialog[open]')) {
+          scene.open(slot, visual);
+          if (status.textContent === visualUnavailable) status.textContent = '';
+        }
+      } catch {
+        if (!audio.error && !status.textContent) status.textContent = visualUnavailable;
+      } finally {
+        opener.removeAttribute('aria-busy');
+      }
+    });
     const formatTime = seconds => {
       if (!Number.isFinite(seconds)) return '--:--';
       const value = Math.max(0, Math.floor(seconds));
@@ -178,6 +211,7 @@ document.addEventListener('DOMContentLoaded', () => {
       audio.play().catch(fail);
       loadVisual();
     };
+    reduced.addEventListener?.('change', () => { if (!audio.paused && !reduced.matches) prepareGraph(); });
     toggle.addEventListener('click', () => { if (audio.paused || playFailed) play(); else audio.pause(); });
     const seekToValue = () => {
       seekEnd = !seek.disabled && seek.value === '100';

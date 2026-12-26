@@ -154,6 +154,7 @@
   }
   year.add(new Option('全部年份',''));
   [...new Set(articles.map(a => a.date.slice(0,4)))].sort().reverse().forEach(y=>year.add(new Option(y,y)));
+  window.SoyoSelect?.mount(year);
   year.addEventListener('change',filter);
   el('reset').addEventListener('click',()=>{close(); select(''); render(); el('result-title').focus({preventScroll:true});});
   function movePage(step) {

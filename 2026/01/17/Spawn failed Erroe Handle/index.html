@@ -9026,71 +9026,47 @@ body:has(.main-inner.index) .sidebar-blogroll {
   height: 100%;
 }
 
-.music-art-guide {
-  fill: none;
-  stroke: var(--md-outline);
-  stroke-width: 1;
-  opacity: 0.55;
+button.music-visual {
+  position: relative;
+  padding: 0;
+  border: none;
+  color: var(--md-text);
+  cursor: zoom-in;
 }
 
-.music-art-orbit {
-  fill: none;
-  stroke: var(--md-primary);
-  stroke-width: 1.4;
-  opacity: 0.5;
+.music-visual .listen-expand {
+  position: absolute;
+  width: 19px;
+  height: 19px;
+  bottom: 2px;
+  right: 2px;
+  border-radius: 50%;
+  color: var(--md-text);
+  background: var(--md-container);
 }
 
-.music-art-tonal {
-  fill: var(--md-tonal);
+.music-visual:focus-visible {
+  outline: 2px solid var(--md-primary);
+  outline-offset: 3px;
 }
 
-.music-art-ink {
-  fill: var(--md-primary);
+.listen-night,
+[data-theme='dark'] .listen-day {
+  display: none;
 }
 
-.music-art-core-light {
-  fill: var(--md-on-primary);
-  opacity: 0.2;
+[data-theme='dark'] .listen-night {
+  display: inline;
 }
 
-.music-art-center {
-  fill: var(--md-container);
+.music-visual [data-beat='water'] {
+  transform-box: fill-box;
+  transform-origin: center top;
 }
 
-.music-art-secondary {
-  fill: var(--md-secondary-container);
-}
-
-.music-art-secondary-line {
-  fill: none;
-  stroke: var(--md-on-secondary-container);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  opacity: 0.55;
-}
-
-.music-art-secondary-dot {
-  fill: var(--md-secondary);
-}
-
-.music-art-warm {
-  fill: var(--md-tertiary-container);
-}
-
-.music-art-warm-ink {
-  fill: var(--md-tertiary);
-  opacity: 0.55;
-}
-
-.music-art-mark {
-  fill: var(--md-primary);
-}
-
-.music-art-mark-line {
-  fill: none;
-  stroke: var(--md-primary);
-  stroke-width: 2;
-  stroke-linecap: round;
+.music-visual [data-beat='ripple'] {
+  transform-box: fill-box;
+  transform-origin: center;
 }
 
 [data-music-motion] {
@@ -11867,39 +11843,37 @@ body:has(.main-inner.index) .sidebar-blogroll {
 
     
     <div class="sidebar-inner sidebar-music-player" aria-label="音乐">
-          <div class="music-player-mount"><div class="music-player-slot" data-visual-engine="/assets/4afd071cc0af22599584/js/music-visual.js">
-            <div class="music-visual" aria-hidden="true">
-  <svg viewBox="0 0 360 280" focusable="false">
-    <circle class="music-art-guide" cx="180" cy="139" r="91"></circle>
-    <ellipse class="music-art-orbit" cx="180" cy="139" rx="139" ry="58" transform="rotate(-24 180 139)"></ellipse>
-    <path class="music-art-guide" d="M29 238h38m-19-19v38M294 40h22"></path>
-    <g transform="translate(180 139)"><g data-music-motion="core">
-      <circle class="music-art-tonal" r="57"></circle>
-      <circle class="music-art-ink" r="35"></circle>
-      <path class="music-art-core-light" d="M0-35a35 35 0 0 1 0 70Z"></path>
-      <circle class="music-art-center" r="12"></circle>
-    </g></g>
-    <g transform="translate(80 106) rotate(-18)"><g data-music-motion="paper-a">
-      <rect class="music-art-secondary" x="-23" y="-40" width="46" height="80" rx="23"></rect>
-      <path class="music-art-secondary-line" d="M0-24v48"></path>
-    </g></g>
-    <g transform="translate(275 100) rotate(28)"><g data-music-motion="paper-b">
-      <rect class="music-art-warm" x="-26" y="-33" width="52" height="66" rx="17"></rect>
-      <rect class="music-art-warm-ink" x="-15" y="-22" width="30" height="44" rx="10"></rect>
-    </g></g>
-    <g transform="translate(135 225) rotate(24)"><g data-music-motion="paper-c">
-      <rect class="music-art-secondary" x="-41" y="-14" width="82" height="28" rx="14"></rect>
-      <circle class="music-art-secondary-dot" cx="-24" r="4"></circle>
-      <path class="music-art-secondary-line" d="M-11 0h35"></path>
-    </g></g>
-    <g transform="translate(205 42)"><g data-music-motion="mark-0"><circle class="music-art-mark" r="3"></circle></g></g>
-    <g transform="translate(229 49)"><g data-music-motion="mark-1"><path class="music-art-mark-line" d="M-3-4 3 4"></path></g></g>
-    <g transform="translate(251 60)"><g data-music-motion="mark-2"><circle class="music-art-mark" r="3"></circle></g></g>
-    <g transform="translate(280 189)"><g data-music-motion="mark-3"><path class="music-art-mark-line" d="M-4 2 4-2"></path></g></g>
-    <g transform="translate(260 207)"><g data-music-motion="mark-4"><circle class="music-art-mark" r="3"></circle></g></g>
-    <g transform="translate(235 220)"><g data-music-motion="mark-5"><path class="music-art-mark-line" d="M-2-4 2 4"></path></g></g>
+          <div class="music-player-mount"><div class="music-player-slot" data-listening="/assets/c765194752060c70cea0/js/listening.js" data-listening-css="/assets/c245cac09f4e7a3da70c/css/listening.css" data-visual-engine="/assets/cda68f67dae92befa234/js/music-visual.js">
+            <button type="button" class="music-visual" aria-label="打开听景" aria-haspopup="dialog">
+  <svg viewBox="0 0 128 128" aria-hidden="true" focusable="false">
+    <g class="decor-geometry">
+      <path fill="var(--md-tonal)" d="M0 0H128V128H0Z"></path>
+      <g transform="translate(37 37)"><g data-music-motion="paper-a"><path fill="var(--md-secondary)" d="M25 25h-50a50 50 0 0 1 50-50Z"></path></g></g>
+      <g transform="translate(91 37)"><g data-music-motion="paper-b"><circle fill="var(--md-tertiary)" r="24"></circle></g></g>
+      <g transform="translate(91 91)"><g data-music-motion="paper-c"><path fill="var(--md-primary)" d="M-25-25h50a50 50 0 0 1-50 50Z"></path></g></g>
+      <g transform="translate(37 91)"><g data-music-motion="core"><circle fill="var(--md-primary)" r="24"></circle><circle fill="var(--md-tonal)" r="11"></circle></g></g>
+      <g fill="var(--md-on-tonal)"><g transform="translate(43 10)"><circle data-music-motion="mark-0" r="2"></circle></g><g transform="translate(54 10)"><circle data-music-motion="mark-1" r="2"></circle></g><g transform="translate(65 10)"><circle data-music-motion="mark-2" r="2"></circle></g><g transform="translate(76 10)"><circle data-music-motion="mark-3" r="2"></circle></g><g transform="translate(87 10)"><circle data-music-motion="mark-4" r="2"></circle></g><g transform="translate(98 10)"><circle data-music-motion="mark-5" r="2"></circle></g></g>
+    </g>
+    <g class="decor-landscape">
+      <circle class="listen-day" fill="var(--md-tertiary)" cx="84" cy="39" r="17"></circle>
+      <path class="listen-night" fill="var(--md-tertiary)" d="M88 21A17 17 0 1 0 101 47A20 20 0 0 1 88 21"></path>
+      <path fill="var(--md-secondary-container)" d="M0 71 38 30 84 77 116 52 128 64V128H0Z"></path>
+      <path fill="var(--md-tonal)" d="M0 61Q39 56 77 91Q98 78 128 75V98H0Z"></path>
+      <path fill="var(--md-primary)" d="M30 83V65H58V83ZM24 65 44 51 64 65Z"></path>
+      <path data-beat="stars" fill="var(--md-tertiary)" d="M36 69h6v7h-6ZM47 69h6v7h-6Z"></path>
+      <path data-beat="water" fill="none" stroke="var(--md-tertiary)" stroke-width="3" stroke-linecap="round" d="M64 91h35M72 100h25M81 109h10"></path>
+      <path data-beat="ripple" stroke="var(--md-secondary)" stroke-width="2" d="M15 97h25M39 115h23"></path>
+    </g>
+    <g class="decor-bloom">
+      <circle cx="64" cy="64" r="62" fill="var(--md-tonal)"></circle>
+      <g transform="translate(64 125)"><g data-beat="leaf">
+        <path fill="var(--md-primary)" d="M-2 0v-64h4V0ZM0-10Q-38-7-48-43Q-12-46 0-10Q12-46 48-43Q38-7 0-10"></path>
+        <g transform="translate(0 -75) scale(1.18)"><g data-beat="petals"><path fill="var(--md-secondary)" d="M-8.5 -11.6C-15 -22.2 -9.3 -30 0 -30 9.3 -30 15 -22.2 8.5 -11.6C16.5 -21.2 25.6 -18.2 28.5 -9.3 31.4 -0.4 25.8 7.4 13.7 4.4C25.2 9.1 25.2 18.8 17.6 24.3 10.1 29.8 0.9 26.8 0 14.4C-0.9 26.8 -10.1 29.8 -17.6 24.3 -25.2 18.8 -25.2 9.1 -13.7 4.4C-25.8 7.4 -31.4 -0.4 -28.5 -9.3 -25.6 -18.2 -16.5 -21.2 -8.5 -11.6Z"></path><circle class="bloom-center" r="6" fill="var(--md-tertiary)"></circle></g></g>
+      </g></g>
+    </g>
   </svg>
-</div>
+  <svg class="listen-expand" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 9V4H9M11 16h5v-5" stroke="currentColor" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+</button>
 
             <div class="music-player-info">
             <div class="music-track-title">Earthing <span>Vanbur</span></div>
@@ -12119,7 +12093,10 @@ body:has(.main-inner.index) .sidebar-blogroll {
   </dialog>
 </div>
 
-  <script src="/assets/bee616c8ea7ec2498332/js/article-share.js" defer=""></script>
+  <link rel="stylesheet" href="/assets/829d75316a20c52ba6b5/css/article-select.css">
+<script src="/assets/2dfa97694a4d981e5ea7/js/article-select.js" defer=""></script>
+
+<script src="/assets/b32ad3b54bd72298b851/js/article-share.js" defer=""></script>
 
 
     <div class="comments" id="waline"></div>
@@ -12442,7 +12419,7 @@ setInterval("createtime()",250);
 </svg>
 <template id="content-state-template"><div class="content-state"><svg class="content-state-art" viewBox="0 0 160 112" aria-hidden="true" focusable="false"><use></use></svg><div class="content-state-copy"><p class="content-state-title"></p><p class="content-state-description"></p></div></div></template>
 
-<script src="/assets/d28e556435e7a90ef4c7/js/deferred-widgets.js" defer=""></script>
+<script src="/assets/d776b1ccef1d46630c64/js/deferred-widgets.js" defer=""></script>
 <script src="/assets/3cc0e2b3bd6f3ec91051/js/site-account.js" defer=""></script>
 <dialog id="appearance-panel" class="appearance-panel" aria-labelledby="appearance-title">
   <div class="appearance-head"><h2 id="appearance-title">外观与配色</h2><button type="button" class="trial-start">实景试色</button><button type="button" data-appearance-close="" aria-label="关闭配色面板"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"></path></svg></button></div>

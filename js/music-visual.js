@@ -10,32 +10,41 @@
     let visible = false, playing = !audio.paused && !audio.ended && audio.readyState >= 3;
     let frame = 0, last = 0, bins, analyser, ranges, peakLevel = .35, levels = Array(10).fill(0);
     const transforms = Array(10).fill('');
-    // The same analyser frame serves two independently visible surfaces.
+    // One sampler for the welcome art, the sidebar, or the foreground dialog.
+    let stage, miniature=[];
+    const previewParts=[...art.querySelectorAll('[data-beat]')];
     const welcome=document.querySelector('.welcome-scene');
     let inView=false;
     const mobile=matchMedia('(max-width:600px)');
     const scene=()=>document.documentElement.dataset.coverStyle==='bloom'?'bloom':document.documentElement.dataset.coverStyle==='landscape'?'lake':mobile.matches?'mobile':'orbit';
     const motifs=welcome?[...welcome.querySelectorAll('[data-beat]')]:[];
     let targets=[];
-    function resetWelcome(){
-      for(const part of targets){
+    function reset(parts){
+      for(const part of parts){
         part.style.removeProperty('transform');
         part.style.removeProperty('opacity');
       }
     }
     function selectScene(){
-      resetWelcome();
+      reset(miniature);
+      reset(targets);
+      resetPlayer();
+      miniature=previewParts.filter(el=>el.closest('.decor-'+document.documentElement.dataset.coverStyle));
       targets=motifs.filter(el=>el.closest(scene()==='lake'?'.welcome-lake,.welcome-reflection':'.welcome-'+scene()));
     }
-    function reflect(){
+    function reflect(parts){
       const bass=levels[0],mid=(levels[1]+levels[2])*.5,high=Math.max(levels[4],levels[5],levels[6],levels[7]);
       const n=x=>x.toFixed(3);
-      for(const part of targets){
+      for(const part of parts){
         switch(part.dataset.beat){
+          case 'reed':part.style.transform='rotate('+n((mid+.3*bass)*Number(part.dataset.sway))+'deg)';break;
+          case 'sun':part.style.transform='scale('+n(1+bass*.07)+')';break;
+          case 'pulse':part.style.transform='scaleY('+n(1+levels[part.dataset.band]*.75)+')';break;
           case 'leaf':part.style.transform='rotate('+n(5*mid)+'deg)';break;
           case 'petals':part.style.transform='rotate('+n(8*high)+'deg) scale('+n(1+bass*.12)+')';break;
           case 'water':part.style.transform='scale('+n(1+bass*.22)+','+n(1+bass*.32)+')';break;
           case 'ripple':part.style.transform='scaleX('+n(1+high*.15)+')';part.style.opacity=n(.46+high*.54);break;
+          case 'lamps':part.style.opacity=n(.44+high*.56);break;
           case 'glint':part.style.opacity=n(Math.min(1,Math.max(0,high-.12)*1.9));break;
           case 'stars':part.style.opacity=n(.52+mid*.48);break;
           case 'dot':part.style.transform='scale('+n(1+bass*.33)+')';break;
@@ -45,11 +54,9 @@
         }
       }
     }
-    if(welcome){
-      selectScene();
-      mobile.addEventListener?.('change',selectScene);
-      document.addEventListener('soyo-appearance-change',selectScene);
-    }
+    selectScene();
+    mobile.addEventListener?.('change',selectScene);
+    document.addEventListener('soyo-appearance-change',selectScene);
     function resetPlayer() {
       art.classList.remove('music-visual-running');
       [core,...papers,...marks].forEach((node,i) => {
@@ -59,13 +66,14 @@
     }
     function rest(){
       cancelAnimationFrame(frame);frame=0;last=0;
-      resetPlayer();resetWelcome();
+      resetPlayer();reset(targets);reset(miniature);
+      if(stage)reset(stage);
       levels.fill(0);
       peakLevel = .35;
     }
     function ready() {
       const graph = getGraph();
-      return (visible||inView) && playing && !audio.paused && !audio.ended && !audio.muted && audio.volume>0 && !document.hidden && !reduced.matches &&
+      return (stage||visible||inView) && playing && !audio.paused && !audio.ended && !audio.muted && audio.volume>0 && !document.hidden && !reduced.matches &&
         graph?.context.state === 'running' && graph.analyser;
     }
     function setup(node) {
@@ -103,8 +111,12 @@
           const blend = 1-Math.exp(-elapsed/(target>levels[i] ? 90 : 240));
           levels[i] += (target-levels[i])*blend;
         });
-        if(inView)reflect();
-        if(visible){
+        if(stage)reflect(stage);
+        else {
+          if(inView)reflect(targets);
+          if(visible && miniature.length)reflect(miniature);
+        }
+        if(!stage && visible && !miniature.length){
           const n = value => value.toFixed(3);
           move(core,0,`scale(${n(1+levels[0]*.18)})`);
           move(papers[0],1,`translate(${n(-levels[1]*8)}px,${n(-levels[1]*5)}px) rotate(${n(-levels[1]*7)}deg)`);
@@ -120,9 +132,9 @@
     }
     function sync() {
       if (!ready()) { rest(); return; }
-      if(visible)art.classList.add('music-visual-running');
-      else resetPlayer();
-      if(!inView)resetWelcome();
+      if(!stage && visible)art.classList.add('music-visual-running');
+      else {resetPlayer();reset(miniature);}
+      if(stage || !inView)reset(targets);
       if (!frame) frame = requestAnimationFrame(draw);
     }
     const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
@@ -147,6 +159,10 @@
     window.addEventListener('pagehide', rest);
     window.addEventListener('pageshow', sync);
     reduced.addEventListener('change', sync);
-    return { sync };
+    return { sync, setStage(element) {
+      if(stage)reset(stage);
+      stage=element ? [...element.querySelectorAll('[data-beat]')] : null;
+      sync();
+    } };
   } };
 })();
